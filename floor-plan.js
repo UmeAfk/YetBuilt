@@ -10,6 +10,13 @@ const floor20Areas = {
   North: '1420,512 1505,512 1505,402 1867,402 1867,428 2069,428 2069,521 2145,521 2145,462 2365,462 2365,747 2269,747 2269,879 2067,879 2067,999 1443,999 1443,841 1420,841',
   West: '777,459 1214,459 1214,402 1403,402 1403,512 1420,512 1420,795 1214,795 1214,1028 1313,1028 1313,1225 1214,1225 1214,1410 1313,1410 1313,1606 1214,1606 1214,2175 777,2175'
 };
+// Sample areas are stored in square metres and converted for display.
+const areaDetails = {
+  North: { marker: [1680, 640], carpet: 148.5, balcony: 21.2 },
+  East: { marker: [2820, 620], carpet: 186.3, balcony: 26.8 },
+  South: { marker: [1890, 1970], carpet: 155.7, balcony: 19.4 },
+  West: { marker: [980, 1290], carpet: 172.4, balcony: 23.6 }
+};
 
 const params = new URLSearchParams(location.search);
 const requestedFloor = Number(params.get('floor'));
@@ -22,6 +29,12 @@ const planTitle = document.querySelector('#plan-title');
 const planOutline = document.querySelector('#plan-outline');
 const furnishedPlan = document.querySelector('#furnished-plan');
 const planReveals = document.querySelector('#plan-reveals');
+const areaTitle = document.querySelector('#area-title');
+const carpetArea = document.querySelector('#carpet-area');
+const balconyArea = document.querySelector('#balcony-area');
+const pinnedAreas = new Set();
+let hoveredArea = null;
+let focusedArea = null;
 document.querySelector('#back-to-tower').href = 'index.html?' + returnParams;
 document.title = 'Floor ' + floor + ' plan · Mayfair';
 
@@ -31,6 +44,20 @@ function addSvg(parent, tag, attributes) {
     element.setAttribute(name, value);
   }
   parent.append(element);
+  return element;
+}
+
+function formatArea(squareMetres) {
+  const squareFeet = Math.round(squareMetres * 10.7639104167);
+  return squareMetres.toFixed(1) + ' m² · ' + squareFeet.toLocaleString('en-US') + ' ft²';
+}
+
+function updateAreaDetails() {
+  const area = hoveredArea ?? focusedArea ?? Array.from(pinnedAreas).at(-1);
+  const details = areaDetails[area];
+  areaTitle.textContent = details ? area + ' area' : 'Area details';
+  carpetArea.textContent = details ? formatArea(details.carpet) : '—';
+  balconyArea.textContent = details ? formatArea(details.balcony) : '—';
 }
 
 function renderPlan() {
@@ -60,9 +87,30 @@ function renderPlan() {
     hotspot.setAttribute('tabindex', '0');
     hotspot.setAttribute('aria-label', area + ' furnished area');
     hotspot.setAttribute('aria-pressed', 'false');
+    hotspot.addEventListener('pointerenter', event => {
+      if (event.pointerType === 'touch') return;
+      hoveredArea = area;
+      updateAreaDetails();
+    });
+    hotspot.addEventListener('pointerleave', () => {
+      if (hoveredArea === area) hoveredArea = null;
+      updateAreaDetails();
+    });
+    hotspot.addEventListener('focus', () => {
+      if (!hotspot.matches(':focus-visible')) return;
+      focusedArea = area;
+      updateAreaDetails();
+    });
+    hotspot.addEventListener('blur', () => {
+      if (focusedArea === area) focusedArea = null;
+      updateAreaDetails();
+    });
     hotspot.addEventListener('click', () => {
       const pinned = group.classList.toggle('is-pinned');
       hotspot.setAttribute('aria-pressed', String(pinned));
+      if (pinned) pinnedAreas.add(area);
+      else pinnedAreas.delete(area);
+      updateAreaDetails();
     });
     hotspot.addEventListener('keydown', event => {
       if (event.key !== 'Enter' && event.key !== ' ') return;
@@ -70,6 +118,12 @@ function renderPlan() {
       hotspot.dispatchEvent(new MouseEvent('click'));
     });
     group.append(hotspot);
+    const [x, y] = areaDetails[area].marker;
+    const marker = addSvg(group, 'g', {
+      class: 'plan-marker', transform: 'translate(' + x + ' ' + y + ')', 'aria-hidden': 'true'
+    });
+    addSvg(marker, 'circle', { r: 43 });
+    addSvg(marker, 'path', { d: 'M-15 0h30M0-15v30' });
     planReveals.append(group);
   }
 }

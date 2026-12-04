@@ -14,6 +14,21 @@
 <body>
   <main class="stage plan-page" data-view="plan">
     <div class="visual" aria-hidden="true"></div>
+    <aside class="console glass plan-console" aria-labelledby="plan-title">
+      <a class="floor-back" id="back-to-tower" href="index.html" aria-label="Back to tower">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg>
+      </a>
+      <h1 id="plan-title" class="section-title">Floor plan</h1>
+      <p id="plan-instructions" class="plan-instructions">Hover over a + marker, tap it, or use Tab to explore a furnished area.</p>
+      <section class="plan-details" aria-labelledby="area-title" aria-live="polite" aria-atomic="true">
+        <h2 id="area-title">Area details</h2>
+        <dl>
+          <div><dt>Carpet area</dt><dd id="carpet-area">—</dd></div>
+          <div><dt>Balcony area</dt><dd id="balcony-area">—</dd></div>
+        </dl>
+        <small>Sample measurements</small>
+      </section>
+    </aside>
     <section class="plan-paper" aria-labelledby="plan-title">
       <svg id="plan-image" viewBox="750 350 2290 1970" role="group" aria-labelledby="plan-title" aria-describedby="plan-instructions">
         <defs><image id="furnished-plan" width="3775" height="2670"/></defs>
@@ -21,13 +36,6 @@
         <g id="plan-reveals"></g>
       </svg>
     </section>
-    <aside class="console glass plan-console" aria-labelledby="plan-title">
-      <a class="floor-back" id="back-to-tower" href="index.html" aria-label="Back to tower">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg>
-      </a>
-      <h1 id="plan-title" class="section-title">Floor plan</h1>
-      <p id="plan-instructions" class="plan-instructions">Hover, tap, or use Tab to reveal furnished areas.</p>
-    </aside>
   </main>
 </body>
 </html>
