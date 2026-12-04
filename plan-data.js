@@ -1,6 +1,6 @@
 'use strict';
 
-// The outline and furnished exports share the same full-sheet coordinates.
+// Each new image pair is cropped from the sheet used to trace the hover regions.
 const plans = {
   19: ['19 TH NORTH - 2.png', '19 TH NORTH - 2_2D.png', ['North', 'East']],
   20: ['20 NORTH - 2.png', '20  NORTH - 2_2D.png', ['North', 'East', 'West']],
@@ -8,3 +8,22 @@ const plans = {
   22: ['22 NORTH - 2.png', '22NORTH - 2_2D.png', ['North', 'East', 'South', 'West']],
   23: ['23 TH NORTH - 2.png', '23 NORTH - 2_2D.png', ['North', 'East', 'South', 'West']]
 };
+
+// Original sheet coordinates of each crop, followed by the cropped image size.
+const planCrops = {
+  19: [975, 464, 3018, 2580],
+  20: [979, 460, 3018, 2584],
+  21: [983, 465, 3010, 2571],
+  22: [979, 456, 3014, 2600],
+  23: [975, 462, 3026, 2580]
+};
+
+function placePlanImage(image, floor, filename) {
+  const [left, top, width, height] = planCrops[floor];
+  // Convert the original 4961 × 3508 sheet to the SVG coordinate system.
+  image.setAttribute('x', left * 3775 / 4961);
+  image.setAttribute('y', top * 2670 / 3508);
+  image.setAttribute('width', width * 3775 / 4961);
+  image.setAttribute('height', height * 2670 / 3508);
+  image.setAttribute('href', 'assets/plans/' + filename);
+}

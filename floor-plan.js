@@ -108,8 +108,8 @@ for (const button of unitButtons) {
 function renderPlan() {
   const [outline, furnished, areas] = plans[floor];
   planTitle.textContent = 'Floor ' + floor + ' plan';
-  planOutline.setAttribute('href', 'assets/' + outline);
-  furnishedPlan.setAttribute('href', 'assets/' + furnished);
+  placePlanImage(planOutline, floor, outline);
+  placePlanImage(furnishedPlan, floor, furnished);
   planReveals.replaceChildren();
 
   for (const area of areas) {

@@ -138,15 +138,15 @@ function update() {
   range.value = selectedFloor ?? topFloor;
   range.style.setProperty('--fill', (Number(range.value) - bottomFloor) / (topFloor - bottomFloor) * 100 + '%');
   const usesReference = selectedFloor !== null && !plans[selectedFloor];
-  const plan = usesReference ? plans[19] : plans[selectedFloor];
-  const source = plan && 'assets/' + plan[0];
+  const previewFloor = usesReference ? 19 : selectedFloor;
+  const plan = plans[previewFloor];
   const canExplore = selectedFloor !== null && Object.hasOwn(plans, selectedFloor);
-  previewButton.hidden = !source;
+  previewButton.hidden = !plan;
   previewButton.disabled = planButton.disabled = !canExplore;
   planButton.hidden = !canExplore;
   previewButton.setAttribute('aria-label', canExplore ? 'Open floor plan' : usesReference ? 'Floor 19 reference layout' : 'Floor plan preview');
-  if (source && previewOutline.getAttribute('href') !== source) {
-    previewOutline.setAttribute('href', source);
+  if (plan && previewOutline.getAttribute('href') !== 'assets/plans/' + plan[0]) {
+    placePlanImage(previewOutline, previewFloor, plan[0]);
   }
 }
 
