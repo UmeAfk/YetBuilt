@@ -1,0 +1,19 @@
+.mayfair .visual { overflow: hidden; background: #20353b; }
+.mayfair .scene-map { position: absolute; }
+.mayfair #tower { display: block; width: 100%; height: 100%; }
+.mayfair .scene-map polygon { cursor: pointer; }
+.mayfair .scene-map polygon.active { fill: #d8fff054; }
+.mayfair .floor-preview img { width: 100%; height: 100%; min-height: 0; object-fit: contain; }
+.mayfair .floor-preview span { color: #304541; font-size: .9rem; }
+.mayfair .floor-preview:disabled { opacity: 1; }
+.mayfair .floor-range { margin: 22px 0 29px; }
+@media (max-width: 420px) {
+  .mayfair .console:not(.is-collapsed) .panel-toggle { top: 18px; right: 18px; }
+}
+#floor-plan { width: min(1100px, calc(100vw - 26px)); max-height: 94dvh; }
+#plan-image { display: block; width: 100%; max-height: 75dvh; object-fit: contain; background: #fff; border-radius: 12px; }
+@media (max-aspect-ratio: 6/5) {
+  .mayfair.stage { grid-template-rows: auto auto; }
+  .mayfair .visual { min-height: 0; height: auto; aspect-ratio: 2000 / 1116; }
+  .mayfair .project-title { align-self: end; }
+}

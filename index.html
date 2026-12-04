@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#202c30">
+  <meta name="description" content="Explore floors 9 through 23 of the Mayfair tower.">
+  <title>Mayfair · YetBuilt</title>
+  <link rel="icon" href="assets/yetbuilt.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="mayfair.css">
+  <script src="viewer.js" defer></script>
+</head>
+<body>
+  <main class="stage mayfair" data-view="tower" aria-label="Mayfair architectural explorer">
+    <div class="visual" id="visual">
+      <div class="scene-map">
+        <svg id="tower" viewBox="0 0 1600 892.8" preserveAspectRatio="xMidYMin slice" role="img" aria-labelledby="tower-title">
+          <title id="tower-title">Mayfair tower overlooking the city</title>
+          <image id="tower-render" href="assets/hero.jpg" width="1600" height="892.8"/>
+          <g id="floor-outlines"></g>
+        </svg>
+      </div>
+    </div>
+    <aside class="console glass" id="floor-console" aria-label="Floor controls">
+      <button type="button" class="panel-toggle" id="panel-toggle" aria-label="Collapse floor controls" aria-expanded="true" aria-controls="inspector">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M14 4v16m-4-11-3 3 3 3"/></svg>
+      </button>
+      <div class="inspector" id="inspector">
+        <div class="floor-heading-row">
+          <button type="button" class="floor-back" id="floor-back" aria-label="Back to building overview">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg>
+          </button>
+          <button type="button" class="floor-select" id="choose-floor" aria-haspopup="dialog">
+            <span id="floor-heading">Floor 23</span>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+          </button>
+        </div>
+        <label class="sr-only" for="floor-range">Select floor</label>
+        <div class="floor-range">
+          <span>09</span><input id="floor-range" type="range" min="9" max="23" value="23"><span>23</span>
+        </div>
+        <button type="button" class="floor-preview" id="preview-plan" aria-label="Open floor plan">
+          <img id="plan-thumbnail" src="assets/floor-23.jpg" alt="">
+          <span id="plan-status" hidden></span>
+        </button>
+        <button type="button" class="primary" id="open-plan">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M3 3h18v18H3zM3 12h9m0-9v5m0 5v8m0-9h9"/></svg>
+          Explore floor plan
+        </button>
+      </div>
+    </aside>
+    <div class="project-title">
+      <p class="project-meta">Residential</p>
+      <h1>Mayfair</h1>
+    </div>
+  </main>
+  <dialog id="floor-picker" class="glass" aria-labelledby="picker-title">
+    <div class="dialog-inner">
+      <div class="dialog-top">
+        <h2 id="picker-title">Choose floor</h2>
+        <form method="dialog"><button type="submit" class="icon-btn" aria-label="Close floor picker">×</button></form>
+      </div>
+      <div class="floor-keys" id="floor-keys"></div>
+    </div>
+  </dialog>
+  <dialog id="floor-plan" class="glass" aria-labelledby="plan-title">
+    <div class="dialog-inner">
+      <div class="dialog-top">
+        <h2 id="plan-title"></h2>
+        <form method="dialog"><button type="submit" class="icon-btn" aria-label="Close floor plan">×</button></form>
+      </div>
+      <img id="plan-image" alt="">
+    </div>
+  </dialog>
+</body>
+</html>
