@@ -29,6 +29,7 @@ const range = document.querySelector('#floor-range');
 const heading = document.querySelector('#floor-heading');
 const previewOutline = document.querySelector('#preview-outline');
 const previewButton = document.querySelector('#preview-plan');
+const planReference = document.querySelector('#plan-reference');
 const planButton = document.querySelector('#open-plan');
 const picker = document.querySelector('#floor-picker');
 const floors = [];
@@ -137,10 +138,15 @@ function update() {
   heading.textContent = selectedFloor === null ? 'Choose floor' : 'Floor ' + selectedFloor;
   range.value = selectedFloor ?? topFloor;
   range.style.setProperty('--fill', (Number(range.value) - bottomFloor) / (topFloor - bottomFloor) * 100 + '%');
-  const plan = selectedFloor >= 20 ? plans[selectedFloor] : null;
+  const usesReference = selectedFloor !== null && !plans[selectedFloor];
+  const plan = usesReference ? plans[19] : plans[selectedFloor];
   const source = plan && 'assets/' + plan[0];
-  previewButton.hidden = planButton.hidden = !source;
-  previewButton.disabled = planButton.disabled = !source;
+  const canExplore = selectedFloor >= 20 && Boolean(source);
+  previewButton.hidden = !source;
+  previewButton.disabled = planButton.disabled = !canExplore;
+  planButton.hidden = !canExplore;
+  planReference.hidden = !usesReference;
+  previewButton.setAttribute('aria-label', canExplore ? 'Open floor plan' : usesReference ? 'Floor 19 reference layout' : 'Floor plan preview');
   if (source && previewOutline.getAttribute('href') !== source) {
     previewOutline.setAttribute('href', source);
   }
