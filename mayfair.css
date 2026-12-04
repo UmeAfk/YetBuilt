@@ -1,30 +1,49 @@
 .mayfair .visual { overflow: hidden; background: #20353b; }
 .mayfair .scene-map { position: absolute; }
 .mayfair #tower { display: block; width: 100%; height: 100%; }
-.mayfair #night-lights { visibility: hidden; pointer-events: none; }
-.mayfair[data-light="night"] #tower-render { filter: url(#night-grade); }
-.mayfair[data-light="night"] #night-lights { visibility: visible; }
+.mayfair #night-lights { opacity: 0; pointer-events: none; transition: opacity .65s ease-in-out; }
+.mayfair[data-light="night"] #night-lights { opacity: 1; }
 .mayfair .light-switch {
+  --thumb-size: 36px;
+  --switch-inset: 4px;
   position: absolute;
   z-index: 4;
   top: clamp(12px, 2.3vw, 30px);
   right: var(--gutter);
-  display: flex;
-  gap: 3px;
-  padding: 4px;
+  display: grid;
+  grid-template-columns: repeat(2, var(--thumb-size));
+  grid-template-rows: var(--thumb-size);
+  place-items: center;
+  padding: var(--switch-inset);
   border-radius: 999px;
 }
-.mayfair .light-switch button {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  min-height: 36px;
-  padding: 0 12px;
-  border-radius: inherit;
-  font-size: .875rem;
+.light-switch-thumb {
+  position: absolute;
+  top: var(--switch-inset);
+  left: var(--switch-inset);
+  width: var(--thumb-size);
+  height: var(--thumb-size);
+  border-radius: 50%;
+  background: #fff0ce;
+  box-shadow: 0 1px 5px #09141b54;
+  transition: transform .36s cubic-bezier(.21,.76,.32,1.16), background-color .36s ease;
 }
-.mayfair .light-switch button:hover { background: #ffffff25; }
-.mayfair .light-switch button[aria-pressed="true"] { background: #e4f5ee; color: #203833; }
+.light-switch[aria-checked="true"] .light-switch-thumb {
+  transform: translateX(var(--thumb-size));
+  background: #d9ecff;
+}
+.mayfair .light-switch .light-icon {
+  position: relative;
+  width: 19px;
+  height: 19px;
+  color: #f3f9ff;
+  transition: color .27s ease, transform .36s ease;
+}
+.light-switch[aria-checked="false"] .light-icon-sun { color: #5c3d13; transform: rotate(25deg); }
+.light-switch[aria-checked="true"] .light-icon-moon { color: #213c5f; transform: rotate(-14deg); }
+@media (prefers-reduced-motion: reduce) {
+  .mayfair #night-lights, .mayfair .light-switch .light-icon, .light-switch-thumb { transition: none; }
+}
 .mayfair .scene-map polygon { cursor: pointer; }
 .mayfair .scene-map polygon.active { fill: #d8fff054; }
 .mayfair .floor-preview img { width: 100%; height: 100%; min-height: 0; object-fit: contain; }
