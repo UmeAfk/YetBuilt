@@ -1,0 +1,110 @@
+'use strict';
+
+const collections = {
+  interiors: [
+    ['02', 'Living room'],
+    ['01', 'Dining and living'],
+    ['03', 'Primary bedroom'],
+    ['04', 'Bedroom suite'],
+    ['05', 'Guest bedroom'],
+    ['06', 'Balcony seating'],
+    ['07', 'Children’s room'],
+    ['08', 'Balcony alcove']
+  ],
+  amenities: [
+    ['07', 'Swimming pool'],
+    ['08', 'Children’s play area'],
+    ['11', 'Garden lounge'],
+    ['12', 'Yoga deck'],
+    ['13', 'Games terrace'],
+    ['14', 'Viewing terrace'],
+    ['15', 'Playground']
+  ]
+};
+
+const params = new URLSearchParams(location.search);
+const requestedFloor = Number(params.get('floor'));
+const floor = Object.hasOwn(plans, requestedFloor) ? requestedFloor : 23;
+const [,, areas] = plans[floor];
+const requestedArea = params.get('area');
+const backParams = new URLSearchParams({ floor });
+if (areas.includes(requestedArea)) backParams.set('area', requestedArea);
+if (params.get('light') === 'night') backParams.set('light', 'night');
+if (params.get('unit') === 'm') backParams.set('unit', 'm');
+document.querySelector('#gallery-back').href = 'floor-plan.html?' + backParams;
+document.querySelector('#gallery-floor').textContent = 'Floor ' + floor;
+
+const hero = document.querySelector('#gallery-hero');
+const visual = document.querySelector('.gallery-visual');
+const title = document.querySelector('#gallery-title');
+const count = document.querySelector('#gallery-count');
+const strip = document.querySelector('#gallery-strip');
+const categoryButtons = document.querySelectorAll('[data-category]');
+let category = 'interiors';
+let activeIndex = 0;
+
+function showPhoto(index) {
+  activeIndex = index;
+  const [id, label] = collections[category][index];
+  const next = 'assets/gallery/' + category + '-' + id + '.jpg';
+  if (hero.getAttribute('src') !== next) hero.src = next;
+  hero.alt = label;
+  title.textContent = label;
+  count.textContent = (index + 1) + ' / ' + collections[category].length;
+  Array.from(strip.children).forEach((button, position) => {
+    button.setAttribute('aria-pressed', String(position === index));
+  });
+  const bounds = strip.getBoundingClientRect();
+  const thumbnailBounds = strip.children[index].getBoundingClientRect();
+  if (thumbnailBounds.left < bounds.left) strip.scrollLeft += thumbnailBounds.left - bounds.left;
+  if (thumbnailBounds.right > bounds.right) strip.scrollLeft += thumbnailBounds.right - bounds.right;
+}
+
+function stepPhoto(step) {
+  const length = collections[category].length;
+  showPhoto((activeIndex + step + length) % length);
+}
+
+function showCollection(nextCategory) {
+  category = nextCategory;
+  categoryButtons.forEach(button => {
+    button.setAttribute('aria-pressed', String(button.dataset.category === category));
+  });
+  strip.replaceChildren();
+  collections[category].forEach(([id, label], index) => {
+    const button = document.createElement('button');
+    button.type = 'button';
+    const image = new Image();
+    image.src = 'assets/gallery/' + category + '-' + id + '-thumb.jpg';
+    image.alt = '';
+    const caption = document.createElement('span');
+    caption.textContent = label;
+    button.append(image, caption);
+    button.addEventListener('click', () => showPhoto(index));
+    strip.append(button);
+  });
+  showPhoto(0);
+}
+
+hero.addEventListener('load', () => {
+  visual.classList.toggle('is-portrait', hero.naturalHeight > hero.naturalWidth);
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    hero.getAnimations().forEach(animation => animation.cancel());
+    hero.animate([{ opacity: .68 }, { opacity: 1 }], { duration: 260, easing: 'ease-out' });
+  }
+});
+
+categoryButtons.forEach(button => {
+  button.addEventListener('click', () => showCollection(button.dataset.category));
+});
+document.querySelectorAll('.gallery-pagination [data-step]').forEach(button => {
+  button.addEventListener('click', () => stepPhoto(Number(button.dataset.step)));
+});
+strip.addEventListener('keydown', event => {
+  if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+  event.preventDefault();
+  stepPhoto(event.key === 'ArrowRight' ? 1 : -1);
+  strip.children[activeIndex].focus();
+});
+
+showCollection(category);

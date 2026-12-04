@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#202c30">
+  <title>Interiors and amenities · Mayfair</title>
+  <link rel="icon" href="assets/yetbuilt.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="mayfair.css">
+  <script src="plan-data.js" defer></script>
+  <script src="gallery.js" defer></script>
+</head>
+<body>
+  <main class="stage gallery-page" data-view="gallery">
+    <div class="visual gallery-visual">
+      <img id="gallery-hero" class="photo" src="assets/gallery/interiors-02.jpg" alt="Living room">
+    </div>
+    <aside class="console glass gallery-console" aria-label="Gallery controls">
+      <div class="gallery-nav">
+        <a class="floor-back" id="gallery-back" href="floor-plan.html" aria-label="Back to floor plan">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg>
+        </a>
+        <div class="gallery-tabs" role="group" aria-label="Gallery category">
+          <button type="button" data-category="interiors" aria-pressed="true">Interiors</button>
+          <button type="button" data-category="amenities" aria-pressed="false">Amenities</button>
+        </div>
+      </div>
+      <div class="gallery-heading">
+        <h2 id="gallery-title" aria-live="polite">Living room</h2>
+        <div class="gallery-pagination">
+          <button type="button" class="icon-btn" data-step="-1" aria-label="Previous view">‹</button>
+          <span id="gallery-count"></span>
+          <button type="button" class="icon-btn" data-step="1" aria-label="Next view">›</button>
+        </div>
+      </div>
+      <div class="room-strip" id="gallery-strip" aria-label="Select a view"></div>
+    </aside>
+    <div class="project-title">
+      <p class="project-meta" id="gallery-floor"></p>
+      <h1>Mayfair</h1>
+    </div>
+  </main>
+</body>
+</html>

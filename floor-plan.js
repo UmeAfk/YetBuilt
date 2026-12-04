@@ -33,13 +33,8 @@ const areaList = document.querySelector('#plan-area-list');
 const areaRows = new Map();
 const unitButtons = document.querySelectorAll('.plan-measurement [data-unit]');
 const exploreButton = document.querySelector('#explore-floor-render');
-const renderDialog = document.querySelector('#floor-render-dialog');
-const renderTitle = document.querySelector('#render-title');
-const renderImage = document.querySelector('#render-image');
-const renderFurnishing = document.querySelector('#render-furnishing');
-const renderViews = renderDialog.querySelectorAll('[data-render-view]');
-const fullPlanBounds = document.querySelector('#plan-image').getAttribute('viewBox');
-let selectedArea = null;
+const requestedArea = params.get('area');
+let selectedArea = plans[floor][2].includes(requestedArea) ? requestedArea : null;
 let hoveredArea = null;
 let focusedArea = null;
 let unit = params.get('unit') === 'm' ? 'm' : 'ft';
@@ -95,32 +90,13 @@ function updateAreaRows() {
   }
 }
 
-function showRender(view) {
-  const area = selectedArea;
-  const {hotspot, clipId} = areaRows.get(area);
-  let bounds = fullPlanBounds;
-  if (view === 'area') {
-    const {x, y, width, height} = hotspot.getBBox();
-    bounds = [x - 45, y - 45, width + 90, height + 90].join(' ');
-    renderFurnishing.setAttribute('clip-path', 'url(#' + clipId + ')');
-  } else {
-    renderFurnishing.removeAttribute('clip-path');
-  }
-  renderImage.setAttribute('viewBox', bounds);
-  renderTitle.textContent = 'Floor ' + floor + (view === 'area' ? ' · ' + area + ' area' : ' render');
-  for (const button of renderViews) {
-    button.setAttribute('aria-pressed', String(button.dataset.renderView === view));
-  }
-}
-
 exploreButton.addEventListener('click', () => {
   if (selectedArea === null) return;
-  showRender('area');
-  renderDialog.showModal();
+  const next = new URLSearchParams(returnParams);
+  next.set('area', selectedArea);
+  if (unit === 'm') next.set('unit', unit);
+  location.href = 'gallery.html?' + next;
 });
-for (const button of renderViews) {
-  button.addEventListener('click', () => showRender(button.dataset.renderView));
-}
 
 for (const button of unitButtons) {
   button.addEventListener('click', () => {
@@ -196,7 +172,7 @@ function renderPlan() {
     row.append(name, value);
     row.addEventListener('click', () => hotspot.dispatchEvent(new MouseEvent('click')));
     areaList.append(row);
-    areaRows.set(area, {row, value, hotspot, clipId, group});
+    areaRows.set(area, {row, value, hotspot, group});
   }
   updateAreaRows();
 }

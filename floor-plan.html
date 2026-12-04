@@ -39,7 +39,7 @@
           </span>
         </div>
         <div class="unit-list" id="plan-area-list"></div>
-        <button type="button" class="primary" id="explore-floor-render" aria-haspopup="dialog" hidden>Explore floor</button>
+        <button type="button" class="primary" id="explore-floor-render" hidden>Explore floor</button>
       </div>
     </aside>
     <section class="plan-paper" aria-labelledby="plan-title">
@@ -50,21 +50,5 @@
       </svg>
     </section>
   </main>
-  <dialog class="glass render-dialog" id="floor-render-dialog" aria-labelledby="render-title">
-    <div class="dialog-inner">
-      <div class="dialog-top">
-        <h2 id="render-title">Floor render</h2>
-        <form method="dialog"><button type="submit" class="icon-btn" aria-label="Close renders">×</button></form>
-      </div>
-      <div class="measurement render-views" role="group" aria-label="Render view">
-        <button type="button" data-render-view="area" aria-pressed="true">Selected area</button>
-        <button type="button" data-render-view="floor" aria-pressed="false">Full floor</button>
-      </div>
-      <svg id="render-image" viewBox="750 350 2290 1970" role="img" aria-labelledby="render-title">
-        <use href="#plan-outline"/>
-        <use id="render-furnishing" href="#furnished-plan"/>
-      </svg>
-    </div>
-  </dialog>
 </body>
 </html>
