@@ -27,10 +27,8 @@ const map = document.querySelector('#floor-outlines');
 const controls = document.querySelector('#floor-keys');
 const range = document.querySelector('#floor-range');
 const heading = document.querySelector('#floor-heading');
-const preview = document.querySelector('#plan-thumbnail');
 const previewOutline = document.querySelector('#preview-outline');
 const previewButton = document.querySelector('#preview-plan');
-const planStatus = document.querySelector('#plan-status');
 const planButton = document.querySelector('#open-plan');
 const picker = document.querySelector('#floor-picker');
 const floors = [];
@@ -39,7 +37,6 @@ const requestedFloor = Number(towerParams.get('floor'));
 let selectedFloor = Number.isInteger(requestedFloor) && requestedFloor >= bottomFloor && requestedFloor <= topFloor
   ? requestedFloor
   : topFloor;
-let hoveredFloor = null;
 
 function addSvg(parent, tag, attributes) {
   const element = document.createElementNS(svgNamespace, tag);
@@ -131,28 +128,25 @@ lightSwitch.addEventListener('click', () => {
 });
 
 function update() {
-  const activeFloor = hoveredFloor ?? selectedFloor;
   for (const {floor, region, button} of floors) {
-    region.classList.toggle('active', floor === activeFloor);
-    button.classList.toggle('active', floor === activeFloor);
-    button.setAttribute('aria-pressed', String(floor === selectedFloor));
+    const selected = floor === selectedFloor;
+    region.classList.toggle('active', selected);
+    button.classList.toggle('active', selected);
+    button.setAttribute('aria-pressed', String(selected));
   }
-  heading.textContent = activeFloor === null ? 'Choose floor' : 'Floor ' + activeFloor;
+  heading.textContent = selectedFloor === null ? 'Choose floor' : 'Floor ' + selectedFloor;
   range.value = selectedFloor ?? topFloor;
   range.style.setProperty('--fill', (Number(range.value) - bottomFloor) / (topFloor - bottomFloor) * 100 + '%');
-  const plan = plans[activeFloor];
+  const plan = selectedFloor >= 20 ? plans[selectedFloor] : null;
   const source = plan && 'assets/' + plan[0];
-  preview.hidden = !source;
-  planStatus.hidden = Boolean(source);
-  planStatus.textContent = activeFloor === null ? 'Choose a floor to view its plan' : 'Floor plan unavailable';
-  previewButton.disabled = planButton.disabled = !plans[selectedFloor];
+  previewButton.hidden = planButton.hidden = !source;
+  previewButton.disabled = planButton.disabled = !source;
   if (source && previewOutline.getAttribute('href') !== source) {
     previewOutline.setAttribute('href', source);
   }
 }
 
 function selectFloor(floor) {
-  hoveredFloor = null;
   selectedFloor = floor;
   update();
 }
@@ -165,12 +159,7 @@ for (let index = 0; index < slabEdges.length - 1; index++) {
   region.setAttribute('data-scene-region', '');
   region.addEventListener('pointerenter', event => {
     if (event.pointerType === 'touch') return;
-    hoveredFloor = floor;
-    update();
-  });
-  region.addEventListener('pointerleave', () => {
-    hoveredFloor = null;
-    update();
+    selectFloor(floor);
   });
   region.addEventListener('click', () => selectFloor(floor));
   map.append(region);
@@ -189,7 +178,7 @@ for (let index = 0; index < slabEdges.length - 1; index++) {
 }
 
 function openPlan() {
-  if (!plans[selectedFloor]) return;
+  if (planButton.disabled) return;
   const params = new URLSearchParams({ floor: selectedFloor });
   if (stage.dataset.light === 'night') params.set('light', 'night');
   history.replaceState(null, '', '?' + params);

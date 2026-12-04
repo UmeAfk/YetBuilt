@@ -47,9 +47,7 @@
 .mayfair .scene-map polygon { cursor: pointer; }
 .mayfair .scene-map polygon.active { fill: #d8fff054; }
 .mayfair .floor-preview svg { min-height: 0; }
-.mayfair .floor-preview svg[hidden] { display: none; }
-.mayfair .floor-preview span { color: #304541; font-size: .9rem; }
-.mayfair .floor-preview:disabled { opacity: 1; }
+.mayfair #preview-plan[hidden], .mayfair #open-plan[hidden] { display: none; }
 .mayfair .floor-range { margin: 22px 0 29px; }
 @media (max-width: 420px) {
   .mayfair .console:not(.is-collapsed) .panel-toggle { top: 18px; right: 18px; }
