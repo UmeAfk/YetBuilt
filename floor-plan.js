@@ -32,11 +32,35 @@ const planReveals = document.querySelector('#plan-reveals');
 const areaTitle = document.querySelector('#area-title');
 const carpetArea = document.querySelector('#carpet-area');
 const balconyArea = document.querySelector('#balcony-area');
+const areaList = document.querySelector('#plan-area-list');
+const areaRows = new Map();
+const unitButtons = document.querySelectorAll('.plan-measurement [data-unit]');
 const pinnedAreas = new Set();
 let hoveredArea = null;
 let focusedArea = null;
-document.querySelector('#back-to-tower').href = 'index.html?' + returnParams;
+let unit = params.get('unit') === 'm' ? 'm' : 'ft';
+const backToTower = document.querySelector('#back-to-tower');
+backToTower.href = 'index.html?' + returnParams;
 document.title = 'Floor ' + floor + ' plan · Mayfair';
+
+const floorSelect = document.querySelector('#plan-floor-select');
+for (const level of Object.keys(plans).map(Number).reverse()) {
+  if (level === 19 && floor !== 19) continue;
+  floorSelect.add(new Option('Floor ' + level, level, false, level === floor));
+}
+floorSelect.addEventListener('change', () => {
+  const next = new URLSearchParams(returnParams);
+  next.set('floor', floorSelect.value);
+  if (unit === 'm') next.set('unit', unit);
+  location.search = next.toString();
+});
+
+const panelToggle = document.querySelector('#plan-panel-toggle');
+panelToggle.addEventListener('click', () => {
+  const collapsed = panelToggle.closest('.plan-console').classList.toggle('is-collapsed');
+  panelToggle.setAttribute('aria-expanded', String(!collapsed));
+  panelToggle.setAttribute('aria-label', collapsed ? 'Expand plan details' : 'Collapse plan details');
+});
 
 function addSvg(parent, tag, attributes) {
   const element = document.createElementNS(svgNamespace, tag);
@@ -47,17 +71,33 @@ function addSvg(parent, tag, attributes) {
   return element;
 }
 
-function formatArea(squareMetres) {
-  const squareFeet = Math.round(squareMetres * 10.7639104167);
-  return squareMetres.toFixed(1) + ' m² · ' + squareFeet.toLocaleString('en-US') + ' ft²';
+function formatArea(squareMetres, displayUnit) {
+  if (displayUnit === 'm') return squareMetres.toFixed(1) + ' m²';
+  return Math.round(squareMetres * 10.7639104167).toLocaleString('en-US') + ' ft²';
 }
 
 function updateAreaDetails() {
   const area = hoveredArea ?? focusedArea ?? Array.from(pinnedAreas).at(-1);
   const details = areaDetails[area];
   areaTitle.textContent = details ? area + ' area' : 'Area details';
-  carpetArea.textContent = details ? formatArea(details.carpet) : '—';
-  balconyArea.textContent = details ? formatArea(details.balcony) : '—';
+  const bothUnits = value => formatArea(value, unit) + ' · ' + formatArea(value, unit === 'm' ? 'ft' : 'm');
+  carpetArea.textContent = details ? bothUnits(details.carpet) : '—';
+  balconyArea.textContent = details ? bothUnits(details.balcony) : '—';
+  for (const [name, {row, value}] of areaRows) {
+    row.classList.toggle('on', name === area);
+    row.setAttribute('aria-pressed', String(pinnedAreas.has(name)));
+    value.textContent = formatArea(areaDetails[name].carpet, unit);
+  }
+  for (const button of unitButtons) {
+    button.setAttribute('aria-pressed', String(button.dataset.unit === unit));
+  }
+}
+
+for (const button of unitButtons) {
+  button.addEventListener('click', () => {
+    unit = button.dataset.unit;
+    updateAreaDetails();
+  });
 }
 
 function renderPlan() {
@@ -125,7 +165,25 @@ function renderPlan() {
     addSvg(marker, 'circle', { r: 43 });
     addSvg(marker, 'path', { d: 'M-15 0h30M0-15v30' });
     planReveals.append(group);
+
+    const row = document.createElement('button');
+    row.type = 'button';
+    row.className = 'unit-option';
+    const thumbnail = addSvg(row, 'svg', {
+      class: 'plan-row-thumb', viewBox: (x - 125) + ' ' + (y - 120) + ' 250 240',
+      'aria-hidden': 'true'
+    });
+    addSvg(thumbnail, 'image', { href: 'assets/' + furnished, width: 3775, height: 2670 });
+    const name = document.createElement('strong');
+    name.textContent = area + ' area';
+    const value = document.createElement('span');
+    value.className = 'home-area';
+    row.append(name, value);
+    row.addEventListener('click', () => hotspot.dispatchEvent(new MouseEvent('click')));
+    areaList.append(row);
+    areaRows.set(area, {row, value});
   }
+  updateAreaDetails();
 }
 
 renderPlan();

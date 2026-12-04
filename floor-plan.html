@@ -15,19 +15,37 @@
   <main class="stage plan-page" data-view="plan">
     <div class="visual" aria-hidden="true"></div>
     <aside class="console glass plan-console" aria-labelledby="plan-title">
-      <a class="floor-back" id="back-to-tower" href="index.html" aria-label="Back to tower">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg>
-      </a>
-      <h1 id="plan-title" class="section-title">Floor plan</h1>
-      <p id="plan-instructions" class="plan-instructions">Hover over a + marker, tap it, or use Tab to explore a furnished area.</p>
-      <section class="plan-details" aria-labelledby="area-title" aria-live="polite" aria-atomic="true">
-        <h2 id="area-title">Area details</h2>
-        <dl>
-          <div><dt>Carpet area</dt><dd id="carpet-area">—</dd></div>
-          <div><dt>Balcony area</dt><dd id="balcony-area">—</dd></div>
-        </dl>
-        <small>Sample measurements</small>
-      </section>
+      <h1 id="plan-title" class="sr-only">Floor plan</h1>
+      <button type="button" class="panel-toggle" id="plan-panel-toggle" aria-label="Collapse plan details" aria-expanded="true" aria-controls="inspector">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M14 4v16m-4-11-3 3 3 3"/></svg>
+      </button>
+      <div id="inspector">
+        <div class="floor-heading-row">
+          <a class="floor-back" id="back-to-tower" href="index.html" aria-label="Back to tower">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg>
+          </a>
+          <select class="floor-select" id="plan-floor-select" aria-label="Choose floor"></select>
+        </div>
+        <p id="plan-instructions" class="plan-instructions">Hover or tap a + marker to reveal an area.</p>
+        <div class="home-list-label">
+          <span>Furnished area</span>
+          <span class="plan-measurement">Carpet area
+            <span class="measurement" role="group" aria-label="Carpet area units">
+              <button type="button" data-unit="ft" aria-pressed="true">ft²</button>
+              <button type="button" data-unit="m" aria-pressed="false">m²</button>
+            </span>
+          </span>
+        </div>
+        <div class="unit-list" id="plan-area-list"></div>
+        <section class="plan-details" aria-labelledby="area-title" aria-live="polite" aria-atomic="true">
+          <h2 id="area-title">Area details</h2>
+          <dl>
+            <div><dt>Carpet area</dt><dd id="carpet-area">—</dd></div>
+            <div><dt>Balcony area</dt><dd id="balcony-area">—</dd></div>
+          </dl>
+          <small>Sample measurements</small>
+        </section>
+      </div>
     </aside>
     <section class="plan-paper" aria-labelledby="plan-title">
       <svg id="plan-image" viewBox="750 350 2290 1970" role="group" aria-labelledby="plan-title" aria-describedby="plan-instructions">

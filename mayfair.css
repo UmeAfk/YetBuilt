@@ -56,7 +56,7 @@
 }
 .plan-page.stage {
   display: grid;
-  grid-template-columns: clamp(260px, 25vw, 400px) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr) clamp(300px, 28vw, 420px);
   gap: clamp(16px, 3vw, 48px);
   align-items: center;
   min-height: 100dvh;
@@ -65,6 +65,7 @@
 }
 .plan-page .visual { position: absolute; inset: 0; min-height: 0; }
 .plan-page .plan-paper {
+  grid-area: 1 / 1;
   position: relative;
   background: #f5f2e8;
   border: 1px solid #ffffff80;
@@ -73,18 +74,26 @@
   box-shadow: 0 14px 45px #0b222a55;
 }
 .plan-page.stage[data-view="plan"] .plan-console {
+  grid-area: 1 / 2;
   position: relative;
   inset: auto;
   width: auto;
   max-height: none;
   margin: 0;
-  padding: clamp(18px, 2vw, 28px);
+  padding: clamp(18px, 2vw, 24px);
   transform: none;
+  transition: none;
 }
-.plan-console .floor-back { width: 44px; height: 44px; margin-bottom: 16px; }
-.plan-console .section-title { font-size: clamp(28px, 3vw, 48px); }
-.plan-instructions { margin-top: 12px; color: var(--dim); font-size: .875rem; }
-.plan-details { border-top: 1px solid var(--hair); margin-top: 20px; padding-top: 16px; }
+.plan-console .floor-back { width: 44px; height: 44px; }
+.plan-console .floor-select { appearance: auto; padding: 0 12px; }
+.plan-console .floor-select option { background: #26434d; color: #fff; }
+.plan-page .plan-console .panel-toggle { top: clamp(18px, 2vw, 24px); right: clamp(18px, 2vw, 24px); }
+.plan-console.is-collapsed { justify-self: end; }
+.plan-instructions { margin: 10px 0 18px; color: var(--dim); font-size: .875rem; }
+.plan-measurement { display: flex; align-items: center; gap: 8px; }
+.plan-console .unit-list { grid-template-columns: 1fr; }
+.plan-console .plan-row-thumb { width: 46px; height: 44px; border-radius: 8px; background: #f5f2e8; }
+.plan-details { border-top: 1px solid var(--hair); margin-top: 14px; padding-top: 14px; }
 .plan-details h2 { font-size: 1.02rem; font-weight: 600; }
 .plan-details dl { display: grid; gap: 10px; margin: 12px 0; }
 .plan-details dl div { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 12px; }
