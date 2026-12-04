@@ -33,12 +33,14 @@ document.querySelector('#gallery-back').href = 'floor-plan.html?' + backParams;
 document.querySelector('#gallery-floor').textContent = 'Floor ' + floor;
 
 const hero = document.querySelector('#gallery-hero');
+const galleryVisual = document.querySelector('.gallery-visual');
 const title = document.querySelector('#gallery-title');
 const count = document.querySelector('#gallery-count');
 const strip = document.querySelector('#gallery-strip');
 const categoryButtons = document.querySelectorAll('[data-category]');
 let category = 'interiors';
 let activeIndex = 0;
+let swipeStart = null;
 
 function showPhoto(index) {
   activeIndex = index;
@@ -95,6 +97,19 @@ categoryButtons.forEach(button => {
 document.querySelectorAll('.gallery-pagination [data-step]').forEach(button => {
   button.addEventListener('click', () => stepPhoto(Number(button.dataset.step)));
 });
+galleryVisual.addEventListener('pointerdown', event => {
+  if (event.pointerType !== 'touch' || !event.isPrimary) return;
+  swipeStart = {id: event.pointerId, x: event.clientX, y: event.clientY};
+});
+galleryVisual.addEventListener('pointerup', event => {
+  if (swipeStart?.id !== event.pointerId) return;
+  const horizontal = event.clientX - swipeStart.x;
+  const vertical = event.clientY - swipeStart.y;
+  swipeStart = null;
+  if (Math.abs(horizontal) < 48 || Math.abs(horizontal) < Math.abs(vertical) * 1.4) return;
+  stepPhoto(horizontal < 0 ? 1 : -1);
+});
+galleryVisual.addEventListener('pointercancel', () => { swipeStart = null; });
 strip.addEventListener('keydown', event => {
   if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
   event.preventDefault();

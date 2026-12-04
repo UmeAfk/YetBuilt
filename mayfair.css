@@ -44,12 +44,13 @@
 @media (prefers-reduced-motion: reduce) {
   .mayfair #night-lights, .mayfair .light-switch .light-icon, .light-switch-thumb { transition: none; }
 }
-.mayfair .scene-map polygon { cursor: pointer; }
+.mayfair .scene-map polygon { cursor: pointer; touch-action: manipulation; }
 .mayfair .scene-map polygon.active { fill: #d8fff054; }
 .mayfair .floor-preview svg { min-height: 0; }
 .mayfair #preview-plan[hidden], .mayfair #open-plan[hidden] { display: none; }
 .mayfair #preview-plan:disabled { opacity: 1; cursor: default; }
 .mayfair .floor-range { margin: 22px 0 29px; }
+.mayfair .floor-range input { min-height: 44px; }
 @media (max-width: 420px) {
   .mayfair .console:not(.is-collapsed) .panel-toggle { top: 18px; right: 18px; }
 }
@@ -121,28 +122,32 @@
   vector-effect: non-scaling-stroke;
   pointer-events: fill;
   cursor: pointer;
+  touch-action: manipulation;
 }
 .plan-reveal.is-active .plan-area,
 .plan-area:focus-visible { fill: transparent; stroke: #e8a400; stroke-width: 2.5px; }
 .plan-reveal.is-active .plan-furnishing { opacity: 1; }
 .plan-area:focus { outline: none; }
+.plan-area:focus-visible { stroke-dasharray: 5 3; }
 @media (prefers-reduced-motion: reduce) {
   .plan-furnishing { transition: none; }
 }
-@media (max-aspect-ratio: 6/5) {
-  .mayfair.stage { grid-template-rows: auto auto; }
-  .mayfair .visual { min-height: 0; height: auto; aspect-ratio: 2000 / 1116; }
-  .mayfair .project-title { align-self: end; }
+@media (max-aspect-ratio: 6/5), (max-width: 760px) {
+  .mayfair.stage { display: grid; grid-template-rows: auto auto; height: auto; min-height: 100dvh; }
+  .mayfair .console { position: relative; grid-area: 2 / 1; inset: auto; width: auto; transform: none; max-height: none; margin: 12px; }
+  .mayfair .visual { position: relative; grid-area: 1 / 1; min-height: 0; height: auto; aspect-ratio: 2000 / 1116; }
+  .mayfair .project-title { grid-area: 1 / 1; align-self: end; position: relative; left: auto; bottom: auto; margin: 0 0 14px var(--gutter); }
 }
 
 .gallery-page { background: #1b3339; }
-.gallery-page .gallery-visual { background: #172e34; }
+.gallery-page .gallery-visual { background: #172e34; touch-action: pan-y pinch-zoom; }
+.gallery-page .photo { user-select: none; -webkit-user-drag: none; }
 .gallery-page .gallery-console {
   width: clamp(300px, 28vw, 420px);
   padding: clamp(16px, 2vw, 24px);
   border-radius: clamp(20px, 2vw, 28px);
 }
-.gallery-nav, .gallery-heading { display: flex; align-items: center; gap: 10px; }
+.gallery-nav { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
 .gallery-nav .floor-back { width: 44px; height: 44px; }
 .gallery-tabs {
   display: flex;
@@ -153,16 +158,17 @@
 }
 .gallery-tabs button { padding: 7px 12px; border-radius: inherit; font-size: .85rem; }
 .gallery-tabs button[aria-pressed="true"] { background: #ffffff24; }
-.gallery-heading {
-  justify-content: flex-end;
-  border-top: 1px solid var(--hair);
-  margin: 16px 0 12px;
-  padding-top: 14px;
+.gallery-pagination {
+  display: grid;
+  grid-template-columns: 44px minmax(42px, auto) 44px;
+  justify-content: center;
+  align-items: center;
+  gap: 6px;
+  margin-top: 8px;
 }
-.gallery-heading span { color: var(--dim); font-size: .8rem; white-space: nowrap; }
-.gallery-pagination { display: flex; align-items: center; gap: 6px; }
-.gallery-pagination .icon-btn { min-width: 27px; height: 27px; font-size: 1.15rem; }
-.gallery-console .room-strip { gap: 10px 8px; }
+.gallery-pagination span { color: var(--dim); font-size: .85rem; text-align: center; white-space: nowrap; }
+.gallery-pagination .icon-btn { min-width: 44px; height: 44px; font-size: 1.3rem; }
+.gallery-console .room-strip { gap: 10px 8px; margin-top: 14px; }
 .gallery-console .room-strip button { min-width: 0; }
 .gallery-console .room-strip img { width: 100%; aspect-ratio: 1.55; object-fit: cover; }
 @media (max-aspect-ratio: 6/5), (max-width: 760px) {
@@ -175,4 +181,21 @@
   .gallery-page .gallery-visual { position: relative; grid-area: 1 / 1; min-height: 0; height: auto; aspect-ratio: 16 / 10; }
   .gallery-page .gallery-console { position: relative; grid-area: 2 / 1; inset: auto; width: auto; transform: none; max-height: none; margin: 12px; }
   .gallery-page .project-title { grid-area: 1 / 1; align-self: end; position: relative; left: auto; bottom: auto; margin: 0 0 14px var(--gutter); }
+}
+
+@media (any-pointer: coarse) {
+  .mayfair .panel-toggle,
+  .mayfair .floor-back,
+  .mayfair .floor-select,
+  .plan-console .panel-toggle,
+  .plan-console .floor-select,
+  .gallery-tabs button,
+  .plan-measurement .measurement button,
+  #floor-picker .dialog-top .icon-btn {
+    min-width: 44px;
+    min-height: 44px;
+  }
+  .mayfair .primary, .plan-console .primary { min-height: 44px; }
+  .mayfair .floor-range input::-webkit-slider-thumb { width: 24px; height: 24px; margin-top: -10px; }
+  .mayfair .floor-range input::-moz-range-thumb { width: 24px; height: 24px; }
 }
