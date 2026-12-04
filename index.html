@@ -76,7 +76,9 @@
           <span>09</span><input id="floor-range" type="range" min="9" max="23" value="23"><span>23</span>
         </div>
         <button type="button" class="floor-preview" id="preview-plan" aria-label="Open floor plan">
-          <img id="plan-thumbnail" src="assets/floor-23.jpg" alt="">
+          <svg id="plan-thumbnail" viewBox="750 350 2290 1970" aria-hidden="true">
+            <image id="preview-outline" width="3775" height="2670"/>
+          </svg>
           <span id="plan-status" hidden></span>
         </button>
         <button type="button" class="primary" id="open-plan">
@@ -105,7 +107,14 @@
         <h2 id="plan-title"></h2>
         <form method="dialog"><button type="submit" class="icon-btn" aria-label="Close floor plan">×</button></form>
       </div>
-      <img id="plan-image" alt="">
+      <p class="plan-instructions" id="plan-instructions">Hover, tap, or use Tab to reveal furnished areas.</p>
+      <div class="plan-paper">
+        <svg id="plan-image" viewBox="750 350 2290 1970" role="group" aria-labelledby="plan-title" aria-describedby="plan-instructions">
+          <defs><image id="furnished-plan" width="3775" height="2670"/></defs>
+          <image id="plan-outline" width="3775" height="2670"/>
+          <g id="plan-reveals"></g>
+        </svg>
+      </div>
     </div>
   </dialog>
 </body>

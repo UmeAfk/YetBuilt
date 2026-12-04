@@ -46,7 +46,8 @@
 }
 .mayfair .scene-map polygon { cursor: pointer; }
 .mayfair .scene-map polygon.active { fill: #d8fff054; }
-.mayfair .floor-preview img { width: 100%; height: 100%; min-height: 0; object-fit: contain; }
+.mayfair .floor-preview svg { min-height: 0; }
+.mayfair .floor-preview svg[hidden] { display: none; }
 .mayfair .floor-preview span { color: #304541; font-size: .9rem; }
 .mayfair .floor-preview:disabled { opacity: 1; }
 .mayfair .floor-range { margin: 22px 0 29px; }
@@ -54,7 +55,22 @@
   .mayfair .console:not(.is-collapsed) .panel-toggle { top: 18px; right: 18px; }
 }
 #floor-plan { width: min(1100px, calc(100vw - 26px)); max-height: 94dvh; }
-#plan-image { display: block; width: 100%; max-height: 75dvh; object-fit: contain; background: #fff; border-radius: 12px; }
+.plan-instructions { margin: 0 0 12px; color: var(--dim); font-size: .875rem; }
+.plan-paper { background: #f5f2e8; border-radius: 12px; padding: clamp(8px, 2vw, 20px); }
+#plan-image { display: block; width: 100%; height: min(70dvh, 72vw); }
+#plan-outline, #preview-outline { filter: brightness(0); }
+.plan-furnishing { opacity: 0; pointer-events: none; transition: opacity .18s ease; }
+.plan-area { fill: transparent; pointer-events: fill; cursor: pointer; }
+.plan-reveal:has(.plan-area:focus-visible) .plan-furnishing,
+.plan-reveal.is-pinned .plan-furnishing { opacity: 1; }
+@media (hover: hover) {
+  .plan-reveal:hover .plan-furnishing { opacity: 1; }
+}
+.plan-area:focus { outline: none; }
+.plan-area:focus-visible { stroke: #41665b; stroke-width: 2px; vector-effect: non-scaling-stroke; }
+@media (prefers-reduced-motion: reduce) {
+  .plan-furnishing { transition: none; }
+}
 @media (max-aspect-ratio: 6/5) {
   .mayfair.stage { grid-template-rows: auto auto; }
   .mayfair .visual { min-height: 0; height: auto; aspect-ratio: 2000 / 1116; }
