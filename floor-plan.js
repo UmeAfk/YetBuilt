@@ -39,7 +39,7 @@ const renderImage = document.querySelector('#render-image');
 const renderFurnishing = document.querySelector('#render-furnishing');
 const renderViews = renderDialog.querySelectorAll('[data-render-view]');
 const fullPlanBounds = document.querySelector('#plan-image').getAttribute('viewBox');
-const pinnedAreas = new Set();
+let selectedArea = null;
 let hoveredArea = null;
 let focusedArea = null;
 let unit = params.get('unit') === 'm' ? 'm' : 'ft';
@@ -49,7 +49,6 @@ document.title = 'Floor ' + floor + ' plan · Mayfair';
 
 const floorSelect = document.querySelector('#plan-floor-select');
 for (const level of Object.keys(plans).map(Number).reverse()) {
-  if (level === 19 && floor !== 19) continue;
   floorSelect.add(new Option('Floor ' + level, level, false, level === floor));
 }
 floorSelect.addEventListener('change', () => {
@@ -81,11 +80,14 @@ function formatArea(squareMetres, displayUnit) {
 }
 
 function updateAreaRows() {
-  const area = hoveredArea ?? focusedArea ?? Array.from(pinnedAreas).at(-1);
-  exploreButton.hidden = pinnedAreas.size === 0;
-  for (const [name, {row, value}] of areaRows) {
+  const area = hoveredArea ?? focusedArea ?? selectedArea;
+  exploreButton.hidden = selectedArea === null;
+  for (const [name, {row, value, hotspot, group}] of areaRows) {
+    const selected = name === selectedArea;
     row.classList.toggle('on', name === area);
-    row.setAttribute('aria-pressed', String(pinnedAreas.has(name)));
+    group.classList.toggle('is-active', name === area);
+    row.setAttribute('aria-pressed', String(selected));
+    hotspot.setAttribute('aria-pressed', String(selected));
     value.textContent = formatArea(areaDetails[name].carpet, unit);
   }
   for (const button of unitButtons) {
@@ -94,7 +96,7 @@ function updateAreaRows() {
 }
 
 function showRender(view) {
-  const area = Array.from(pinnedAreas).at(-1);
+  const area = selectedArea;
   const {hotspot, clipId} = areaRows.get(area);
   let bounds = fullPlanBounds;
   if (view === 'area') {
@@ -112,7 +114,7 @@ function showRender(view) {
 }
 
 exploreButton.addEventListener('click', () => {
-  if (!pinnedAreas.size) return;
+  if (selectedArea === null) return;
   showRender('area');
   renderDialog.showModal();
 });
@@ -173,10 +175,7 @@ function renderPlan() {
       updateAreaRows();
     });
     hotspot.addEventListener('click', () => {
-      const pinned = group.classList.toggle('is-pinned');
-      hotspot.setAttribute('aria-pressed', String(pinned));
-      if (pinned) pinnedAreas.add(area);
-      else pinnedAreas.delete(area);
+      selectedArea = selectedArea === area ? null : area;
       updateAreaRows();
     });
     hotspot.addEventListener('keydown', event => {
@@ -197,7 +196,7 @@ function renderPlan() {
     row.append(name, value);
     row.addEventListener('click', () => hotspot.dispatchEvent(new MouseEvent('click')));
     areaList.append(row);
-    areaRows.set(area, {row, value, hotspot, clipId});
+    areaRows.set(area, {row, value, hotspot, clipId, group});
   }
   updateAreaRows();
 }

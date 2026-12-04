@@ -117,23 +117,17 @@
 #plan-outline, #preview-outline { filter: brightness(0); }
 .plan-furnishing { opacity: 0; pointer-events: none; transition: opacity .18s ease; }
 .plan-area {
-  fill: #38766410;
-  stroke: #387664;
-  stroke-width: 1.6px;
-  stroke-dasharray: 5 4;
+  fill: #e8ae1618;
+  stroke: #a46c00;
+  stroke-width: 2px;
   stroke-linejoin: round;
   vector-effect: non-scaling-stroke;
   pointer-events: fill;
   cursor: pointer;
 }
-.plan-reveal:hover .plan-area,
-.plan-reveal.is-pinned .plan-area,
-.plan-area:focus-visible { fill: transparent; stroke-width: 2px; stroke-dasharray: none; }
-.plan-reveal:has(.plan-area:focus-visible) .plan-furnishing,
-.plan-reveal.is-pinned .plan-furnishing { opacity: 1; }
-@media (hover: hover) {
-  .plan-reveal:hover .plan-furnishing { opacity: 1; }
-}
+.plan-reveal.is-active .plan-area,
+.plan-area:focus-visible { fill: transparent; stroke: #e8a400; stroke-width: 2.5px; }
+.plan-reveal.is-active .plan-furnishing { opacity: 1; }
 .plan-area:focus { outline: none; }
 @media (prefers-reduced-motion: reduce) {
   .plan-furnishing { transition: none; }

@@ -140,7 +140,7 @@ function update() {
   const usesReference = selectedFloor !== null && !plans[selectedFloor];
   const plan = usesReference ? plans[19] : plans[selectedFloor];
   const source = plan && 'assets/' + plan[0];
-  const canExplore = selectedFloor >= 20 && Boolean(source);
+  const canExplore = selectedFloor !== null && Object.hasOwn(plans, selectedFloor);
   previewButton.hidden = !source;
   previewButton.disabled = planButton.disabled = !canExplore;
   planButton.hidden = !canExplore;
