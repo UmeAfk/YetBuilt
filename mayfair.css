@@ -137,7 +137,6 @@
 
 .gallery-page { background: #1b3339; }
 .gallery-page .gallery-visual { background: #172e34; }
-.gallery-page .gallery-visual.is-portrait .photo { object-fit: contain; }
 .gallery-page .gallery-console {
   width: clamp(300px, 28vw, 420px);
   padding: clamp(16px, 2vw, 24px);
@@ -155,22 +154,17 @@
 .gallery-tabs button { padding: 7px 12px; border-radius: inherit; font-size: .85rem; }
 .gallery-tabs button[aria-pressed="true"] { background: #ffffff24; }
 .gallery-heading {
-  justify-content: space-between;
+  justify-content: flex-end;
   border-top: 1px solid var(--hair);
   margin: 16px 0 12px;
   padding-top: 14px;
 }
-.gallery-heading h2 { font-size: clamp(1.05rem, 1.7vw, 1.4rem); font-weight: 570; }
 .gallery-heading span { color: var(--dim); font-size: .8rem; white-space: nowrap; }
 .gallery-pagination { display: flex; align-items: center; gap: 6px; }
 .gallery-pagination .icon-btn { min-width: 27px; height: 27px; font-size: 1.15rem; }
 .gallery-console .room-strip { gap: 10px 8px; }
 .gallery-console .room-strip button { min-width: 0; }
 .gallery-console .room-strip img { width: 100%; aspect-ratio: 1.55; object-fit: cover; }
-.gallery-console .room-strip button[aria-pressed="true"] span { color: #fff; font-weight: 600; }
-@media (min-aspect-ratio: 6/5) and (min-width: 761px) {
-  .gallery-page .gallery-visual.is-portrait .photo { width: calc(100% - clamp(300px, 28vw, 420px) - var(--gutter)); }
-}
 @media (max-aspect-ratio: 6/5), (max-width: 760px) {
   .gallery-page.stage {
     display: grid;
@@ -179,7 +173,6 @@
     min-height: 100dvh;
   }
   .gallery-page .gallery-visual { position: relative; grid-area: 1 / 1; min-height: 0; height: auto; aspect-ratio: 16 / 10; }
-  .gallery-page .gallery-visual.is-portrait { aspect-ratio: 4 / 5; max-height: 72dvh; }
   .gallery-page .gallery-console { position: relative; grid-area: 2 / 1; inset: auto; width: auto; transform: none; max-height: none; margin: 12px; }
   .gallery-page .project-title { grid-area: 1 / 1; align-self: end; position: relative; left: auto; bottom: auto; margin: 0 0 14px var(--gutter); }
 }

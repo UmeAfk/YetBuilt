@@ -7,9 +7,7 @@ const collections = {
     ['03', 'Primary bedroom'],
     ['04', 'Bedroom suite'],
     ['05', 'Guest bedroom'],
-    ['06', 'Balcony seating'],
-    ['07', 'Children’s room'],
-    ['08', 'Balcony alcove']
+    ['07', 'Children’s room']
   ],
   amenities: [
     ['07', 'Swimming pool'],
@@ -35,7 +33,6 @@ document.querySelector('#gallery-back').href = 'floor-plan.html?' + backParams;
 document.querySelector('#gallery-floor').textContent = 'Floor ' + floor;
 
 const hero = document.querySelector('#gallery-hero');
-const visual = document.querySelector('.gallery-visual');
 const title = document.querySelector('#gallery-title');
 const count = document.querySelector('#gallery-count');
 const strip = document.querySelector('#gallery-strip');
@@ -74,12 +71,11 @@ function showCollection(nextCategory) {
   collections[category].forEach(([id, label], index) => {
     const button = document.createElement('button');
     button.type = 'button';
+    button.setAttribute('aria-label', label);
     const image = new Image();
     image.src = 'assets/gallery/' + category + '-' + id + '-thumb.jpg';
     image.alt = '';
-    const caption = document.createElement('span');
-    caption.textContent = label;
-    button.append(image, caption);
+    button.append(image);
     button.addEventListener('click', () => showPhoto(index));
     strip.append(button);
   });
@@ -87,7 +83,6 @@ function showCollection(nextCategory) {
 }
 
 hero.addEventListener('load', () => {
-  visual.classList.toggle('is-portrait', hero.naturalHeight > hero.naturalWidth);
   if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
     hero.getAnimations().forEach(animation => animation.cancel());
     hero.animate([{ opacity: .68 }, { opacity: 1 }], { duration: 260, easing: 'ease-out' });
