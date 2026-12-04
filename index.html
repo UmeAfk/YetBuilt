@@ -15,12 +15,38 @@
   <main class="stage mayfair" data-view="tower" aria-label="Mayfair architectural explorer">
     <div class="visual" id="visual">
       <div class="scene-map">
-        <svg id="tower" viewBox="0 0 1600 892.8" preserveAspectRatio="xMidYMin slice" role="img" aria-labelledby="tower-title">
-          <title id="tower-title">Mayfair tower overlooking the city</title>
+        <svg id="tower" viewBox="0 0 1600 892.8" preserveAspectRatio="xMidYMin slice" role="img" aria-label="Mayfair tower overlooking the city">
+          <defs>
+            <filter id="night-grade" color-interpolation-filters="sRGB">
+              <feColorMatrix type="matrix" values="
+                .23 .07 .02 0 .012
+                .04 .34 .06 0 .024
+                .03 .13 .47 0 .065
+                0 0 0 1 0"/>
+            </filter>
+            <radialGradient id="light-glow">
+              <stop stop-color="#ffc17a" stop-opacity=".53"/>
+              <stop offset="1" stop-color="#ffae61" stop-opacity="0"/>
+            </radialGradient>
+          </defs>
           <image id="tower-render" href="assets/hero.jpg" width="1600" height="892.8"/>
+          <g id="night-lights" aria-hidden="true">
+            <ellipse cx="504" cy="591" rx="110" ry="22" fill="url(#light-glow)" opacity=".3"/>
+            <path d="M383 169 584 147 673 169 M380 550 585 545 M351 583 698 579" fill="none" stroke="#ffd18b" stroke-width="1.15" opacity=".68"/>
+          </g>
           <g id="floor-outlines"></g>
         </svg>
       </div>
+    </div>
+    <div class="light-switch glass" role="group" aria-label="Time of day">
+      <button type="button" data-light="day" aria-pressed="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.4 1.4m11.2 11.2L19 19M5 19l1.4-1.4M17.6 6.4 19 5"/></svg>
+        Day
+      </button>
+      <button type="button" data-light="night" aria-pressed="false">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M21 14.5A9 9 0 0 1 9.5 3 9 9 0 1 0 21 14.5Z"/></svg>
+        Night
+      </button>
     </div>
     <aside class="console glass" id="floor-console" aria-label="Floor controls">
       <button type="button" class="panel-toggle" id="panel-toggle" aria-label="Collapse floor controls" aria-expanded="true" aria-controls="inspector">

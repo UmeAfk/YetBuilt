@@ -22,6 +22,7 @@ const slabEdges = [
 
 const topFloor = 23;
 const bottomFloor = topFloor - slabEdges.length + 2;
+const svgNamespace = 'http://www.w3.org/2000/svg';
 const map = document.querySelector('#floor-outlines');
 const controls = document.querySelector('#floor-keys');
 const range = document.querySelector('#floor-range');
@@ -37,6 +38,43 @@ const planImage = document.querySelector('#plan-image');
 const floors = [];
 let selectedFloor = topFloor;
 let hoveredFloor = null;
+
+// Warm light touches only selected window bays. Both views use the same image and coordinates.
+const windowBays = [[388,5], [416,9], [440,4], [472,13], [531,7], [553,5], [569,7], [632,6], [644,6]];
+const nightLights = document.querySelector('#night-lights');
+for (const [floorIndex, edge] of slabEdges.slice(1).entries()) {
+  for (const [bayIndex, [x, width]] of windowBays.entries()) {
+    const variation = (floorIndex * 17 + bayIndex * 13 + floorIndex * bayIndex * 3) % 23;
+    if (variation > 7) continue;
+    const [left, right] = x < edge[1][0] ? edge.slice(0, 2) : edge.slice(1);
+    const y = left[1] + (right[1] - left[1]) * (x - left[0]) / (right[0] - left[0]) - 9;
+    const glow = document.createElementNS(svgNamespace, 'ellipse');
+    glow.setAttribute('cx', x);
+    glow.setAttribute('cy', y);
+    glow.setAttribute('rx', width + 5);
+    glow.setAttribute('ry', 9);
+    glow.setAttribute('fill', 'url(#light-glow)');
+    const windowLight = document.createElementNS(svgNamespace, 'rect');
+    windowLight.setAttribute('x', x - width / 2);
+    windowLight.setAttribute('y', y - 2.5);
+    windowLight.setAttribute('width', width);
+    windowLight.setAttribute('height', 5);
+    windowLight.setAttribute('fill', '#ffd398');
+    windowLight.setAttribute('opacity', String(.34 + variation * .045));
+    nightLights.append(glow, windowLight);
+  }
+}
+
+const lightButtons = document.querySelectorAll('.light-switch button');
+const stage = document.querySelector('.mayfair');
+lightButtons.forEach(button => {
+  button.addEventListener('click', () => {
+    stage.dataset.light = button.dataset.light;
+    lightButtons.forEach(option => {
+      option.setAttribute('aria-pressed', String(option === button));
+    });
+  });
+});
 
 function planSource(floor) {
   return floor >= 19 && floor <= topFloor ? 'assets/floor-' + floor + '.jpg' : null;
@@ -70,7 +108,7 @@ function selectFloor(floor) {
 
 for (let index = 0; index < slabEdges.length - 1; index++) {
   const floor = topFloor - index;
-  const region = document.createElementNS('http://www.w3.org/2000/svg', 'polygon');
+  const region = document.createElementNS(svgNamespace, 'polygon');
   const points = [...slabEdges[index], ...slabEdges[index + 1].slice().reverse()];
   region.setAttribute('points', points.map(point => point.join(',')).join(' '));
   region.setAttribute('data-scene-region', '');
