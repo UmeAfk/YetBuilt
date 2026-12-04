@@ -29,7 +29,6 @@ const range = document.querySelector('#floor-range');
 const heading = document.querySelector('#floor-heading');
 const previewOutline = document.querySelector('#preview-outline');
 const previewButton = document.querySelector('#preview-plan');
-const planReference = document.querySelector('#plan-reference');
 const planButton = document.querySelector('#open-plan');
 const picker = document.querySelector('#floor-picker');
 const floors = [];
@@ -145,7 +144,6 @@ function update() {
   previewButton.hidden = !source;
   previewButton.disabled = planButton.disabled = !canExplore;
   planButton.hidden = !canExplore;
-  planReference.hidden = !usesReference;
   previewButton.setAttribute('aria-label', canExplore ? 'Open floor plan' : usesReference ? 'Floor 19 reference layout' : 'Floor plan preview');
   if (source && previewOutline.getAttribute('href') !== source) {
     previewOutline.setAttribute('href', source);

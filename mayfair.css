@@ -49,7 +49,6 @@
 .mayfair .floor-preview svg { min-height: 0; }
 .mayfair #preview-plan[hidden], .mayfair #open-plan[hidden] { display: none; }
 .mayfair #preview-plan:disabled { opacity: 1; cursor: default; }
-.mayfair #plan-reference { margin: -5px 0 0; }
 .mayfair .floor-range { margin: 22px 0 29px; }
 @media (max-width: 420px) {
   .mayfair .console:not(.is-collapsed) .panel-toggle { top: 18px; right: 18px; }
@@ -85,20 +84,24 @@
   transition: none;
 }
 .plan-console .floor-back { width: 44px; height: 44px; }
-.plan-console .floor-select { appearance: auto; padding: 0 12px; }
+.plan-floor-picker { position: relative; }
+.plan-console .floor-select { appearance: none; padding: 0 38px 0 15px; cursor: pointer; }
+.plan-floor-picker svg {
+  position: absolute;
+  top: 50%;
+  right: 13px;
+  width: 16px;
+  height: 16px;
+  transform: translateY(-50%);
+  pointer-events: none;
+}
 .plan-console .floor-select option { background: #26434d; color: #fff; }
 .plan-page .plan-console .panel-toggle { top: clamp(18px, 2vw, 24px); right: clamp(18px, 2vw, 24px); }
 .plan-console.is-collapsed { justify-self: end; }
-.plan-instructions { margin: 10px 0 18px; color: var(--dim); font-size: .875rem; }
+.plan-console .home-list-label { justify-content: flex-end; margin-top: 16px; }
 .plan-measurement { display: flex; align-items: center; gap: 8px; }
 .plan-console .unit-list { grid-template-columns: 1fr; }
-.plan-console .plan-row-thumb { width: 46px; height: 44px; border-radius: 8px; background: #f5f2e8; }
-.plan-details { border-top: 1px solid var(--hair); margin-top: 14px; padding-top: 14px; }
-.plan-details h2 { font-size: 1.02rem; font-weight: 600; }
-.plan-details dl { display: grid; gap: 10px; margin: 12px 0; }
-.plan-details dl div { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 12px; }
-.plan-details dt, .plan-details small { color: var(--dim); font-size: .8rem; }
-.plan-details dd { font-size: .875rem; font-variant-numeric: tabular-nums; }
+.plan-console .unit-option { min-height: 44px; padding-inline: 12px; }
 #plan-image { display: block; width: 100%; height: min(81dvh, 72vw); }
 @media (max-width: 760px), (max-aspect-ratio: 6/5) {
   .plan-page.stage { grid-template-columns: 1fr; grid-template-rows: auto auto; align-content: start; }

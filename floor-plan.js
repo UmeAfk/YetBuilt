@@ -12,10 +12,10 @@ const floor20Areas = {
 };
 // Sample areas are stored in square metres and converted for display.
 const areaDetails = {
-  North: { marker: [1680, 640], carpet: 148.5, balcony: 21.2 },
-  East: { marker: [2820, 620], carpet: 186.3, balcony: 26.8 },
-  South: { marker: [1890, 1970], carpet: 155.7, balcony: 19.4 },
-  West: { marker: [980, 1290], carpet: 172.4, balcony: 23.6 }
+  North: { marker: [1680, 640], carpet: 148.5 },
+  East: { marker: [2820, 620], carpet: 186.3 },
+  South: { marker: [1890, 1970], carpet: 155.7 },
+  West: { marker: [980, 1290], carpet: 172.4 }
 };
 
 const params = new URLSearchParams(location.search);
@@ -29,9 +29,6 @@ const planTitle = document.querySelector('#plan-title');
 const planOutline = document.querySelector('#plan-outline');
 const furnishedPlan = document.querySelector('#furnished-plan');
 const planReveals = document.querySelector('#plan-reveals');
-const areaTitle = document.querySelector('#area-title');
-const carpetArea = document.querySelector('#carpet-area');
-const balconyArea = document.querySelector('#balcony-area');
 const areaList = document.querySelector('#plan-area-list');
 const areaRows = new Map();
 const unitButtons = document.querySelectorAll('.plan-measurement [data-unit]');
@@ -76,13 +73,8 @@ function formatArea(squareMetres, displayUnit) {
   return Math.round(squareMetres * 10.7639104167).toLocaleString('en-US') + ' ft²';
 }
 
-function updateAreaDetails() {
+function updateAreaRows() {
   const area = hoveredArea ?? focusedArea ?? Array.from(pinnedAreas).at(-1);
-  const details = areaDetails[area];
-  areaTitle.textContent = details ? area + ' area' : 'Area details';
-  const bothUnits = value => formatArea(value, unit) + ' · ' + formatArea(value, unit === 'm' ? 'ft' : 'm');
-  carpetArea.textContent = details ? bothUnits(details.carpet) : '—';
-  balconyArea.textContent = details ? bothUnits(details.balcony) : '—';
   for (const [name, {row, value}] of areaRows) {
     row.classList.toggle('on', name === area);
     row.setAttribute('aria-pressed', String(pinnedAreas.has(name)));
@@ -96,7 +88,7 @@ function updateAreaDetails() {
 for (const button of unitButtons) {
   button.addEventListener('click', () => {
     unit = button.dataset.unit;
-    updateAreaDetails();
+    updateAreaRows();
   });
 }
 
@@ -130,27 +122,27 @@ function renderPlan() {
     hotspot.addEventListener('pointerenter', event => {
       if (event.pointerType === 'touch') return;
       hoveredArea = area;
-      updateAreaDetails();
+      updateAreaRows();
     });
     hotspot.addEventListener('pointerleave', () => {
       if (hoveredArea === area) hoveredArea = null;
-      updateAreaDetails();
+      updateAreaRows();
     });
     hotspot.addEventListener('focus', () => {
       if (!hotspot.matches(':focus-visible')) return;
       focusedArea = area;
-      updateAreaDetails();
+      updateAreaRows();
     });
     hotspot.addEventListener('blur', () => {
       if (focusedArea === area) focusedArea = null;
-      updateAreaDetails();
+      updateAreaRows();
     });
     hotspot.addEventListener('click', () => {
       const pinned = group.classList.toggle('is-pinned');
       hotspot.setAttribute('aria-pressed', String(pinned));
       if (pinned) pinnedAreas.add(area);
       else pinnedAreas.delete(area);
-      updateAreaDetails();
+      updateAreaRows();
     });
     hotspot.addEventListener('keydown', event => {
       if (event.key !== 'Enter' && event.key !== ' ') return;
@@ -169,11 +161,6 @@ function renderPlan() {
     const row = document.createElement('button');
     row.type = 'button';
     row.className = 'unit-option';
-    const thumbnail = addSvg(row, 'svg', {
-      class: 'plan-row-thumb', viewBox: (x - 125) + ' ' + (y - 120) + ' 250 240',
-      'aria-hidden': 'true'
-    });
-    addSvg(thumbnail, 'image', { href: 'assets/' + furnished, width: 3775, height: 2670 });
     const name = document.createElement('strong');
     name.textContent = area + ' area';
     const value = document.createElement('span');
@@ -183,7 +170,7 @@ function renderPlan() {
     areaList.append(row);
     areaRows.set(area, {row, value});
   }
-  updateAreaDetails();
+  updateAreaRows();
 }
 
 renderPlan();

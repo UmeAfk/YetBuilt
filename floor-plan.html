@@ -24,11 +24,12 @@
           <a class="floor-back" id="back-to-tower" href="index.html" aria-label="Back to tower">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg>
           </a>
-          <select class="floor-select" id="plan-floor-select" aria-label="Choose floor"></select>
+          <div class="plan-floor-picker">
+            <select class="floor-select" id="plan-floor-select" aria-label="Choose floor"></select>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+          </div>
         </div>
-        <p id="plan-instructions" class="plan-instructions">Hover or tap a + marker to reveal an area.</p>
         <div class="home-list-label">
-          <span>Furnished area</span>
           <span class="plan-measurement">Carpet area
             <span class="measurement" role="group" aria-label="Carpet area units">
               <button type="button" data-unit="ft" aria-pressed="true">ft²</button>
@@ -37,18 +38,10 @@
           </span>
         </div>
         <div class="unit-list" id="plan-area-list"></div>
-        <section class="plan-details" aria-labelledby="area-title" aria-live="polite" aria-atomic="true">
-          <h2 id="area-title">Area details</h2>
-          <dl>
-            <div><dt>Carpet area</dt><dd id="carpet-area">—</dd></div>
-            <div><dt>Balcony area</dt><dd id="balcony-area">—</dd></div>
-          </dl>
-          <small>Sample measurements</small>
-        </section>
       </div>
     </aside>
     <section class="plan-paper" aria-labelledby="plan-title">
-      <svg id="plan-image" viewBox="750 350 2290 1970" role="group" aria-labelledby="plan-title" aria-describedby="plan-instructions">
+      <svg id="plan-image" viewBox="750 350 2290 1970" role="group" aria-labelledby="plan-title">
         <defs><image id="furnished-plan" width="3775" height="2670"/></defs>
         <image id="plan-outline" width="3775" height="2670"/>
         <g id="plan-reveals"></g>
