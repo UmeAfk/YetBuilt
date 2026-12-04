@@ -54,10 +54,43 @@
 @media (max-width: 420px) {
   .mayfair .console:not(.is-collapsed) .panel-toggle { top: 18px; right: 18px; }
 }
-#floor-plan { width: min(1100px, calc(100vw - 26px)); max-height: 94dvh; }
-.plan-instructions { margin: 0 0 12px; color: var(--dim); font-size: .875rem; }
-.plan-paper { background: #f5f2e8; border-radius: 12px; padding: clamp(8px, 2vw, 20px); }
-#plan-image { display: block; width: 100%; height: min(70dvh, 72vw); }
+.plan-page.stage {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(260px, 25vw, 400px);
+  gap: clamp(16px, 3vw, 48px);
+  align-items: center;
+  min-height: 100dvh;
+  height: auto;
+  padding: var(--gutter);
+}
+.plan-page .visual { position: absolute; inset: 0; min-height: 0; }
+.plan-page .plan-paper {
+  position: relative;
+  background: #f5f2e8;
+  border: 1px solid #ffffff80;
+  border-radius: clamp(12px, 2vw, 24px);
+  padding: clamp(8px, 2vw, 24px);
+  box-shadow: 0 14px 45px #0b222a55;
+}
+.plan-page.stage[data-view="plan"] .plan-console {
+  position: relative;
+  inset: auto;
+  width: auto;
+  max-height: none;
+  margin: 0;
+  padding: clamp(18px, 2vw, 28px);
+  transform: none;
+}
+.plan-console .floor-back { width: 44px; height: 44px; margin-bottom: 16px; }
+.plan-console .section-title { font-size: clamp(28px, 3vw, 48px); }
+.plan-instructions { margin-top: 12px; color: var(--dim); font-size: .875rem; }
+#plan-image { display: block; width: 100%; height: min(81dvh, 72vw); }
+@media (max-width: 760px), (max-aspect-ratio: 6/5) {
+  .plan-page.stage { grid-template-columns: 1fr; grid-template-rows: auto auto; align-content: start; }
+  .plan-page .plan-console { grid-area: 1 / 1; }
+  .plan-page .plan-paper { grid-area: 2 / 1; }
+  #plan-image { height: auto; aspect-ratio: 2290 / 1970; }
+}
 #plan-outline, #preview-outline { filter: brightness(0); }
 .plan-furnishing { opacity: 0; pointer-events: none; transition: opacity .18s ease; }
 .plan-area { fill: transparent; pointer-events: fill; cursor: pointer; }

@@ -33,13 +33,12 @@ const previewButton = document.querySelector('#preview-plan');
 const planStatus = document.querySelector('#plan-status');
 const planButton = document.querySelector('#open-plan');
 const picker = document.querySelector('#floor-picker');
-const dialog = document.querySelector('#floor-plan');
-const planTitle = document.querySelector('#plan-title');
-const planOutline = document.querySelector('#plan-outline');
-const furnishedPlan = document.querySelector('#furnished-plan');
-const planReveals = document.querySelector('#plan-reveals');
 const floors = [];
-let selectedFloor = topFloor;
+const towerParams = new URLSearchParams(location.search);
+const requestedFloor = Number(towerParams.get('floor'));
+let selectedFloor = Number.isInteger(requestedFloor) && requestedFloor >= bottomFloor && requestedFloor <= topFloor
+  ? requestedFloor
+  : topFloor;
 let hoveredFloor = null;
 
 function addSvg(parent, tag, attributes) {
@@ -121,30 +120,15 @@ for (const [floorIndex, edge] of slabEdges.slice(1).entries()) {
 
 const lightSwitch = document.querySelector('#light-switch');
 const stage = document.querySelector('.mayfair');
+if (towerParams.get('light') === 'night') {
+  stage.dataset.light = 'night';
+  lightSwitch.setAttribute('aria-checked', 'true');
+}
 lightSwitch.addEventListener('click', () => {
   const night = lightSwitch.getAttribute('aria-checked') !== 'true';
   stage.dataset.light = night ? 'night' : 'day';
   lightSwitch.setAttribute('aria-checked', String(night));
 });
-
-// The outline and furnished exports share the same full-sheet coordinates.
-const plans = {
-  19: ['19 TH NORTH - 2.png', '19 TH NORTH - 2_2D.png', ['North', 'East']],
-  20: ['20 NORTH - 2.png', '20  NORTH - 2_2D.png', ['North', 'East', 'West']],
-  21: ['21 NORTH - 2.png', '21 NORTH - 2_2D.png', ['North']],
-  22: ['22 NORTH - 2.png', '22NORTH - 2_2D.png', ['North', 'East', 'South', 'West']],
-  23: ['23 TH NORTH - 2.png', '23 NORTH - 2_2D.png', ['North', 'East', 'South', 'West']]
-};
-const planAreas = {
-  North: '1214,402 1402,402 1402,506 1505,506 1505,402 1867,402 1867,428 2069,428 2069,521 2145,521 2145,462 2365,462 2365,747 2269,747 2269,879 2067,879 2067,999 1443,999 1443,841 1214,841',
-  East: '2565,458 2967,458 2967,912 3013,912 3013,2175 2563,2175 2563,1606 2350,1606 2350,1410 2520,1410 2520,1225 2350,1225 2350,1025 2565,1025',
-  South: '1214,1780 1728,1780 1728,1588 2156,1588 2156,1780 2563,1780 2563,2216 2356,2216 2356,2294 1524,2294 1524,2216 1214,2216',
-  West: '777,459 1214,459 1214,1028 1313,1028 1313,1225 1214,1225 1214,1410 1313,1410 1313,1606 1214,1606 1214,2175 777,2175'
-};
-const floor20Areas = {
-  North: '1420,512 1505,512 1505,402 1867,402 1867,428 2069,428 2069,521 2145,521 2145,462 2365,462 2365,747 2269,747 2269,879 2067,879 2067,999 1443,999 1443,841 1420,841',
-  West: '777,459 1214,459 1214,402 1403,402 1403,512 1420,512 1420,795 1214,795 1214,1028 1313,1028 1313,1225 1214,1225 1214,1410 1313,1410 1313,1606 1214,1606 1214,2175 777,2175'
-};
 
 function update() {
   const activeFloor = hoveredFloor ?? selectedFloor;
@@ -205,47 +189,11 @@ for (let index = 0; index < slabEdges.length - 1; index++) {
 }
 
 function openPlan() {
-  const plan = plans[selectedFloor];
-  if (!plan) return;
-  const [outline, furnished, areas] = plan;
-  planTitle.textContent = 'Floor ' + selectedFloor + ' plan';
-  planOutline.setAttribute('href', 'assets/' + outline);
-  furnishedPlan.setAttribute('href', 'assets/' + furnished);
-  planReveals.replaceChildren();
-
-  for (const area of areas) {
-    const points = (selectedFloor === 20 && floor20Areas[area]) || planAreas[area];
-    const group = document.createElementNS(svgNamespace, 'g');
-    group.classList.add('plan-reveal');
-    const clipId = 'plan-area-' + area.toLowerCase();
-    const clip = document.createElementNS(svgNamespace, 'clipPath');
-    clip.id = clipId;
-    addSvg(clip, 'polygon', { points });
-    group.append(clip);
-    addSvg(group, 'use', {
-      href: '#furnished-plan', class: 'plan-furnishing', 'clip-path': 'url(#' + clipId + ')'
-    });
-
-    const hotspot = document.createElementNS(svgNamespace, 'polygon');
-    hotspot.classList.add('plan-area');
-    hotspot.setAttribute('points', points);
-    hotspot.setAttribute('role', 'button');
-    hotspot.setAttribute('tabindex', '0');
-    hotspot.setAttribute('aria-label', area + ' furnished area');
-    hotspot.setAttribute('aria-pressed', 'false');
-    hotspot.addEventListener('click', () => {
-      const pinned = group.classList.toggle('is-pinned');
-      hotspot.setAttribute('aria-pressed', String(pinned));
-    });
-    hotspot.addEventListener('keydown', event => {
-      if (event.key !== 'Enter' && event.key !== ' ') return;
-      event.preventDefault();
-      hotspot.dispatchEvent(new MouseEvent('click'));
-    });
-    group.append(hotspot);
-    planReveals.append(group);
-  }
-  dialog.showModal();
+  if (!plans[selectedFloor]) return;
+  const params = new URLSearchParams({ floor: selectedFloor });
+  if (stage.dataset.light === 'night') params.set('light', 'night');
+  history.replaceState(null, '', '?' + params);
+  location.href = 'floor-plan.html?' + params;
 }
 
 range.addEventListener('input', () => selectFloor(Number(range.value)));

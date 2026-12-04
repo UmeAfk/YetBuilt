@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#202c30">
+  <title>Floor plan · Mayfair</title>
+  <link rel="icon" href="assets/yetbuilt.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="mayfair.css">
+  <script src="plan-data.js" defer></script>
+  <script src="floor-plan.js" defer></script>
+</head>
+<body>
+  <main class="stage plan-page" data-view="plan">
+    <div class="visual" aria-hidden="true"></div>
+    <section class="plan-paper" aria-labelledby="plan-title">
+      <svg id="plan-image" viewBox="750 350 2290 1970" role="group" aria-labelledby="plan-title" aria-describedby="plan-instructions">
+        <defs><image id="furnished-plan" width="3775" height="2670"/></defs>
+        <image id="plan-outline" width="3775" height="2670"/>
+        <g id="plan-reveals"></g>
+      </svg>
+    </section>
+    <aside class="console glass plan-console" aria-labelledby="plan-title">
+      <a class="floor-back" id="back-to-tower" href="index.html" aria-label="Back to tower">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg>
+      </a>
+      <h1 id="plan-title" class="section-title">Floor plan</h1>
+      <p id="plan-instructions" class="plan-instructions">Hover, tap, or use Tab to reveal furnished areas.</p>
+    </aside>
+  </main>
+</body>
+</html>
