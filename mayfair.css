@@ -98,10 +98,15 @@
 .plan-console .floor-select option { background: #26434d; color: #fff; }
 .plan-page .plan-console .panel-toggle { top: clamp(18px, 2vw, 24px); right: clamp(18px, 2vw, 24px); }
 .plan-console.is-collapsed { justify-self: end; }
-.plan-console .home-list-label { justify-content: flex-end; margin-top: 16px; }
+.plan-console .home-list-label { margin-top: 16px; padding-inline: 12px; }
 .plan-measurement { display: flex; align-items: center; gap: 8px; }
 .plan-console .unit-list { grid-template-columns: 1fr; }
 .plan-console .unit-option { min-height: 44px; padding-inline: 12px; }
+.plan-console #explore-floor-render { margin-top: 16px; }
+.plan-console #explore-floor-render[hidden] { display: none; }
+.render-dialog { width: min(950px, calc(100vw - 26px)); max-height: 94dvh; }
+.render-views { margin-bottom: 12px; }
+#render-image { width: 100%; height: min(68dvh, 85vw); background: #f5f2e8; border-radius: 12px; }
 #plan-image { display: block; width: 100%; height: min(81dvh, 72vw); }
 @media (max-width: 760px), (max-aspect-ratio: 6/5) {
   .plan-page.stage { grid-template-columns: 1fr; grid-template-rows: auto auto; align-content: start; }
@@ -111,20 +116,25 @@
 }
 #plan-outline, #preview-outline { filter: brightness(0); }
 .plan-furnishing { opacity: 0; pointer-events: none; transition: opacity .18s ease; }
-.plan-area { fill: transparent; pointer-events: fill; cursor: pointer; }
-.plan-marker { pointer-events: none; }
-.plan-marker circle { fill: #244c43; stroke: #fbfaf2; stroke-width: 8px; }
-.plan-marker path { fill: none; stroke: #fff; stroke-width: 7px; stroke-linecap: round; }
-.plan-reveal:hover .plan-marker circle,
-.plan-reveal:has(.plan-area:focus-visible) .plan-marker circle,
-.plan-reveal.is-pinned .plan-marker circle { fill: #3c6e60; }
+.plan-area {
+  fill: #38766410;
+  stroke: #387664;
+  stroke-width: 1.6px;
+  stroke-dasharray: 5 4;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+  pointer-events: fill;
+  cursor: pointer;
+}
+.plan-reveal:hover .plan-area,
+.plan-reveal.is-pinned .plan-area,
+.plan-area:focus-visible { fill: transparent; stroke-width: 2px; stroke-dasharray: none; }
 .plan-reveal:has(.plan-area:focus-visible) .plan-furnishing,
 .plan-reveal.is-pinned .plan-furnishing { opacity: 1; }
 @media (hover: hover) {
   .plan-reveal:hover .plan-furnishing { opacity: 1; }
 }
 .plan-area:focus { outline: none; }
-.plan-area:focus-visible { stroke: #41665b; stroke-width: 2px; vector-effect: non-scaling-stroke; }
 @media (prefers-reduced-motion: reduce) {
   .plan-furnishing { transition: none; }
 }

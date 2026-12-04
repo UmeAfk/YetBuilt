@@ -12,10 +12,10 @@ const floor20Areas = {
 };
 // Sample areas are stored in square metres and converted for display.
 const areaDetails = {
-  North: { marker: [1680, 640], carpet: 148.5 },
-  East: { marker: [2820, 620], carpet: 186.3 },
-  South: { marker: [1890, 1970], carpet: 155.7 },
-  West: { marker: [980, 1290], carpet: 172.4 }
+  North: { carpet: 148.5 },
+  East: { carpet: 186.3 },
+  South: { carpet: 155.7 },
+  West: { carpet: 172.4 }
 };
 
 const params = new URLSearchParams(location.search);
@@ -32,6 +32,13 @@ const planReveals = document.querySelector('#plan-reveals');
 const areaList = document.querySelector('#plan-area-list');
 const areaRows = new Map();
 const unitButtons = document.querySelectorAll('.plan-measurement [data-unit]');
+const exploreButton = document.querySelector('#explore-floor-render');
+const renderDialog = document.querySelector('#floor-render-dialog');
+const renderTitle = document.querySelector('#render-title');
+const renderImage = document.querySelector('#render-image');
+const renderFurnishing = document.querySelector('#render-furnishing');
+const renderViews = renderDialog.querySelectorAll('[data-render-view]');
+const fullPlanBounds = document.querySelector('#plan-image').getAttribute('viewBox');
 const pinnedAreas = new Set();
 let hoveredArea = null;
 let focusedArea = null;
@@ -75,6 +82,7 @@ function formatArea(squareMetres, displayUnit) {
 
 function updateAreaRows() {
   const area = hoveredArea ?? focusedArea ?? Array.from(pinnedAreas).at(-1);
+  exploreButton.hidden = pinnedAreas.size === 0;
   for (const [name, {row, value}] of areaRows) {
     row.classList.toggle('on', name === area);
     row.setAttribute('aria-pressed', String(pinnedAreas.has(name)));
@@ -83,6 +91,33 @@ function updateAreaRows() {
   for (const button of unitButtons) {
     button.setAttribute('aria-pressed', String(button.dataset.unit === unit));
   }
+}
+
+function showRender(view) {
+  const area = Array.from(pinnedAreas).at(-1);
+  const {hotspot, clipId} = areaRows.get(area);
+  let bounds = fullPlanBounds;
+  if (view === 'area') {
+    const {x, y, width, height} = hotspot.getBBox();
+    bounds = [x - 45, y - 45, width + 90, height + 90].join(' ');
+    renderFurnishing.setAttribute('clip-path', 'url(#' + clipId + ')');
+  } else {
+    renderFurnishing.removeAttribute('clip-path');
+  }
+  renderImage.setAttribute('viewBox', bounds);
+  renderTitle.textContent = 'Floor ' + floor + (view === 'area' ? ' · ' + area + ' area' : ' render');
+  for (const button of renderViews) {
+    button.setAttribute('aria-pressed', String(button.dataset.renderView === view));
+  }
+}
+
+exploreButton.addEventListener('click', () => {
+  if (!pinnedAreas.size) return;
+  showRender('area');
+  renderDialog.showModal();
+});
+for (const button of renderViews) {
+  button.addEventListener('click', () => showRender(button.dataset.renderView));
 }
 
 for (const button of unitButtons) {
@@ -150,12 +185,6 @@ function renderPlan() {
       hotspot.dispatchEvent(new MouseEvent('click'));
     });
     group.append(hotspot);
-    const [x, y] = areaDetails[area].marker;
-    const marker = addSvg(group, 'g', {
-      class: 'plan-marker', transform: 'translate(' + x + ' ' + y + ')', 'aria-hidden': 'true'
-    });
-    addSvg(marker, 'circle', { r: 43 });
-    addSvg(marker, 'path', { d: 'M-15 0h30M0-15v30' });
     planReveals.append(group);
 
     const row = document.createElement('button');
@@ -168,7 +197,7 @@ function renderPlan() {
     row.append(name, value);
     row.addEventListener('click', () => hotspot.dispatchEvent(new MouseEvent('click')));
     areaList.append(row);
-    areaRows.set(area, {row, value});
+    areaRows.set(area, {row, value, hotspot, clipId});
   }
   updateAreaRows();
 }
