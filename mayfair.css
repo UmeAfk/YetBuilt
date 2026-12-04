@@ -105,6 +105,20 @@
 .plan-console .unit-option { min-height: 44px; padding-inline: 12px; }
 .plan-console #explore-floor-render { margin-top: 16px; }
 .plan-console #explore-floor-render[hidden] { display: none; }
+.plan-document-actions { display: grid; gap: 8px; margin-top: 12px; }
+.plan-document-actions button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 7px 12px;
+  border: 1px solid var(--hair);
+  border-radius: 999px;
+  font-size: .875rem;
+  font-weight: 560;
+}
+.plan-document-actions button:disabled { opacity: .7; }
 #plan-image { display: block; width: 100%; height: min(81dvh, 72vw); }
 @media (max-width: 760px), (max-aspect-ratio: 6/5) {
   .plan-page.stage { grid-template-columns: 1fr; grid-template-rows: auto auto; align-content: start; }
