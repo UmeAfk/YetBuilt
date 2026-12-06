@@ -98,6 +98,13 @@ exploreButton.addEventListener('click', () => {
   location.href = 'gallery.html?' + next;
 });
 
+document.querySelector('#immersive-view').addEventListener('click', () => {
+  const next = new URLSearchParams(returnParams);
+  if (selectedArea !== null) next.set('area', selectedArea);
+  if (unit === 'm') next.set('unit', unit);
+  location.href = 'gallery.html?' + next;
+});
+
 for (const button of unitButtons) {
   button.addEventListener('click', () => {
     unit = button.dataset.unit;
