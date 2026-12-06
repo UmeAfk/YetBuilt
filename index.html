@@ -7,6 +7,7 @@
   <meta name="description" content="Explore floors 9 through 23 of the Mayfair tower.">
   <title>Mayfair · YetBuilt</title>
   <link rel="icon" href="assets/yetbuilt.svg" type="image/svg+xml">
+  <link rel="preload" as="image" href="assets/hero.jpg">
   <link rel="stylesheet" href="style.css">
   <link rel="stylesheet" href="mayfair.css">
   <script src="plan-data.js" defer></script>
@@ -16,7 +17,7 @@
   <main class="stage mayfair" data-view="tower" aria-label="Mayfair architectural explorer">
     <div class="visual" id="visual">
       <div class="scene-map">
-        <svg id="tower" viewBox="0 0 1600 892.8" preserveAspectRatio="xMidYMin slice" role="img" aria-label="Mayfair tower overlooking the city">
+        <svg id="tower" viewBox="0 0 1600 892.8" preserveAspectRatio="xMidYMin slice" role="group" aria-label="Mayfair tower floors">
           <defs>
             <filter id="night-grade" color-interpolation-filters="sRGB">
               <feColorMatrix type="matrix" values="
