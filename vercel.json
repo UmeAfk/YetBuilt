@@ -3,8 +3,5 @@
   "framework": null,
   "buildCommand": null,
   "outputDirectory": ".",
-  "cleanUrls": true,
-  "redirects": [
-    { "source": "/index.html", "destination": "/", "permanent": true, "preserveQueryParams": true }
-  ]
+  "cleanUrls": true
 }
