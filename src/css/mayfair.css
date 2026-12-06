@@ -120,10 +120,6 @@
   padding: clamp(8px, 2vw, 24px);
   box-shadow: 0 14px 45px #0b222a55;
 }
-.plan-page .plan-paper.is-duplex {
-  width: min(100%, 360px);
-  justify-self: center;
-}
 .plan-page.stage[data-view="plan"] .plan-console {
   grid-area: 1 / 2;
   position: relative;
@@ -275,8 +271,6 @@
   .plan-page.stage[data-view="plan"] .plan-console { grid-area: 1 / 1; justify-self: stretch; }
   .plan-page.stage .plan-paper { grid-area: 2 / 1; min-width: 0; }
   #plan-image { height: auto; aspect-ratio: 2290 / 1970; }
-  .plan-page.stage .plan-paper.is-duplex { width: min(100%, 460px); }
-  .plan-paper.is-duplex #plan-image { aspect-ratio: 800 / 1970; }
 }
 #plan-outline, #preview-outline { filter: brightness(0); }
 .plan-furnishing { opacity: 0; pointer-events: none; transition: opacity .18s ease; }

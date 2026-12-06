@@ -30,6 +30,6 @@ Serve the repository root with a static file server and open `index.html`. For l
 
 ## Duplex plan
 
-In duplex mode, floors 22 and 23 show only the East unit. Double-click the unit on desktop, double-tap it on touch screens, or activate its detail row to switch levels without reloading the page.
+In duplex mode, floors 22 and 23 keep the complete floor outline visible. Only the East unit is interactive; other areas have no hover or highlight. Double-click the East unit on desktop, double-tap it on touch screens, or activate its detail row to switch levels without reloading the page.
 
 The project uses local images and fonts. Immersive 360 views are embedded from Panoee and require a network connection.

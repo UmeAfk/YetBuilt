@@ -229,19 +229,6 @@ for (const button of unitButtons) {
 function renderPlan() {
   const [outline, furnished, areas] = plans[floor];
   planTitle.textContent = 'Floor ' + floor + ' plan';
-  const planImage = document.querySelector('#plan-image');
-  const planPaper = planImage.closest('.plan-paper');
-  planPaper.classList.toggle('is-duplex', duplexMode);
-  planImage.setAttribute('viewBox', duplexMode ? '2250 350 800 1970' : '750 350 2290 1970');
-  const oldClip = document.querySelector('#duplex-outline-clip');
-  oldClip?.remove();
-  if (duplexMode) {
-    const clip = addSvg(planImage.querySelector('defs'), 'clipPath', { id: 'duplex-outline-clip' });
-    addSvg(clip, 'polygon', { points: planAreas.East });
-    planOutline.setAttribute('clip-path', 'url(#duplex-outline-clip)');
-  } else {
-    planOutline.removeAttribute('clip-path');
-  }
   placePlanImage(planOutline, floor, outline);
   placePlanImage(furnishedPlan, floor, furnished);
   planReveals.replaceChildren();
