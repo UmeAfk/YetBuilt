@@ -76,6 +76,11 @@
         <div class="floor-range">
           <span>09</span><input id="floor-range" type="range" min="9" max="23" value="23"><span>23</span>
         </div>
+        <div class="home-type-selector" role="group" aria-label="Home type">
+          <button type="button" data-home-type="standard" aria-pressed="true">Standard</button>
+          <button type="button" data-home-type="combined" aria-pressed="false">Combined</button>
+          <button type="button" data-home-type="duplex" aria-pressed="false">Duplex</button>
+        </div>
         <button type="button" class="floor-preview" id="preview-plan" aria-label="Open floor plan">
           <svg id="plan-thumbnail" viewBox="750 350 2290 1970" aria-hidden="true">
             <image id="preview-outline"/>

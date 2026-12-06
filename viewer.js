@@ -34,9 +34,13 @@ const picker = document.querySelector('#floor-picker');
 const floors = [];
 const towerParams = new URLSearchParams(location.search);
 const requestedFloor = Number(towerParams.get('floor'));
+const homeTypes = ['standard', 'combined', 'duplex'];
+let homeType = homeTypes.includes(towerParams.get('type')) ? towerParams.get('type') : 'standard';
 let selectedFloor = Number.isInteger(requestedFloor) && requestedFloor >= bottomFloor && requestedFloor <= topFloor
   ? requestedFloor
   : topFloor;
+if (homeType === 'duplex' && selectedFloor !== 22 && selectedFloor !== 23) selectedFloor = 23;
+const homeTypeButtons = [...document.querySelectorAll('[data-home-type]')];
 
 function addSvg(parent, tag, attributes) {
   const element = document.createElementNS(svgNamespace, tag);
@@ -44,6 +48,7 @@ function addSvg(parent, tag, attributes) {
     element.setAttribute(name, value);
   }
   parent.append(element);
+  return element;
 }
 
 const stars = document.querySelector('#night-stars');
@@ -130,12 +135,19 @@ lightSwitch.addEventListener('click', () => {
 function update() {
   for (const {floor, region, button} of floors) {
     const selected = floor === selectedFloor;
-    region.classList.toggle('active', selected);
-    button.classList.toggle('active', selected);
-    button.setAttribute('aria-pressed', String(selected));
+    const highlighted = homeType === 'duplex' ? floor === 22 || floor === 23 : selected;
+    region.classList.toggle('active', selected && homeType !== 'duplex');
+    region.setAttribute('aria-pressed', String(selected && homeType !== 'duplex'));
+    button.classList.toggle('active', highlighted);
+    button.setAttribute('aria-pressed', String(highlighted));
   }
-  heading.textContent = selectedFloor === null ? 'Choose floor' : 'Floor ' + selectedFloor;
+  duplexRegion.classList.toggle('active', homeType === 'duplex');
+  duplexRegion.setAttribute('aria-pressed', String(homeType === 'duplex'));
+  duplexRegion.setAttribute('tabindex', homeType === 'duplex' ? '0' : '-1');
+  heading.textContent = homeType === 'duplex' ? 'Floors 22–23' : selectedFloor === null ? 'Choose floor' : 'Floor ' + selectedFloor;
+  homeTypeButtons.forEach(button => button.setAttribute('aria-pressed', String(button.dataset.homeType === homeType)));
   range.value = selectedFloor ?? topFloor;
+  range.setAttribute('aria-valuetext', homeType === 'duplex' ? 'Duplex floors 22 to 23' : 'Floor ' + range.value);
   range.style.setProperty('--fill', (Number(range.value) - bottomFloor) / (topFloor - bottomFloor) * 100 + '%');
   const usesReference = selectedFloor !== null && !plans[selectedFloor];
   const previewFloor = usesReference ? 19 : selectedFloor;
@@ -151,6 +163,7 @@ function update() {
 }
 
 function selectFloor(floor) {
+  if (homeType === 'duplex' && floor !== 22 && floor !== 23) homeType = 'standard';
   selectedFloor = floor;
   update();
 }
@@ -161,11 +174,20 @@ for (let index = 0; index < slabEdges.length - 1; index++) {
   const points = [...slabEdges[index], ...slabEdges[index + 1].slice().reverse()];
   region.setAttribute('points', points.map(point => point.join(',')).join(' '));
   region.setAttribute('data-scene-region', '');
+  region.setAttribute('role', 'button');
+  region.setAttribute('tabindex', '0');
+  region.setAttribute('aria-label', 'Floor ' + floor);
+  region.setAttribute('aria-pressed', 'false');
   region.addEventListener('pointerenter', event => {
-    if (event.pointerType === 'touch') return;
+    if (event.pointerType === 'touch' || homeType === 'duplex') return;
     selectFloor(floor);
   });
   region.addEventListener('click', () => selectFloor(floor));
+  region.addEventListener('keydown', event => {
+    if (event.key !== 'Enter' && event.key !== ' ') return;
+    event.preventDefault();
+    selectFloor(floor);
+  });
   map.append(region);
 
   const button = document.createElement('button');
@@ -181,10 +203,37 @@ for (let index = 0; index < slabEdges.length - 1; index++) {
   floors.push({floor, region, button});
 }
 
+// The duplex occupies the right wing across the two top floor bands.
+const duplexRegion = addSvg(map, 'path', {
+  d: 'M520 173 L590 166 Q601 168 609 171 L685 190 L685 239 L609 220 Q600 217 590 217 L520 223 Z',
+  class: 'duplex-hit', role: 'button', tabindex: '-1',
+  'aria-label': 'Duplex across floors 22 and 23', 'aria-pressed': 'false'
+});
+duplexRegion.addEventListener('pointerenter', event => {
+  if (event.pointerType !== 'touch' && homeType === 'duplex') selectFloor(23);
+});
+duplexRegion.addEventListener('click', () => {
+  homeType = 'duplex';
+  selectFloor(23);
+});
+duplexRegion.addEventListener('keydown', event => {
+  if (event.key !== 'Enter' && event.key !== ' ') return;
+  event.preventDefault();
+  homeType = 'duplex';
+  selectFloor(23);
+});
+
+homeTypeButtons.forEach(button => button.addEventListener('click', () => {
+  homeType = button.dataset.homeType;
+  if (homeType === 'duplex') selectedFloor = 23;
+  update();
+}));
+
 function openPlan() {
   if (planButton.disabled) return;
   const params = new URLSearchParams({ floor: selectedFloor });
   if (stage.dataset.light === 'night') params.set('light', 'night');
+  if (homeType !== 'standard') params.set('type', homeType);
   history.replaceState(null, '', '?' + params);
   location.href = 'floor-plan.html?' + params;
 }

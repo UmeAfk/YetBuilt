@@ -46,10 +46,51 @@
 }
 .mayfair .scene-map polygon { cursor: pointer; touch-action: manipulation; }
 .mayfair .scene-map polygon.active { fill: #d8fff054; }
+.mayfair .duplex-hit {
+  fill: transparent;
+  stroke: transparent;
+  stroke-width: 2.5;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+  pointer-events: none;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: fill .22s ease, stroke .22s ease;
+}
+.mayfair .duplex-hit.active,
+.mayfair .duplex-hit:focus-visible {
+  fill: #d8fff047;
+  stroke: #f4fff8;
+  filter: drop-shadow(0 0 4px #effff767);
+}
+.mayfair .duplex-hit.active { pointer-events: all; }
+.mayfair .duplex-hit:focus-visible { outline: none; stroke-width: 3.5; }
+.mayfair .home-type-selector {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 3px;
+  padding: 4px;
+  margin: 0 0 19px;
+  border: 1px solid var(--hair);
+  border-radius: 999px;
+  background: #17343735;
+}
+.mayfair .home-type-selector button {
+  min-height: 44px;
+  padding-inline: 5px;
+  border-radius: 999px;
+  font-size: .8rem;
+  font-weight: 520;
+  white-space: nowrap;
+}
+.mayfair .home-type-selector button[aria-pressed="true"] {
+  background: #ffffff30;
+  box-shadow: inset 0 1px 1px #ffffff45;
+}
 .mayfair .floor-preview svg { min-height: 0; }
 .mayfair #preview-plan[hidden], .mayfair #open-plan[hidden] { display: none; }
 .mayfair #preview-plan:disabled { opacity: 1; cursor: default; }
-.mayfair .floor-range { margin: 22px 0 29px; }
+.mayfair .floor-range { margin: 22px 0 13px; }
 .mayfair .floor-range input { min-height: 44px; }
 @media (max-width: 420px) {
   .mayfair .console:not(.is-collapsed) .panel-toggle { top: 18px; right: 18px; }
@@ -199,8 +240,8 @@
 #plan-image { display: block; width: 100%; height: min(81dvh, 72vw); }
 @media (max-width: 760px), (max-aspect-ratio: 6/5) {
   .plan-page.stage { grid-template-columns: 1fr; grid-template-rows: auto auto; align-content: start; }
-  .plan-page .plan-console { grid-area: 1 / 1; }
-  .plan-page .plan-paper { grid-area: 2 / 1; }
+  .plan-page.stage[data-view="plan"] .plan-console { grid-area: 1 / 1; justify-self: stretch; }
+  .plan-page.stage .plan-paper { grid-area: 2 / 1; min-width: 0; }
   #plan-image { height: auto; aspect-ratio: 2290 / 1970; }
 }
 #plan-outline, #preview-outline { filter: brightness(0); }
@@ -266,6 +307,7 @@
   .gallery-page.stage {
     display: grid;
     grid-template-rows: auto auto;
+    align-content: start;
     height: auto;
     min-height: 100dvh;
   }

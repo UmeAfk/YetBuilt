@@ -23,6 +23,7 @@ const requestedFloor = Number(params.get('floor'));
 const floor = Object.hasOwn(plans, requestedFloor) ? requestedFloor : 23;
 const returnParams = new URLSearchParams({ floor });
 if (params.get('light') === 'night') returnParams.set('light', 'night');
+if (['combined', 'duplex'].includes(params.get('type'))) returnParams.set('type', params.get('type'));
 
 const svgNamespace = 'http://www.w3.org/2000/svg';
 const planTitle = document.querySelector('#plan-title');
