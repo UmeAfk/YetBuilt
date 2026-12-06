@@ -22,6 +22,7 @@ const params = new URLSearchParams(location.search);
 const requestedFloor = Number(params.get('floor'));
 let floor = Object.hasOwn(plans, requestedFloor) ? requestedFloor : 23;
 const hasEastDuplex = floor === 22 || floor === 23;
+let duplexMode = hasEastDuplex && params.get('type') === 'duplex';
 const returnParams = new URLSearchParams({ floor });
 if (params.get('light') === 'night') returnParams.set('light', 'night');
 if (['combined', 'duplex'].includes(params.get('type'))) returnParams.set('type', params.get('type'));
@@ -38,7 +39,8 @@ const exploreButton = document.querySelector('#explore-floor-render');
 const requestedArea = params.get('area');
 let selectedArea = plans[floor][2].includes(requestedArea)
   ? requestedArea
-  : hasEastDuplex && params.get('type') === 'duplex' ? 'East' : null;
+  : duplexMode ? 'East' : null;
+if (duplexMode) selectedArea = 'East';
 let hoveredArea = null;
 let focusedArea = null;
 let unit = params.get('unit') === 'm' ? 'm' : 'ft';
@@ -47,9 +49,14 @@ backToTower.href = './?' + returnParams;
 document.title = 'Floor ' + floor + ' plan · Mayfair';
 
 const floorSelect = document.querySelector('#plan-floor-select');
-for (const level of Object.keys(plans).map(Number).reverse()) {
-  floorSelect.add(new Option('Floor ' + level, level, false, level === floor));
+function populateFloorOptions() {
+  floorSelect.replaceChildren();
+  const levels = duplexMode ? [23, 22] : Object.keys(plans).map(Number).reverse();
+  for (const level of levels) {
+    floorSelect.add(new Option('Floor ' + level, level, false, level === floor));
+  }
 }
+populateFloorOptions();
 floorSelect.addEventListener('change', () => {
   const nextFloor = Number(floorSelect.value);
   if (hasEastDuplex && [22, 23].includes(nextFloor)) {
@@ -75,10 +82,11 @@ if (hasEastDuplex) {
 function switchDuplexFloor(nextFloor) {
   if (!hasEastDuplex || nextFloor === floor) return;
   floor = nextFloor;
+  duplexMode = true;
   selectedArea = 'East';
   hoveredArea = null;
   focusedArea = null;
-  floorSelect.value = String(floor);
+  populateFloorOptions();
   returnParams.set('floor', String(floor));
   returnParams.set('type', 'duplex');
   backToTower.href = './?' + returnParams;
@@ -221,13 +229,26 @@ for (const button of unitButtons) {
 function renderPlan() {
   const [outline, furnished, areas] = plans[floor];
   planTitle.textContent = 'Floor ' + floor + ' plan';
+  const planImage = document.querySelector('#plan-image');
+  const planPaper = planImage.closest('.plan-paper');
+  planPaper.classList.toggle('is-duplex', duplexMode);
+  planImage.setAttribute('viewBox', duplexMode ? '2250 350 800 1970' : '750 350 2290 1970');
+  const oldClip = document.querySelector('#duplex-outline-clip');
+  oldClip?.remove();
+  if (duplexMode) {
+    const clip = addSvg(planImage.querySelector('defs'), 'clipPath', { id: 'duplex-outline-clip' });
+    addSvg(clip, 'polygon', { points: planAreas.East });
+    planOutline.setAttribute('clip-path', 'url(#duplex-outline-clip)');
+  } else {
+    planOutline.removeAttribute('clip-path');
+  }
   placePlanImage(planOutline, floor, outline);
   placePlanImage(furnishedPlan, floor, furnished);
   planReveals.replaceChildren();
   areaList.replaceChildren();
   areaRows.clear();
 
-  for (const area of areas) {
+  for (const area of duplexMode ? ['East'] : areas) {
     const points = (floor === 20 && floor20Areas[area]) || planAreas[area];
     const group = document.createElementNS(svgNamespace, 'g');
     group.classList.add('plan-reveal');

@@ -1,6 +1,6 @@
 'use strict';
 
-// Slab edges measured from Hero.tif in the SVG coordinate space, top to bottom.
+// Slab edges measured from source/hero-reference.tif in the SVG coordinate space, top to bottom.
 const slabEdges = [
   [[377,188],[590,166],[685,190]],
   [[377,212],[590,192],[685,215]],

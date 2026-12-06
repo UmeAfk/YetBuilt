@@ -6,12 +6,12 @@
   <meta name="theme-color" content="#202c30">
   <meta name="description" content="Explore floors 9 through 23 of the Mayfair tower.">
   <title>Mayfair · YetBuilt</title>
-  <link rel="icon" href="assets/yetbuilt.svg" type="image/svg+xml">
-  <link rel="preload" as="image" href="assets/hero.jpg">
-  <link rel="stylesheet" href="style.css">
-  <link rel="stylesheet" href="mayfair.css">
-  <script src="plan-data.js" defer></script>
-  <script src="viewer.js" defer></script>
+  <link rel="icon" href="assets/brand/yetbuilt.svg" type="image/svg+xml">
+  <link rel="preload" as="image" href="assets/hero/hero.jpg">
+  <link rel="stylesheet" href="src/css/style.css">
+  <link rel="stylesheet" href="src/css/mayfair.css">
+  <script src="src/js/plan-data.js" defer></script>
+  <script src="src/js/viewer.js" defer></script>
 </head>
 <body>
   <main class="stage mayfair" data-view="tower" aria-label="Mayfair architectural explorer">
@@ -39,7 +39,7 @@
               <stop offset="1" stop-color="#ffae61" stop-opacity="0"/>
             </radialGradient>
           </defs>
-          <image id="tower-render" href="assets/hero.jpg" width="1600" height="892.8"/>
+          <image id="tower-render" href="assets/hero/hero.jpg" width="1600" height="892.8"/>
           <g id="night-lights" opacity="0" aria-hidden="true">
             <use href="#tower-render" filter="url(#night-grade)"/>
             <g clip-path="url(#clear-sky)">
