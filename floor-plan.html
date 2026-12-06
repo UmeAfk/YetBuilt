@@ -60,5 +60,20 @@
       </svg>
     </section>
   </main>
+  <dialog class="immersive-dialog" id="immersive-dialog" aria-label="Immersive View">
+    <div class="immersive-toolbar glass">
+      <div class="immersive-tabs" role="group" aria-label="360 view">
+        <button type="button" data-tour="interior" aria-pressed="true">Interior</button>
+        <button type="button" data-tour="exterior" aria-pressed="false">Exterior</button>
+      </div>
+      <button type="button" class="immersive-close icon-btn" id="immersive-close" aria-label="Close immersive view">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M5 5l14 14M19 5 5 19"/></svg>
+      </button>
+    </div>
+    <div class="immersive-frame-wrap">
+      <div class="immersive-loading" id="immersive-loading" role="status">Loading 360 view…</div>
+      <iframe id="immersive-frame" title="Interior 360 view" allow="accelerometer; gyroscope; magnetometer; fullscreen; xr-spatial-tracking" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
+    </div>
+  </dialog>
 </body>
 </html>

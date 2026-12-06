@@ -98,11 +98,34 @@ exploreButton.addEventListener('click', () => {
   location.href = 'gallery.html?' + next;
 });
 
+const tours = {
+  interior: 'https://tour.panoee.net/699e855037fc1eaf248a58a4/69a13a05b16f6a4a85194f70',
+  exterior: 'https://tour.panoee.net/6a0d8aa91700bd36075d6598/scene-103_1-1'
+};
+const immersiveDialog = document.querySelector('#immersive-dialog');
+const immersiveFrame = document.querySelector('#immersive-frame');
+const immersiveLoading = document.querySelector('#immersive-loading');
+const tourButtons = document.querySelectorAll('[data-tour]');
+
+function showTour(kind) {
+  tourButtons.forEach(button => button.setAttribute('aria-pressed', String(button.dataset.tour === kind)));
+  immersiveLoading.hidden = false;
+  immersiveFrame.title = (kind === 'interior' ? 'Interior' : 'Exterior') + ' 360 view';
+  immersiveFrame.src = tours[kind];
+}
+
 document.querySelector('#immersive-view').addEventListener('click', () => {
-  const next = new URLSearchParams(returnParams);
-  if (selectedArea !== null) next.set('area', selectedArea);
-  if (unit === 'm') next.set('unit', unit);
-  location.href = 'gallery.html?' + next;
+  immersiveDialog.showModal();
+  showTour('interior');
+});
+tourButtons.forEach(button => button.addEventListener('click', () => {
+  if (button.getAttribute('aria-pressed') !== 'true') showTour(button.dataset.tour);
+}));
+document.querySelector('#immersive-close').addEventListener('click', () => immersiveDialog.close());
+immersiveFrame.addEventListener('load', () => { immersiveLoading.hidden = true; });
+immersiveDialog.addEventListener('close', () => {
+  immersiveFrame.removeAttribute('src');
+  immersiveLoading.hidden = false;
 });
 
 for (const button of unitButtons) {
