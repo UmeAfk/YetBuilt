@@ -17,20 +17,25 @@
       <img id="gallery-hero" class="photo" src="assets/gallery/interiors-02.jpg" alt="Living room">
     </div>
     <aside class="console glass gallery-console" aria-label="Gallery controls">
-      <div class="gallery-nav">
-        <a class="floor-back" id="gallery-back" href="floor-plan.html" aria-label="Back to floor plan">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg>
-        </a>
-        <div class="gallery-tabs" role="group" aria-label="Gallery category">
-          <button type="button" data-category="interiors" aria-pressed="true">Interiors</button>
-          <button type="button" data-category="amenities" aria-pressed="false">Amenities</button>
+      <button type="button" class="panel-toggle" id="gallery-panel-toggle" aria-label="Collapse gallery controls" aria-expanded="true" aria-controls="inspector">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M14 4v16m-4-11-3 3 3 3"/></svg>
+      </button>
+      <div id="inspector">
+        <div class="gallery-nav">
+          <a class="floor-back" id="gallery-back" href="floor-plan.html" aria-label="Back to floor plan">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg>
+          </a>
+          <div class="gallery-tabs" role="group" aria-label="Gallery category">
+            <button type="button" data-category="interiors" aria-pressed="true">Interiors</button>
+            <button type="button" data-category="amenities" aria-pressed="false">Amenities</button>
+          </div>
         </div>
-      </div>
-      <div class="room-strip" id="gallery-strip" aria-label="Select a view"></div>
-      <div class="gallery-pagination">
-        <button type="button" class="icon-btn" data-step="-1" aria-label="Previous view">‹</button>
-        <span id="gallery-count"></span>
-        <button type="button" class="icon-btn" data-step="1" aria-label="Next view">›</button>
+        <div class="room-strip" id="gallery-strip" aria-label="Select a view"></div>
+        <div class="gallery-pagination">
+          <button type="button" class="icon-btn" data-step="-1" aria-label="Previous view">‹</button>
+          <span id="gallery-count"></span>
+          <button type="button" class="icon-btn" data-step="1" aria-label="Next view">›</button>
+        </div>
       </div>
     </aside>
     <div class="project-title">

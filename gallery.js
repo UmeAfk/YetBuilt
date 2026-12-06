@@ -39,9 +39,16 @@ const title = document.querySelector('#gallery-title');
 const count = document.querySelector('#gallery-count');
 const strip = document.querySelector('#gallery-strip');
 const categoryButtons = document.querySelectorAll('[data-category]');
+const panelToggle = document.querySelector('#gallery-panel-toggle');
 let category = 'interiors';
 let activeIndex = 0;
 let swipeStart = null;
+
+panelToggle.addEventListener('click', () => {
+  const collapsed = panelToggle.closest('.gallery-console').classList.toggle('is-collapsed');
+  panelToggle.setAttribute('aria-expanded', String(!collapsed));
+  panelToggle.setAttribute('aria-label', collapsed ? 'Expand gallery controls' : 'Collapse gallery controls');
+});
 
 function showPhoto(index) {
   activeIndex = index;

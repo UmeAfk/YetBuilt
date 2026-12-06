@@ -286,16 +286,23 @@
   padding: clamp(16px, 2vw, 24px);
   border-radius: clamp(20px, 2vw, 28px);
 }
-.gallery-nav { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.gallery-page .gallery-console:not(.is-collapsed) .panel-toggle {
+  top: clamp(16px, 2vw, 24px);
+  right: clamp(16px, 2vw, 24px);
+  width: 44px;
+  height: 44px;
+}
+.gallery-nav { display: flex; align-items: center; gap: 8px; padding-right: 52px; }
 .gallery-nav .floor-back { width: 44px; height: 44px; }
 .gallery-tabs {
   display: flex;
+  min-width: 0;
   gap: 3px;
   padding: 3px;
   border: 1px solid var(--hair);
   border-radius: 999px;
 }
-.gallery-tabs button { padding: 7px 12px; border-radius: inherit; font-size: .85rem; }
+.gallery-tabs button { padding: 7px 8px; border-radius: inherit; font-size: .8rem; }
 .gallery-tabs button[aria-pressed="true"] { background: #ffffff24; }
 .gallery-pagination {
   display: grid;
