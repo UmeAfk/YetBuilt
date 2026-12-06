@@ -104,12 +104,12 @@
 }
 .plan-page.stage {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) clamp(300px, 28vw, 420px);
-  gap: clamp(16px, 3vw, 48px);
+  grid-template-columns: minmax(0, 1fr) clamp(300px, 25vw, 390px);
+  gap: clamp(14px, 2vw, 32px);
   align-items: center;
   min-height: 100dvh;
   height: auto;
-  padding: var(--gutter);
+  padding: clamp(16px, 2vw, 36px);
 }
 .plan-page .visual { position: absolute; inset: 0; min-height: 0; }
 .plan-page .plan-paper {
@@ -149,8 +149,65 @@
 .plan-console.is-collapsed { justify-self: end; }
 .plan-console .home-list-label { margin-top: 16px; padding-inline: 12px; }
 .plan-measurement { display: flex; align-items: center; gap: 8px; }
+.plan-console .plan-measurement .measurement {
+  display: inline-flex;
+  gap: 2px;
+  padding: 3px;
+  border: 1px solid #ffffff42;
+  border-radius: 999px;
+  background: #102f327d;
+  box-shadow: inset 0 1px 2px #061b2045;
+}
+.plan-console .plan-measurement .measurement button {
+  min-width: 40px;
+  min-height: 36px;
+  padding: 0 9px;
+  border-radius: 999px;
+  font-size: .76rem;
+  color: #e5f1ea;
+}
+.plan-console .plan-measurement .measurement button[aria-pressed="true"] {
+  background: #dceee7;
+  color: #203b38;
+  box-shadow: 0 1px 5px #10282256;
+}
 .plan-console .unit-list { grid-template-columns: 1fr; }
 .plan-console .unit-option { min-height: 44px; padding-inline: 12px; }
+.plan-console .area-label-group { display: grid; gap: 2px; text-align: left; }
+.plan-console .area-label-group small { font-size: .72rem; color: var(--dim); }
+.duplex-levels {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 10px;
+  padding: 10px 2px 0;
+  border-top: 1px solid var(--hair);
+  font-size: .78rem;
+  color: var(--dim);
+}
+.duplex-levels[hidden] { display: none; }
+.duplex-level-switch { display: flex; gap: 2px; padding: 3px; border: 1px solid var(--hair); border-radius: 999px; background: #102f327d; }
+.duplex-level-switch button { min-height: 36px; padding: 0 10px; border-radius: 999px; white-space: nowrap; font-size: .76rem; }
+.duplex-level-switch button[aria-pressed="true"] { background: #ffffff30; box-shadow: inset 0 1px 1px #ffffff40; }
+.plan-duplex-chip {
+  position: absolute;
+  z-index: 1;
+  top: 18px;
+  right: 18px;
+  display: grid;
+  gap: 2px;
+  padding: 8px 12px;
+  border: 1px solid #6c784c69;
+  border-radius: 12px;
+  background: #f7f2dfde;
+  color: #465343;
+  pointer-events: none;
+  box-shadow: 0 3px 12px #23372818;
+}
+.plan-duplex-chip[hidden] { display: none; }
+.plan-duplex-chip span { font-size: .65rem; letter-spacing: .09em; text-transform: uppercase; }
+.plan-duplex-chip strong { font-size: .78rem; font-weight: 650; }
 .plan-console #explore-floor-render { margin-top: 16px; }
 .plan-console #explore-floor-render[hidden] { display: none; }
 .plan-document-actions { display: grid; gap: 8px; margin-top: 12px; }
@@ -244,11 +301,12 @@
   .immersive-tabs { flex: 1; }
   .immersive-tabs button { flex: 1; padding-inline: 10px; }
 }
-#plan-image { display: block; width: 100%; height: min(81dvh, 72vw); }
+#plan-image { display: block; width: 100%; height: min(86dvh, 80vw); }
 @media (max-width: 760px), (max-aspect-ratio: 6/5) {
   .plan-page.stage { grid-template-columns: 1fr; grid-template-rows: auto auto; align-content: start; }
   .plan-page.stage[data-view="plan"] .plan-console { grid-area: 1 / 1; justify-self: stretch; }
   .plan-page.stage .plan-paper { grid-area: 2 / 1; min-width: 0; }
+  .plan-duplex-chip { position: relative; top: auto; right: auto; width: max-content; margin: 0 0 8px auto; }
   #plan-image { height: auto; aspect-ratio: 2290 / 1970; }
 }
 #plan-outline, #preview-outline { filter: brightness(0); }
@@ -265,6 +323,9 @@
 }
 .plan-reveal.is-active .plan-area,
 .plan-area:focus-visible { fill: transparent; stroke: #e8a400; stroke-width: 2.5px; }
+.plan-reveal.is-duplex .plan-area { fill: #c9983925; stroke: #a2793d; stroke-width: 3px; }
+.plan-reveal.is-duplex.is-active .plan-area,
+.plan-reveal.is-duplex .plan-area:focus-visible { fill: #c998391c; stroke: #d89424; stroke-width: 3.5px; }
 .plan-reveal.is-active .plan-furnishing { opacity: 1; }
 .plan-area:focus { outline: none; }
 .plan-area:focus-visible { stroke-dasharray: 5 3; }
@@ -338,6 +399,7 @@
   .plan-console .floor-select,
   .gallery-tabs button,
   .plan-measurement .measurement button,
+  .duplex-level-switch button,
   #floor-picker .dialog-top .icon-btn {
     min-width: 44px;
     min-height: 44px;

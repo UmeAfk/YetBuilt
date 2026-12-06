@@ -40,6 +40,13 @@
           </span>
         </div>
         <div class="unit-list" id="plan-area-list"></div>
+        <div class="duplex-levels" id="duplex-levels" hidden>
+          <span>East duplex</span>
+          <div class="duplex-level-switch" role="group" aria-label="Duplex level">
+            <button type="button" data-duplex-floor="22" aria-pressed="false">22 · Lower</button>
+            <button type="button" data-duplex-floor="23" aria-pressed="false">23 · Upper</button>
+          </div>
+        </div>
         <button type="button" class="primary" id="explore-floor-render" hidden>Explore plan</button>
         <div class="plan-document-actions">
           <button type="button" disabled title="Brochure file has not been supplied">
@@ -54,6 +61,9 @@
       </div>
     </aside>
     <section class="plan-paper" aria-labelledby="plan-title">
+      <div class="plan-duplex-chip" id="plan-duplex-chip" hidden>
+        <span>East duplex</span><strong id="plan-duplex-level"></strong>
+      </div>
       <svg id="plan-image" viewBox="750 350 2290 1970" role="group" aria-labelledby="plan-title">
         <defs><image id="furnished-plan"/></defs>
         <image id="plan-outline"/>
