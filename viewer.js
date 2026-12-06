@@ -133,11 +133,14 @@ lightSwitch.addEventListener('click', () => {
 });
 
 function update() {
+  stage.dataset.homeType = homeType;
   for (const {floor, region, button} of floors) {
     const selected = floor === selectedFloor;
     const highlighted = homeType === 'duplex' ? floor === 22 || floor === 23 : selected;
     region.classList.toggle('active', selected && homeType !== 'duplex');
     region.setAttribute('aria-pressed', String(selected && homeType !== 'duplex'));
+    region.setAttribute('tabindex', homeType === 'duplex' ? '-1' : '0');
+    region.setAttribute('aria-disabled', String(homeType === 'duplex'));
     button.classList.toggle('active', highlighted);
     button.setAttribute('aria-pressed', String(highlighted));
   }
@@ -182,9 +185,11 @@ for (let index = 0; index < slabEdges.length - 1; index++) {
     if (event.pointerType === 'touch' || homeType === 'duplex') return;
     selectFloor(floor);
   });
-  region.addEventListener('click', () => selectFloor(floor));
+  region.addEventListener('click', () => {
+    if (homeType !== 'duplex') selectFloor(floor);
+  });
   region.addEventListener('keydown', event => {
-    if (event.key !== 'Enter' && event.key !== ' ') return;
+    if (homeType === 'duplex' || (event.key !== 'Enter' && event.key !== ' ')) return;
     event.preventDefault();
     selectFloor(floor);
   });

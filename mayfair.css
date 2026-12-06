@@ -46,6 +46,13 @@
 }
 .mayfair .scene-map polygon { cursor: pointer; touch-action: manipulation; }
 .mayfair .scene-map polygon.active { fill: #d8fff054; }
+.mayfair[data-home-type="duplex"] .scene-map [data-scene-region] {
+  fill: transparent;
+  stroke: transparent;
+  filter: none;
+  pointer-events: none;
+  cursor: default;
+}
 .mayfair .duplex-hit {
   fill: transparent;
   stroke: transparent;
