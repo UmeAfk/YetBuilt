@@ -155,7 +155,18 @@
 .immersive-tabs button[aria-pressed="true"] { background: #ffffff2e; box-shadow: inset 0 1px 1px #ffffff40; }
 .immersive-close.icon-btn { width: 42px; height: 42px; }
 .immersive-frame-wrap { position: absolute; inset: 0; }
-.immersive-frame-wrap iframe { display: block; width: 100%; height: 100%; border: 0; }
+.immersive-frame-wrap iframe {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .38s ease;
+}
+.immersive-frame-wrap iframe.is-active { opacity: 1; pointer-events: auto; z-index: 1; }
 .immersive-loading {
   position: absolute;
   inset: 0;
@@ -164,8 +175,22 @@
   background: #102724;
   color: var(--dim);
   font-size: .875rem;
+  z-index: 1;
+}
+.immersive-loading.over-view {
+  inset: auto 50% max(24px, env(safe-area-inset-bottom)) auto;
+  transform: translateX(50%);
+  padding: 10px 16px;
+  border: 1px solid var(--hair);
+  border-radius: 999px;
+  background: #153530c9;
+  backdrop-filter: blur(16px);
+  white-space: nowrap;
 }
 .immersive-loading[hidden] { display: none; }
+@media (prefers-reduced-motion: reduce) {
+  .immersive-frame-wrap iframe { transition: none; }
+}
 @media (max-width: 420px) {
   .immersive-toolbar { left: 12px; right: 12px; justify-content: space-between; transform: none; }
   .immersive-tabs { flex: 1; }

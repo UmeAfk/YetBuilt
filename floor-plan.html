@@ -8,6 +8,7 @@
   <link rel="icon" href="assets/yetbuilt.svg" type="image/svg+xml">
   <link rel="stylesheet" href="style.css">
   <link rel="stylesheet" href="mayfair.css">
+  <link rel="preconnect" href="https://tour.panoee.net" crossorigin>
   <script src="plan-data.js" defer></script>
   <script src="floor-plan.js" defer></script>
 </head>
@@ -71,8 +72,9 @@
       </button>
     </div>
     <div class="immersive-frame-wrap">
-      <div class="immersive-loading" id="immersive-loading" role="status">Loading 360 view…</div>
-      <iframe id="immersive-frame" title="Interior 360 view" allow="accelerometer; gyroscope; magnetometer; fullscreen; xr-spatial-tracking" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
+      <iframe class="immersive-frame" data-frame="interior" title="Interior 360 view" aria-hidden="true" loading="eager" allow="accelerometer; gyroscope; magnetometer; fullscreen; xr-spatial-tracking" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
+      <iframe class="immersive-frame" data-frame="exterior" title="Exterior 360 view" aria-hidden="true" loading="eager" allow="accelerometer; gyroscope; magnetometer; fullscreen; xr-spatial-tracking" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
+      <div class="immersive-loading" id="immersive-loading" role="status" hidden>Loading 360 view…</div>
     </div>
   </dialog>
 </body>

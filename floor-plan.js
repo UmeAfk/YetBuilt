@@ -103,30 +103,71 @@ const tours = {
   exterior: 'https://tour.panoee.net/6a0d8aa91700bd36075d6598/scene-103_1-1'
 };
 const immersiveDialog = document.querySelector('#immersive-dialog');
-const immersiveFrame = document.querySelector('#immersive-frame');
 const immersiveLoading = document.querySelector('#immersive-loading');
 const tourButtons = document.querySelectorAll('[data-tour]');
+const tourFrames = Object.fromEntries([...document.querySelectorAll('[data-frame]')].map(frame => [frame.dataset.frame, frame]));
+const loadedTours = new Set();
+let activeTour = null;
+let requestedTour = null;
+
+function preloadTour(kind) {
+  const frame = tourFrames[kind];
+  if (!frame.hasAttribute('src')) frame.src = tours[kind];
+}
+
+function activateTour(kind) {
+  activeTour = kind;
+  for (const [name, frame] of Object.entries(tourFrames)) {
+    const active = name === kind;
+    frame.classList.toggle('is-active', active);
+    frame.setAttribute('aria-hidden', String(!active));
+  }
+  immersiveLoading.hidden = true;
+}
 
 function showTour(kind) {
+  requestedTour = kind;
   tourButtons.forEach(button => button.setAttribute('aria-pressed', String(button.dataset.tour === kind)));
-  immersiveLoading.hidden = false;
-  immersiveFrame.title = (kind === 'interior' ? 'Interior' : 'Exterior') + ' 360 view';
-  immersiveFrame.src = tours[kind];
+  preloadTour(kind);
+  if (loadedTours.has(kind)) {
+    activateTour(kind);
+  } else {
+    immersiveLoading.textContent = 'Loading ' + kind + ' view…';
+    immersiveLoading.classList.toggle('over-view', activeTour !== null);
+    immersiveLoading.hidden = false;
+  }
 }
 
 document.querySelector('#immersive-view').addEventListener('click', () => {
   immersiveDialog.showModal();
-  showTour('interior');
+  showTour(activeTour ?? 'interior');
 });
 tourButtons.forEach(button => button.addEventListener('click', () => {
   if (button.getAttribute('aria-pressed') !== 'true') showTour(button.dataset.tour);
 }));
 document.querySelector('#immersive-close').addEventListener('click', () => immersiveDialog.close());
-immersiveFrame.addEventListener('load', () => { immersiveLoading.hidden = true; });
+for (const [kind, frame] of Object.entries(tourFrames)) {
+  frame.addEventListener('load', () => {
+    loadedTours.add(kind);
+    if (immersiveDialog.open && requestedTour === kind) activateTour(kind);
+    if (kind === 'interior') preloadTour('exterior');
+  });
+}
 immersiveDialog.addEventListener('close', () => {
-  immersiveFrame.removeAttribute('src');
-  immersiveLoading.hidden = false;
+  requestedTour = null;
+  immersiveLoading.hidden = true;
 });
+
+const warmTours = () => preloadTour('interior');
+if (document.readyState === 'complete') {
+  if ('requestIdleCallback' in window) requestIdleCallback(warmTours, { timeout: 1500 });
+  else setTimeout(warmTours, 500);
+} else {
+  window.addEventListener('load', () => {
+    if ('requestIdleCallback' in window) requestIdleCallback(warmTours, { timeout: 1500 });
+    else setTimeout(warmTours, 500);
+  }, { once: true });
+}
 
 for (const button of unitButtons) {
   button.addEventListener('click', () => {
