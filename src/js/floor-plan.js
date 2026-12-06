@@ -51,6 +51,9 @@ document.title = 'Floor ' + floor + ' plan · Mayfair';
 const floorSelect = document.querySelector('#plan-floor-select');
 function populateFloorOptions() {
   floorSelect.replaceChildren();
+  floorSelect.parentElement.classList.toggle('is-duplex', duplexMode);
+  floorSelect.parentElement.querySelector('.duplex-floor-label').hidden = !duplexMode;
+  floorSelect.setAttribute('aria-label', duplexMode ? 'Choose duplex level, floors 22 and 23' : 'Choose floor');
   const levels = duplexMode ? [23, 22] : Object.keys(plans).map(Number).reverse();
   for (const level of levels) {
     floorSelect.add(new Option('Floor ' + level, level, false, level === floor));
