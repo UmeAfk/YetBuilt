@@ -30,7 +30,7 @@ if (areas.includes(requestedArea)) backParams.set('area', requestedArea);
 if (params.get('light') === 'night') backParams.set('light', 'night');
 if (params.get('unit') === 'm') backParams.set('unit', 'm');
 if (['combined', 'duplex'].includes(params.get('type'))) backParams.set('type', params.get('type'));
-document.querySelector('#gallery-back').href = 'floor-plan.html?' + backParams;
+document.querySelector('#gallery-back').href = 'floor-plan?' + backParams;
 document.querySelector('#gallery-floor').textContent = 'Floor ' + floor;
 
 const hero = document.querySelector('#gallery-hero');

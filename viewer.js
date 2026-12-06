@@ -240,7 +240,7 @@ function openPlan() {
   if (stage.dataset.light === 'night') params.set('light', 'night');
   if (homeType !== 'standard') params.set('type', homeType);
   history.replaceState(null, '', '?' + params);
-  location.href = 'floor-plan.html?' + params;
+  location.href = 'floor-plan?' + params;
 }
 
 range.addEventListener('input', () => selectFloor(Number(range.value)));

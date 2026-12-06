@@ -20,7 +20,7 @@ const areaDetails = {
 
 const params = new URLSearchParams(location.search);
 const requestedFloor = Number(params.get('floor'));
-const floor = Object.hasOwn(plans, requestedFloor) ? requestedFloor : 23;
+let floor = Object.hasOwn(plans, requestedFloor) ? requestedFloor : 23;
 const hasEastDuplex = floor === 22 || floor === 23;
 const returnParams = new URLSearchParams({ floor });
 if (params.get('light') === 'night') returnParams.set('light', 'night');
@@ -35,8 +35,6 @@ const areaList = document.querySelector('#plan-area-list');
 const areaRows = new Map();
 const unitButtons = document.querySelectorAll('.plan-measurement [data-unit]');
 const exploreButton = document.querySelector('#explore-floor-render');
-const duplexLevels = document.querySelector('#duplex-levels');
-const duplexFloorButtons = [...document.querySelectorAll('[data-duplex-floor]')];
 const requestedArea = params.get('area');
 let selectedArea = plans[floor][2].includes(requestedArea)
   ? requestedArea
@@ -45,32 +43,57 @@ let hoveredArea = null;
 let focusedArea = null;
 let unit = params.get('unit') === 'm' ? 'm' : 'ft';
 const backToTower = document.querySelector('#back-to-tower');
-backToTower.href = 'index.html?' + returnParams;
+backToTower.href = './?' + returnParams;
 document.title = 'Floor ' + floor + ' plan · Mayfair';
-document.querySelector('#plan-duplex-chip').hidden = !hasEastDuplex;
-document.querySelector('#plan-duplex-level').textContent = floor === 22 ? 'Lower level · 22' : 'Upper level · 23';
 
 const floorSelect = document.querySelector('#plan-floor-select');
 for (const level of Object.keys(plans).map(Number).reverse()) {
   floorSelect.add(new Option('Floor ' + level, level, false, level === floor));
 }
 floorSelect.addEventListener('change', () => {
+  const nextFloor = Number(floorSelect.value);
+  if (hasEastDuplex && [22, 23].includes(nextFloor)) {
+    switchDuplexFloor(nextFloor);
+    return;
+  }
   const next = new URLSearchParams(returnParams);
   next.set('floor', floorSelect.value);
-  if (selectedArea === 'East' && [22, 23].includes(Number(floorSelect.value))) next.set('area', 'East');
   if (unit === 'm') next.set('unit', unit);
   location.search = next.toString();
 });
 
-duplexFloorButtons.forEach(button => button.addEventListener('click', () => {
-  const nextFloor = Number(button.dataset.duplexFloor);
-  if (nextFloor === floor) return;
+if (hasEastDuplex) {
+  for (const nextFloor of [22, 23]) {
+    if (nextFloor === floor) continue;
+    for (const filename of plans[nextFloor].slice(0, 2)) {
+      const image = new Image();
+      image.src = 'assets/plans/' + filename;
+    }
+  }
+}
+
+function switchDuplexFloor(nextFloor) {
+  if (!hasEastDuplex || nextFloor === floor) return;
+  floor = nextFloor;
+  selectedArea = 'East';
+  hoveredArea = null;
+  focusedArea = null;
+  floorSelect.value = String(floor);
+  returnParams.set('floor', String(floor));
+  returnParams.set('type', 'duplex');
+  backToTower.href = './?' + returnParams;
   const next = new URLSearchParams(returnParams);
-  next.set('floor', nextFloor);
   next.set('area', 'East');
   if (unit === 'm') next.set('unit', unit);
-  location.search = next.toString();
-}));
+  history.replaceState(null, '', location.pathname + '?' + next);
+  document.title = 'Floor ' + floor + ' plan · Mayfair';
+  renderPlan();
+  const visual = document.querySelector('#plan-image');
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    visual.getAnimations().forEach(animation => animation.cancel());
+    visual.animate([{ opacity: .72 }, { opacity: 1 }], { duration: 240, easing: 'ease-out' });
+  }
+}
 
 const panelToggle = document.querySelector('#plan-panel-toggle');
 panelToggle.addEventListener('click', () => {
@@ -96,8 +119,6 @@ function formatArea(squareMetres, displayUnit) {
 function updateAreaRows() {
   const area = hoveredArea ?? focusedArea ?? selectedArea;
   exploreButton.hidden = selectedArea === null;
-  duplexLevels.hidden = !(hasEastDuplex && selectedArea === 'East');
-  duplexFloorButtons.forEach(button => button.setAttribute('aria-pressed', String(Number(button.dataset.duplexFloor) === floor)));
   for (const [name, {row, value, hotspot, group}] of areaRows) {
     const selected = name === selectedArea;
     row.classList.toggle('on', name === area);
@@ -116,7 +137,7 @@ exploreButton.addEventListener('click', () => {
   const next = new URLSearchParams(returnParams);
   next.set('area', selectedArea);
   if (unit === 'm') next.set('unit', unit);
-  location.href = 'gallery.html?' + next;
+  location.href = 'gallery?' + next;
 });
 
 const tours = {
@@ -203,6 +224,8 @@ function renderPlan() {
   placePlanImage(planOutline, floor, outline);
   placePlanImage(furnishedPlan, floor, furnished);
   planReveals.replaceChildren();
+  areaList.replaceChildren();
+  areaRows.clear();
 
   for (const area of areas) {
     const points = (floor === 20 && floor20Areas[area]) || planAreas[area];
@@ -224,7 +247,7 @@ function renderPlan() {
     hotspot.setAttribute('role', 'button');
     hotspot.setAttribute('tabindex', '0');
     hotspot.setAttribute('aria-label', hasEastDuplex && area === 'East'
-      ? 'East duplex, ' + (floor === 22 ? 'lower' : 'upper') + ' level'
+      ? 'East duplex, ' + (floor === 22 ? 'lower' : 'upper') + ' level. Double click to switch levels'
       : area + ' furnished area');
     hotspot.setAttribute('aria-pressed', 'false');
     hotspot.addEventListener('pointerenter', event => {
@@ -245,7 +268,23 @@ function renderPlan() {
       if (focusedArea === area) focusedArea = null;
       updateAreaRows();
     });
-    hotspot.addEventListener('click', () => {
+    let pointerType = 'mouse';
+    let lastTouch = 0;
+    hotspot.addEventListener('pointerdown', event => { pointerType = event.pointerType; });
+    hotspot.addEventListener('click', event => {
+      if (hasEastDuplex && area === 'East') {
+        const now = performance.now();
+        const switchLevel = event.detail >= 2 || event.detail === 0 && selectedArea === 'East'
+          || pointerType === 'touch' && selectedArea === 'East' && now - lastTouch < 450;
+        if (pointerType === 'touch') lastTouch = now;
+        if (switchLevel) {
+          switchDuplexFloor(floor === 22 ? 23 : 22);
+          return;
+        }
+        selectedArea = 'East';
+        updateAreaRows();
+        return;
+      }
       selectedArea = selectedArea === area ? null : area;
       updateAreaRows();
     });
@@ -274,7 +313,13 @@ function renderPlan() {
     } else {
       row.append(name, value);
     }
-    row.addEventListener('click', () => hotspot.dispatchEvent(new MouseEvent('click')));
+    row.addEventListener('click', () => {
+      if (hasEastDuplex && area === 'East' && selectedArea === 'East') {
+        switchDuplexFloor(floor === 22 ? 23 : 22);
+      } else {
+        hotspot.dispatchEvent(new MouseEvent('click'));
+      }
+    });
     areaList.append(row);
     areaRows.set(area, {row, value, hotspot, group});
   }
