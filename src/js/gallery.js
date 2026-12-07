@@ -32,10 +32,15 @@ const collections = {
 const duplexMeasurements = [
   ['352.14', '3,790'], ['26.77', '288'], ['3.29', '35'], ['382.20', '4,114']
 ];
+// Midpoints of the 3.5 and 5.5 BHK areas, rounded before summing.
+const estimatedFourHalfMeasurements = [
+  ['159.87', '1,721'], ['17.22', '185'], ['2.98', '32'], ['180.07', '1,938']
+];
 const measurements = {
   '1.5 BHK.png': [['63.57', '684'], ['10.98', '118'], ['4.60', '50'], ['79.15', '852']],
   '3 BHK.png': [['89.94', '968'], ['6.38', '69'], ['2.75', '30'], ['99.07', '1,066']],
   '3.5 BHK.png': [['123.35', '1,328'], ['15.72', '169'], ['3.18', '34'], ['142.25', '1,531']],
+  '4.5 BHK.png': estimatedFourHalfMeasurements,
   '5.5 BHK.png': [['196.39', '2,114'], ['18.71', '201'], ['2.77', '30'], ['217.87', '2,345']],
   '6 BHK Lower Dublex.png': duplexMeasurements,
   '6 BHK Upper Dublex.png': duplexMeasurements
@@ -106,7 +111,10 @@ function photoSource(id, thumbnail = false) {
 function updateMeasurements() {
   const values = category === 'cutsection' ? measurements[collections.cutsection[activeIndex][0]] : null;
   dimensionPanel.hidden = !values;
-  dimensionScope.hidden = values !== duplexMeasurements;
+  const scope = values === duplexMeasurements ? 'Combined duplex measurements'
+    : values === estimatedFourHalfMeasurements ? 'Estimated areas' : '';
+  dimensionScope.textContent = scope;
+  dimensionScope.hidden = !scope;
   dimensionValues.replaceChildren();
   if (!values) return;
   dimensionUnitButtons.forEach(button => {
