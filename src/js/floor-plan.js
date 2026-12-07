@@ -198,6 +198,7 @@ function renderPlan() {
     clip.id = clipId;
     addSvg(clip, 'polygon', { points });
     group.append(clip);
+    addSvg(group, 'polygon', { class: 'plan-tint', points, 'aria-hidden': 'true' });
     addSvg(group, 'use', {
       href: '#furnished-plan', class: 'plan-furnishing', 'clip-path': 'url(#' + clipId + ')'
     });

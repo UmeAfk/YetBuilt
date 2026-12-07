@@ -265,14 +265,21 @@
   #plan-image { height: auto; aspect-ratio: 2290 / 1970; }
 }
 #plan-outline, #preview-outline { filter: brightness(0); }
-.plan-furnishing { opacity: 0; pointer-events: none; transition: opacity .18s ease; }
+.plan-reveal { --reveal-duration: .18s; }
+.plan-furnishing { opacity: 0; pointer-events: none; transition: opacity var(--reveal-duration) ease; }
 .plan-reveal[data-unit-position="1"] { --unit-color: #964b00; }
 .plan-reveal[data-unit-position="2"] { --unit-color: #efb13d; }
 .plan-reveal[data-unit-position="3"] { --unit-color: #ffa500; }
 .plan-reveal[data-unit-position="4"] { --unit-color: #b89451; }
-.plan-area {
+.plan-tint {
   fill: var(--unit-color);
-  fill-opacity: .4;
+  fill-opacity: .2;
+  pointer-events: none;
+  transition: fill-opacity 0s linear var(--reveal-duration);
+}
+.plan-reveal.is-active .plan-tint { fill-opacity: 0; transition-delay: 0s; }
+.plan-area {
+  fill: transparent;
   stroke: var(--unit-color);
   stroke-opacity: 1;
   stroke-width: 2px;
@@ -283,7 +290,7 @@
   touch-action: manipulation;
 }
 .plan-reveal.is-active .plan-area,
-.plan-area:focus-visible { fill-opacity: 0; stroke-width: 2.5px; }
+.plan-area:focus-visible { stroke-width: 2.5px; }
 .plan-reveal.is-duplex .plan-area { stroke-width: 3px; }
 .plan-reveal.is-duplex.is-active .plan-area,
 .plan-reveal.is-duplex .plan-area:focus-visible { stroke-width: 3.5px; }
@@ -291,7 +298,7 @@
 .plan-area:focus { outline: none; }
 .plan-area:focus-visible { stroke-dasharray: 5 3; }
 @media (prefers-reduced-motion: reduce) {
-  .plan-furnishing { transition: none; }
+  .plan-reveal { --reveal-duration: 0s; }
 }
 @media (max-aspect-ratio: 6/5), (max-width: 760px) {
   .mayfair.stage { display: grid; grid-template-rows: auto auto; height: auto; min-height: 100dvh; }
