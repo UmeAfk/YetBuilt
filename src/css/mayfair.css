@@ -266,13 +266,15 @@
 }
 #plan-outline, #preview-outline { filter: brightness(0); }
 .plan-furnishing { opacity: 0; pointer-events: none; transition: opacity .18s ease; }
-.plan-reveal[data-unit-position="1"] { --unit-outline: #754321; }
-.plan-reveal[data-unit-position="2"] { --unit-outline: #b08000; }
-.plan-reveal[data-unit-position="3"] { --unit-outline: #d15b13; }
-.plan-reveal[data-unit-position="4"] { --unit-outline: #a02622; }
+.plan-reveal[data-unit-position="1"] { --unit-color: #964b00; }
+.plan-reveal[data-unit-position="2"] { --unit-color: #efb13d; }
+.plan-reveal[data-unit-position="3"] { --unit-color: #ffa500; }
+.plan-reveal[data-unit-position="4"] { --unit-color: #b89451; }
 .plan-area {
-  fill: color-mix(in srgb, var(--unit-outline) 9%, transparent);
-  stroke: var(--unit-outline);
+  fill: var(--unit-color);
+  fill-opacity: .4;
+  stroke: var(--unit-color);
+  stroke-opacity: 1;
   stroke-width: 2px;
   stroke-linejoin: round;
   vector-effect: non-scaling-stroke;
@@ -281,7 +283,7 @@
   touch-action: manipulation;
 }
 .plan-reveal.is-active .plan-area,
-.plan-area:focus-visible { fill: transparent; stroke-width: 2.5px; }
+.plan-area:focus-visible { fill-opacity: .3; stroke-width: 2.5px; }
 .plan-reveal.is-duplex .plan-area { stroke-width: 3px; }
 .plan-reveal.is-duplex.is-active .plan-area,
 .plan-reveal.is-duplex .plan-area:focus-visible { stroke-width: 3.5px; }
