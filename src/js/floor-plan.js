@@ -29,6 +29,8 @@ if (params.get('light') === 'night') returnParams.set('light', 'night');
 if (['combined', 'duplex'].includes(params.get('type'))) returnParams.set('type', params.get('type'));
 
 const svgNamespace = 'http://www.w3.org/2000/svg';
+const planImage = document.querySelector('#plan-image');
+const defaultPlanViewBox = planImage.getAttribute('viewBox');
 const planTitle = document.querySelector('#plan-title');
 const planOutline = document.querySelector('#plan-outline');
 const furnishedPlan = document.querySelector('#furnished-plan');
@@ -163,6 +165,7 @@ for (const button of unitButtons) {
 
 function renderPlan() {
   const [outline, furnished, areas] = plans[floor];
+  planImage.setAttribute('viewBox', floor === 22 && !duplexMode ? '560 350 2480 1970' : defaultPlanViewBox);
   planTitle.textContent = 'Floor ' + floor + ' plan';
   placePlanImage(planOutline, floor, outline);
   placePlanImage(furnishedPlan, floor, furnished);
@@ -263,11 +266,17 @@ function renderPlan() {
     group.append(hotspot);
     planReveals.append(group);
 
-    if (isEastDuplex || isCombinedWest) {
+    if (isCombinedWest) {
+      const annotation = addSvg(planReveals, 'g', { class: 'combined-plan-label' });
+      addSvg(annotation, 'path', { d: 'M740 680 H708 V1954 H740' });
+      addSvg(annotation, 'text', { transform: 'translate(659 1317) rotate(-90)' }).textContent = 'Combined · 2 × 3 BHK';
+    }
+
+    if (isEastDuplex) {
       const label = document.createElement('span');
       label.className = 'area-label-group';
       const level = document.createElement('small');
-      level.textContent = isCombinedWest ? 'Combined · 2 × 3 BHK' : floor === 22 ? 'Lower level' : 'Upper level';
+      level.textContent = floor === 22 ? 'Lower level' : 'Upper level';
       label.append(name, level);
       row.append(label, value);
     } else {

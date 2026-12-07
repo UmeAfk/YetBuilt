@@ -260,6 +260,15 @@
   .immersive-toolbar { left: 12px; right: 12px; justify-content: space-between; transform: none; }
 }
 #plan-image { display: block; width: 100%; height: min(86dvh, 80vw); }
+.combined-plan-label { pointer-events: none; color: #964b00; }
+.combined-plan-label path { fill: none; stroke: currentColor; stroke-width: 4; }
+.combined-plan-label text {
+  fill: currentColor;
+  font-size: 52px;
+  font-weight: 600;
+  text-anchor: middle;
+  dominant-baseline: central;
+}
 @media (max-width: 760px), (max-aspect-ratio: 6/5) {
   .plan-page.stage { grid-template-columns: 1fr; grid-template-rows: auto auto; align-content: start; }
   .plan-page.stage[data-view="plan"] .plan-console { grid-area: 1 / 1; justify-self: stretch; }
