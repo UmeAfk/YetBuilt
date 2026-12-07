@@ -73,9 +73,14 @@
 .mayfair :is(.duplex-hit, .combined-hit).active { pointer-events: all; }
 .mayfair :is(.duplex-hit, .combined-hit):focus-visible { outline: none; stroke-width: 3.5; }
 .mayfair .tower-logo {
-  width: clamp(130px, 16vw, 250px);
+  width: clamp(108px, 13vw, 205px);
   aspect-ratio: 1224 / 640;
   overflow: hidden;
+}
+.mayfair.stage .tower-logo {
+  position: absolute;
+  inset: clamp(16px, 3vw, 48px) auto auto var(--gutter);
+  margin: 0;
 }
 .tower-logo img {
   position: absolute;
@@ -84,6 +89,34 @@
   width: 156.86%;
   max-width: none;
   height: auto;
+}
+.mayfair-intro {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: #000;
+  color: #fff;
+}
+.mayfair-intro[open] { display: grid; place-items: center; }
+.mayfair-intro video { width: min(100%, 960px); max-height: 80%; }
+.mayfair-intro form,
+.mayfair-intro p { position: absolute; right: max(20px, env(safe-area-inset-right)); }
+.mayfair-intro form { top: max(20px, env(safe-area-inset-top)); }
+.mayfair-intro p { bottom: max(20px, env(safe-area-inset-bottom)); font-size: 14px; }
+.mayfair-intro button {
+  min-height: 44px;
+  padding: 0 16px;
+  border: 1px solid #ffffff59;
+  border-radius: 24px;
+  background: #181818;
+  color: inherit;
+  cursor: pointer;
 }
 .mayfair .home-type-selector {
   display: grid;

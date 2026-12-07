@@ -284,3 +284,21 @@ document.querySelector('#panel-toggle').addEventListener('click', event => {
   event.currentTarget.setAttribute('aria-label', collapsed ? 'Expand floor controls' : 'Collapse floor controls');
 });
 update();
+
+const intro = document.querySelector('#mayfair-intro');
+const introVideo = intro.querySelector('video');
+if (!towerParams.has('floor') && !sessionStorage.getItem('mayfair-intro-seen')) {
+  sessionStorage.setItem('mayfair-intro-seen', 'true');
+  intro.showModal();
+  const finishIntro = () => { if (intro.open) intro.close(); };
+  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const introTimeout = setTimeout(finishIntro, reducedMotion ? 1500 : 9000);
+  intro.addEventListener('close', () => {
+    clearTimeout(introTimeout);
+    introVideo.pause();
+  }, { once: true });
+  if (!reducedMotion) {
+    introVideo.addEventListener('ended', finishIntro, { once: true });
+    introVideo.play().catch(finishIntro);
+  }
+}
