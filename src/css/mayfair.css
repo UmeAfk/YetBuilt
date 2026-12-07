@@ -402,12 +402,18 @@
   border-radius: clamp(20px, 2vw, 28px);
 }
 .gallery-page .gallery-console:not(.is-collapsed) .panel-toggle {
-  top: clamp(16px, 2vw, 24px);
-  right: clamp(16px, 2vw, 24px);
+  position: static;
   width: 44px;
   height: 44px;
 }
-.gallery-nav { display: grid; gap: 10px; }
+.gallery-nav {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr) 44px;
+  align-items: center;
+  gap: 8px;
+}
+.gallery-console.is-collapsed .gallery-nav { display: flex; }
+.gallery-console.is-collapsed .gallery-nav > :not(.panel-toggle) { display: none; }
 .gallery-nav .floor-back { width: 44px; height: 44px; }
 .gallery-tabs {
   display: grid;
@@ -418,7 +424,7 @@
   border: 1px solid var(--hair);
   border-radius: 999px;
 }
-.gallery-tabs button { padding: 7px 8px; border-radius: inherit; font-size: .8rem; }
+.gallery-tabs button { min-height: 36px; padding: 6px 3px; border-radius: inherit; font-size: .8rem; }
 .gallery-tabs button[aria-pressed="true"] { color: #fff; }
 .mayfair .home-type-selector,
 .plan-console .plan-measurement .measurement,
