@@ -90,6 +90,15 @@
   max-width: none;
   height: auto;
 }
+.tower-credit {
+  position: absolute;
+  z-index: 1;
+  right: var(--gutter);
+  bottom: max(16px, env(safe-area-inset-bottom));
+  color: #fff;
+  font-size: 14px;
+  text-shadow: 0 1px 5px #000;
+}
 .mayfair-intro {
   position: fixed;
   inset: 0;
@@ -362,6 +371,13 @@
   .mayfair .console { position: relative; grid-area: 2 / 1; inset: auto; width: auto; transform: none; max-height: none; margin: 12px; }
   .mayfair .visual { position: relative; grid-area: 1 / 1; min-height: 0; height: auto; aspect-ratio: 2000 / 1116; }
   .mayfair .project-title { grid-area: 1 / 1; align-self: end; position: relative; left: auto; bottom: auto; margin: 0 0 14px var(--gutter); }
+  .tower-credit {
+    position: relative;
+    grid-area: 3 / 1;
+    justify-self: end;
+    inset: auto;
+    margin: 0 var(--gutter) max(16px, env(safe-area-inset-bottom));
+  }
 }
 
 .gallery-page { background: #1b3339; }
