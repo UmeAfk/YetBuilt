@@ -158,7 +158,7 @@ exploreButton.addEventListener('click', () => {
 });
 
 const tours = {
-  interior: 'https://tour.panoee.net/699e855037fc1eaf248a58a4/69a13a05b16f6a4a85194f70',
+  interior: mayfairInteriorTour,
   exterior: 'https://tour.panoee.net/6a0d8aa91700bd36075d6598/scene-103_1-1'
 };
 const immersiveDialog = document.querySelector('#immersive-dialog');

@@ -350,7 +350,7 @@
 .gallery-nav .floor-back { width: 44px; height: 44px; }
 .gallery-tabs {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   min-width: 0;
   gap: 3px;
   padding: 3px;
@@ -398,11 +398,13 @@
 .immersive-tabs:has([data-tour="exterior"][aria-pressed="true"])::before { transform: translateX(calc(100% + 3px)); }
 .gallery-tabs::before {
   inset: 3px auto 3px 3px;
-  width: calc((100% - 12px) / 3);
+  width: calc((100% - 9px) / 2);
   background: #ffffff24;
 }
 .gallery-tabs:has([data-category="interiors"][aria-pressed="true"])::before { transform: translateX(calc(100% + 3px)); }
-.gallery-tabs:has([data-category="amenities"][aria-pressed="true"])::before { transform: translateX(calc(200% + 6px)); }
+.gallery-immersive-button { margin-top: 12px; min-height: 44px; }
+.gallery-immersive-button[hidden] { display: none; }
+#gallery-tour-title { padding-inline: 12px; font-size: .875rem; }
 @media (prefers-reduced-motion: reduce) {
   .mayfair .home-type-selector::before,
   .plan-console .plan-measurement .measurement::before,

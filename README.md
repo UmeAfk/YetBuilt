@@ -1,12 +1,12 @@
 # YetBuilt · Mayfair
 
-An interactive architectural presentation for Mayfair. Visitors can select a floor, inspect the plan, browse interiors and amenities, and open immersive interior and exterior views.
+An interactive architectural presentation for Mayfair. Visitors can select a floor, inspect the plan, browse cutsections and interiors, and open immersive views.
 
 ## Pages
 
 - `/` — building and floor selection
 - `/floor-plan` — floor layout and area details
-- `/gallery` — interiors and amenities
+- `/gallery` — cutsections, interiors, and the immersive interior tour
 
 Vercel serves the extensionless page URLs and redirects the `.html` versions.
 

@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#202c30">
-  <title>Cutsections, interiors and amenities · Mayfair</title>
+  <title>Cutsections and interiors · Mayfair</title>
   <link rel="icon" href="assets/brand/yetbuilt.svg" type="image/svg+xml">
   <link rel="stylesheet" href="src/css/style.css">
   <link rel="stylesheet" href="src/css/mayfair.css">
@@ -28,7 +28,6 @@
           <div class="gallery-tabs" role="group" aria-label="Gallery category">
             <button type="button" data-category="cutsection" aria-pressed="true">Cutsection</button>
             <button type="button" data-category="interiors" aria-pressed="false">Interiors</button>
-            <button type="button" data-category="amenities" aria-pressed="false">Amenities</button>
           </div>
         </div>
         <section class="gallery-dimensions" id="gallery-dimensions" aria-label="Area measurements" hidden>
@@ -48,6 +47,7 @@
           <span id="gallery-count"></span>
           <button type="button" class="icon-btn" data-step="1" aria-label="Next view">›</button>
         </div>
+        <button type="button" class="primary gallery-immersive-button" id="gallery-immersive" aria-haspopup="dialog" hidden>Immersive interior</button>
       </div>
     </aside>
     <div class="project-title">
@@ -55,5 +55,17 @@
       <h1 id="gallery-title" aria-live="polite"></h1>
     </div>
   </main>
+  <dialog class="immersive-dialog" id="gallery-tour-dialog" aria-labelledby="gallery-tour-title">
+    <div class="immersive-toolbar glass">
+      <span id="gallery-tour-title">Immersive interior</span>
+      <form method="dialog">
+        <button type="submit" class="immersive-close icon-btn" aria-label="Close immersive interior">×</button>
+      </form>
+    </div>
+    <div class="immersive-frame-wrap">
+      <iframe id="gallery-tour-frame" title="Interior 360 view" aria-hidden="true" allow="accelerometer; gyroscope; magnetometer; fullscreen; xr-spatial-tracking" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
+      <div class="immersive-loading" id="gallery-tour-loading" role="status">Loading interior view…</div>
+    </div>
+  </dialog>
 </body>
 </html>

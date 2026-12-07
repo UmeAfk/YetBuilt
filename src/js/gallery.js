@@ -17,15 +17,6 @@ const collections = {
     ['04', 'Bedroom suite'],
     ['05', 'Guest bedroom'],
     ['07', 'Children’s room']
-  ],
-  amenities: [
-    ['07', 'Swimming pool'],
-    ['08', 'Children’s play area'],
-    ['11', 'Garden lounge'],
-    ['12', 'Yoga deck'],
-    ['13', 'Games terrace'],
-    ['14', 'Viewing terrace'],
-    ['15', 'Playground']
   ]
 };
 
@@ -68,6 +59,10 @@ const count = document.querySelector('#gallery-count');
 const strip = document.querySelector('#gallery-strip');
 const categoryButtons = document.querySelectorAll('[data-category]');
 const panelToggle = document.querySelector('#gallery-panel-toggle');
+const immersiveButton = document.querySelector('#gallery-immersive');
+const tourDialog = document.querySelector('#gallery-tour-dialog');
+const tourFrame = document.querySelector('#gallery-tour-frame');
+const tourLoading = document.querySelector('#gallery-tour-loading');
 const dimensionPanel = document.querySelector('#gallery-dimensions');
 const dimensionScope = document.querySelector('#dimension-scope');
 const dimensionValues = document.querySelector('#dimension-values');
@@ -76,6 +71,17 @@ let category = 'cutsection';
 let activeIndex = 0;
 let dimensionUnit = params.get('unit') === 'm' ? 'm' : 'ft';
 let swipeStart = null;
+
+immersiveButton.addEventListener('click', () => {
+  tourDialog.showModal();
+  if (!tourFrame.hasAttribute('src')) tourFrame.src = mayfairInteriorTour;
+});
+tourFrame.addEventListener('load', () => {
+  if (!tourFrame.hasAttribute('src')) return;
+  tourFrame.classList.add('is-active');
+  tourFrame.setAttribute('aria-hidden', 'false');
+  tourLoading.hidden = true;
+});
 
 panelToggle.addEventListener('click', () => {
   const collapsed = panelToggle.closest('.gallery-console').classList.toggle('is-collapsed');
@@ -138,6 +144,7 @@ function showCollection(nextCategory) {
   category = nextCategory;
   const isCutsection = category === 'cutsection';
   galleryVisual.classList.toggle('is-cutsection', isCutsection);
+  immersiveButton.hidden = isCutsection;
   floorLabel.hidden = isCutsection;
   strip.hidden = isCutsection;
   categoryButtons.forEach(button => {
