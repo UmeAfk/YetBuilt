@@ -46,14 +46,14 @@
 }
 .mayfair .scene-map polygon { cursor: pointer; touch-action: manipulation; }
 .mayfair .scene-map polygon.active { fill: #d8fff054; }
-.mayfair[data-home-type="duplex"] .scene-map [data-scene-region] {
+.mayfair:is([data-home-type="duplex"], [data-home-type="combined"]) .scene-map [data-scene-region] {
   fill: transparent;
   stroke: transparent;
   filter: none;
   pointer-events: none;
   cursor: default;
 }
-.mayfair .duplex-hit {
+.mayfair :is(.duplex-hit, .combined-hit) {
   fill: transparent;
   stroke: transparent;
   stroke-width: 2.5;
@@ -64,14 +64,14 @@
   touch-action: manipulation;
   transition: fill .22s ease, stroke .22s ease;
 }
-.mayfair .duplex-hit.active,
-.mayfair .duplex-hit:focus-visible {
+.mayfair :is(.duplex-hit, .combined-hit).active,
+.mayfair :is(.duplex-hit, .combined-hit):focus-visible {
   fill: #d8fff047;
   stroke: #f4fff8;
   filter: drop-shadow(0 0 4px #effff767);
 }
-.mayfair .duplex-hit.active { pointer-events: all; }
-.mayfair .duplex-hit:focus-visible { outline: none; stroke-width: 3.5; }
+.mayfair :is(.duplex-hit, .combined-hit).active { pointer-events: all; }
+.mayfair :is(.duplex-hit, .combined-hit):focus-visible { outline: none; stroke-width: 3.5; }
 .mayfair .home-type-selector {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));

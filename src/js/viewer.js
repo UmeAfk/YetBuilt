@@ -21,6 +21,7 @@ const slabEdges = [
 ];
 
 const topFloor = 23;
+const combinedFloor = 22;
 const bottomFloor = topFloor - slabEdges.length + 2;
 const svgNamespace = 'http://www.w3.org/2000/svg';
 const map = document.querySelector('#floor-outlines');
@@ -40,6 +41,7 @@ let selectedFloor = Number.isInteger(requestedFloor) && requestedFloor >= bottom
   ? requestedFloor
   : topFloor;
 if (homeType === 'duplex' && selectedFloor !== 22 && selectedFloor !== 23) selectedFloor = 23;
+if (homeType === 'combined') selectedFloor = combinedFloor;
 const homeTypeButtons = [...document.querySelectorAll('[data-home-type]')];
 
 function addSvg(parent, tag, attributes) {
@@ -134,19 +136,26 @@ lightSwitch.addEventListener('click', () => {
 
 function update() {
   stage.dataset.homeType = homeType;
+  const isCombined = homeType === 'combined';
+  const standardRegionsEnabled = homeType === 'standard';
   for (const {floor, region, button} of floors) {
     const selected = floor === selectedFloor;
     const highlighted = homeType === 'duplex' ? floor === 22 || floor === 23 : selected;
-    region.classList.toggle('active', selected && homeType !== 'duplex');
-    region.setAttribute('aria-pressed', String(selected && homeType !== 'duplex'));
-    region.setAttribute('tabindex', homeType === 'duplex' ? '-1' : '0');
-    region.setAttribute('aria-disabled', String(homeType === 'duplex'));
+    region.classList.toggle('active', selected && standardRegionsEnabled);
+    region.setAttribute('aria-pressed', String(selected && standardRegionsEnabled));
+    region.setAttribute('tabindex', standardRegionsEnabled ? '0' : '-1');
+    region.setAttribute('aria-disabled', String(!standardRegionsEnabled));
+    button.disabled = isCombined && floor !== combinedFloor;
     button.classList.toggle('active', highlighted);
     button.setAttribute('aria-pressed', String(highlighted));
   }
   duplexRegion.classList.toggle('active', homeType === 'duplex');
   duplexRegion.setAttribute('aria-pressed', String(homeType === 'duplex'));
   duplexRegion.setAttribute('tabindex', homeType === 'duplex' ? '0' : '-1');
+  combinedRegion.classList.toggle('active', isCombined);
+  combinedRegion.setAttribute('aria-pressed', String(isCombined && selectedFloor === combinedFloor));
+  combinedRegion.setAttribute('tabindex', isCombined ? '0' : '-1');
+  range.disabled = isCombined;
   heading.textContent = homeType === 'duplex' ? 'Floors 22–23' : selectedFloor === null ? 'Choose floor' : 'Floor ' + selectedFloor;
   homeTypeButtons.forEach(button => button.setAttribute('aria-pressed', String(button.dataset.homeType === homeType)));
   range.value = selectedFloor ?? topFloor;
@@ -166,6 +175,7 @@ function update() {
 }
 
 function selectFloor(floor) {
+  if (homeType === 'combined' && floor !== null && floor !== combinedFloor) return;
   if (homeType === 'duplex' && floor !== 22 && floor !== 23) homeType = 'standard';
   selectedFloor = floor;
   update();
@@ -182,14 +192,14 @@ for (let index = 0; index < slabEdges.length - 1; index++) {
   region.setAttribute('aria-label', 'Floor ' + floor);
   region.setAttribute('aria-pressed', 'false');
   region.addEventListener('pointerenter', event => {
-    if (event.pointerType === 'touch' || homeType === 'duplex') return;
+    if (event.pointerType === 'touch' || homeType !== 'standard') return;
     selectFloor(floor);
   });
   region.addEventListener('click', () => {
-    if (homeType !== 'duplex') selectFloor(floor);
+    if (homeType === 'standard') selectFloor(floor);
   });
   region.addEventListener('keydown', event => {
-    if (homeType === 'duplex' || (event.key !== 'Enter' && event.key !== ' ')) return;
+    if (homeType !== 'standard' || (event.key !== 'Enter' && event.key !== ' ')) return;
     event.preventDefault();
     selectFloor(floor);
   });
@@ -207,6 +217,24 @@ for (let index = 0; index < slabEdges.length - 1; index++) {
   controls.append(button);
   floors.push({floor, region, button});
 }
+
+// Unit 2201 spans the left bays of the front façade between the Floor 22 slab edges.
+const combinedRegion = addSvg(map, 'path', {
+  d: 'M377 212 L461 204 L461 229 L377 236 Z',
+  class: 'combined-hit', role: 'button', tabindex: '-1',
+  'aria-label': 'Unit 2201, combined residence on Floor 22', 'aria-pressed': 'false'
+});
+combinedRegion.addEventListener('pointerenter', event => {
+  if (event.pointerType !== 'touch' && homeType === 'combined') selectFloor(combinedFloor);
+});
+combinedRegion.addEventListener('click', () => {
+  if (homeType === 'combined') selectFloor(combinedFloor);
+});
+combinedRegion.addEventListener('keydown', event => {
+  if (homeType !== 'combined' || (event.key !== 'Enter' && event.key !== ' ')) return;
+  event.preventDefault();
+  selectFloor(combinedFloor);
+});
 
 // The duplex occupies the right wing across the two top floor bands.
 const duplexRegion = addSvg(map, 'path', {
@@ -231,6 +259,7 @@ duplexRegion.addEventListener('keydown', event => {
 homeTypeButtons.forEach(button => button.addEventListener('click', () => {
   homeType = button.dataset.homeType;
   if (homeType === 'duplex') selectedFloor = 23;
+  if (homeType === 'combined') selectedFloor = combinedFloor;
   update();
 }));
 
@@ -240,6 +269,7 @@ function openPlan() {
   if (stage.dataset.light === 'night') params.set('light', 'night');
   if (homeType !== 'standard') params.set('type', homeType);
   history.replaceState(null, '', '?' + params);
+  if (homeType === 'combined') params.set('area', 'West');
   location.href = 'floor-plan?' + params;
 }
 
