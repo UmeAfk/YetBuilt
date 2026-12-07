@@ -187,6 +187,7 @@ for (let index = 0; index < slabEdges.length - 1; index++) {
   const points = [...slabEdges[index], ...slabEdges[index + 1].slice().reverse()];
   region.setAttribute('points', points.map(point => point.join(',')).join(' '));
   region.setAttribute('data-scene-region', '');
+  if (floor < 19) region.classList.add('lower-floor');
   region.setAttribute('role', 'button');
   region.setAttribute('tabindex', '0');
   region.setAttribute('aria-label', 'Floor ' + floor);
