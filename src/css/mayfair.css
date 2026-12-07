@@ -72,6 +72,19 @@
 }
 .mayfair :is(.duplex-hit, .combined-hit).active { pointer-events: all; }
 .mayfair :is(.duplex-hit, .combined-hit):focus-visible { outline: none; stroke-width: 3.5; }
+.mayfair .tower-logo {
+  width: clamp(130px, 16vw, 250px);
+  aspect-ratio: 1224 / 640;
+  overflow: hidden;
+}
+.tower-logo img {
+  position: absolute;
+  left: -30%;
+  top: -42%;
+  width: 156.86%;
+  max-width: none;
+  height: auto;
+}
 .mayfair .home-type-selector {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
