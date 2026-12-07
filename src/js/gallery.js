@@ -53,7 +53,8 @@ if (params.get('light') === 'night') backParams.set('light', 'night');
 if (params.get('unit') === 'm') backParams.set('unit', 'm');
 if (['combined', 'duplex'].includes(params.get('type'))) backParams.set('type', params.get('type'));
 document.querySelector('#gallery-back').href = 'floor-plan?' + backParams;
-document.querySelector('#gallery-floor').textContent = 'Floor ' + floor;
+const floorLabel = document.querySelector('#gallery-floor');
+floorLabel.textContent = 'Floor ' + floor;
 
 const hero = document.querySelector('#gallery-hero');
 const galleryVisual = document.querySelector('.gallery-visual');
@@ -65,8 +66,10 @@ const panelToggle = document.querySelector('#gallery-panel-toggle');
 const dimensionPanel = document.querySelector('#gallery-dimensions');
 const dimensionScope = document.querySelector('#dimension-scope');
 const dimensionValues = document.querySelector('#dimension-values');
+const dimensionUnitButtons = dimensionPanel.querySelectorAll('[data-dimension-unit]');
 let category = 'cutsection';
 let activeIndex = 0;
+let dimensionUnit = params.get('unit') === 'm' ? 'm' : 'ft';
 let swipeStart = null;
 
 panelToggle.addEventListener('click', () => {
@@ -83,12 +86,14 @@ function showPhoto(index) {
   hero.alt = label;
   title.textContent = label;
   count.textContent = (index + 1) + ' / ' + collections[category].length;
-  updateMeasurements(category === 'cutsection' ? measurements[id] : null);
+  updateMeasurements();
   Array.from(strip.children).forEach((button, position) => {
     button.setAttribute('aria-pressed', String(position === index));
   });
+  const thumbnail = strip.children[index];
+  if (!thumbnail) return;
   const bounds = strip.getBoundingClientRect();
-  const thumbnailBounds = strip.children[index].getBoundingClientRect();
+  const thumbnailBounds = thumbnail.getBoundingClientRect();
   if (thumbnailBounds.left < bounds.left) strip.scrollLeft += thumbnailBounds.left - bounds.left;
   if (thumbnailBounds.right > bounds.right) strip.scrollLeft += thumbnailBounds.right - bounds.right;
 }
@@ -98,16 +103,20 @@ function photoSource(id, thumbnail = false) {
   return 'assets/gallery/' + category + '-' + id + (thumbnail ? '-thumb' : '') + '.jpg';
 }
 
-function updateMeasurements(values) {
+function updateMeasurements() {
+  const values = category === 'cutsection' ? measurements[collections.cutsection[activeIndex][0]] : null;
   dimensionPanel.hidden = !values;
   dimensionScope.hidden = values !== duplexMeasurements;
   dimensionValues.replaceChildren();
   if (!values) return;
+  dimensionUnitButtons.forEach(button => {
+    button.setAttribute('aria-pressed', String(button.dataset.dimensionUnit === dimensionUnit));
+  });
   values.forEach(([metres, feet], index) => {
     const label = document.createElement('dt');
     const value = document.createElement('dd');
     label.textContent = measurementLabels[index];
-    value.textContent = metres + ' m² · ' + feet + ' ft²';
+    value.textContent = dimensionUnit === 'm' ? metres + ' m²' : feet + ' ft²';
     dimensionValues.append(label, value);
   });
 }
@@ -119,12 +128,15 @@ function stepPhoto(step) {
 
 function showCollection(nextCategory) {
   category = nextCategory;
-  galleryVisual.classList.toggle('is-cutsection', category === 'cutsection');
+  const isCutsection = category === 'cutsection';
+  galleryVisual.classList.toggle('is-cutsection', isCutsection);
+  floorLabel.hidden = isCutsection;
+  strip.hidden = isCutsection;
   categoryButtons.forEach(button => {
     button.setAttribute('aria-pressed', String(button.dataset.category === category));
   });
   strip.replaceChildren();
-  collections[category].forEach(([id, label], index) => {
+  if (!isCutsection) collections[category].forEach(([id, label], index) => {
     const button = document.createElement('button');
     button.type = 'button';
     button.setAttribute('aria-label', label);
@@ -136,7 +148,7 @@ function showCollection(nextCategory) {
     strip.append(button);
   });
   const duplex = requestedArea === 'East' && (floor === 22 || floor === 23);
-  showPhoto(category === 'cutsection' && duplex ? (floor === 22 ? 1 : 2) : 0);
+  showPhoto(isCutsection && duplex ? (floor === 22 ? 1 : 2) : 0);
 }
 
 hero.addEventListener('load', () => {
@@ -148,6 +160,12 @@ hero.addEventListener('load', () => {
 
 categoryButtons.forEach(button => {
   button.addEventListener('click', () => showCollection(button.dataset.category));
+});
+dimensionUnitButtons.forEach(button => {
+  button.addEventListener('click', () => {
+    dimensionUnit = button.dataset.dimensionUnit;
+    updateMeasurements();
+  });
 });
 document.querySelectorAll('.gallery-pagination [data-step]').forEach(button => {
   button.addEventListener('click', () => stepPhoto(Number(button.dataset.step)));
