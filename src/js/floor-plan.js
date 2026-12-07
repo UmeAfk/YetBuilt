@@ -67,7 +67,7 @@ function populateFloorOptions() {
 populateFloorOptions();
 floorSelect.addEventListener('change', () => {
   const nextFloor = Number(floorSelect.value);
-  if (hasEastDuplex && [22, 23].includes(nextFloor)) {
+  if (duplexMode && [22, 23].includes(nextFloor)) {
     switchDuplexFloor(nextFloor);
     return;
   }

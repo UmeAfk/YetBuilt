@@ -11,17 +11,17 @@ const interiors = [
 
 const unitDrawings = {
   1902: ['19 NC.png', '3.5 BHK'],
-  1903: ['19EC.jpg', '5.5 BHK'],
-  2001: ['20WC.jpg', '4.5 BHK'],
-  2002: ['20NC.jpg', '1.5 BHK'],
-  2003: ['20EC.jpg', '5.5 BHK'],
+  1903: ['19EC.png', '5.5 BHK'],
+  2001: ['20WC.png', '4.5 BHK'],
+  2002: ['20NC.png', '1.5 BHK'],
+  2003: ['20EC.png', '5.5 BHK'],
   2102: ['21 NC.png', '3.5 BHK'],
   2201: ['22 WC.png', '3 BHK', 'Combined 3 BHK + 3 BHK'],
   2202: ['22 NC.png', '3.5 BHK'],
   2203: ['22EC.png', '6 BHK Lower Dublex', '6 BHK duplex · lower level'],
   2204: ['22SC.png', '4.5 BHK'],
   // Use existing shared cutsections where Floor 23 has no separate export.
-  2301: ['20WC.jpg', '3 BHK', null, true],
+  2301: ['20WC.png', '3 BHK', null, true],
   2302: ['22 NC.png', '3.5 BHK', null, true],
   2303: ['23EC.png', '6 BHK Upper Dublex', '6 BHK duplex · upper level'],
   2304: ['22SC.png', '4.5 BHK', null, true]
@@ -166,7 +166,6 @@ function showCollection(nextCategory) {
   const isCutsection = category === 'cutsection';
   galleryVisual.classList.toggle('is-cutsection', isCutsection);
   immersiveButton.hidden = isCutsection;
-  floorLabel.hidden = isCutsection;
   strip.hidden = isCutsection;
   categoryButtons.forEach(button => {
     button.setAttribute('aria-pressed', String(button.dataset.category === category));
