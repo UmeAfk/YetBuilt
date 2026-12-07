@@ -141,7 +141,9 @@ function updateAreaRows() {
     group.classList.toggle('is-active', name === area);
     row.setAttribute('aria-pressed', String(selected));
     hotspot.setAttribute('aria-pressed', String(selected));
-    value.textContent = isCombinedWest ? '—' : formatArea(areaDetails[name].carpet, unit);
+    value.textContent = isCombinedWest
+      ? (unit === 'm' ? '179.88 m²' : '1,936 ft²')
+      : formatArea(areaDetails[name].carpet, unit);
   }
   for (const button of unitButtons) {
     button.setAttribute('aria-pressed', String(button.dataset.unit === unit));
@@ -186,6 +188,7 @@ function renderPlan() {
     name.textContent = unitName;
     const value = document.createElement('span');
     value.className = 'home-area';
+    if (isCombinedWest) value.title = 'Carpet area calculated from two 3 BHK flats';
     areaList.append(row);
 
     if (!areas.includes(area)) {
