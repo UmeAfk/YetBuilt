@@ -17,6 +17,12 @@ const areaDetails = {
   South: { carpet: 155.7 },
   West: { carpet: 172.4 }
 };
+const unitLocations = {
+  West: [980, 1290],
+  North: [1680, 640],
+  East: [2820, 620],
+  South: [1890, 1970]
+};
 
 const params = new URLSearchParams(location.search);
 const requestedFloor = Number(params.get('floor'));
@@ -238,7 +244,28 @@ function renderPlan() {
   areaList.replaceChildren();
   areaRows.clear();
 
-  for (const area of duplexMode ? ['East'] : areas) {
+  const locations = Object.keys(unitLocations);
+  const visibleAreas = duplexMode ? ['East'] : locations;
+  const unitNumber = area => floor * 100 + locations.indexOf(area) + 1;
+  for (const area of visibleAreas) {
+    const unitName = 'Unit ' + unitNumber(area);
+    const row = document.createElement('button');
+    row.type = 'button';
+    row.className = 'unit-option';
+    const name = document.createElement('strong');
+    name.textContent = unitName;
+    const value = document.createElement('span');
+    value.className = 'home-area';
+    areaList.append(row);
+
+    if (!areas.includes(area)) {
+      row.disabled = true;
+      row.setAttribute('aria-label', unitName + ', furnished view unavailable');
+      value.textContent = '—';
+      row.append(name, value);
+      continue;
+    }
+
     const points = (floor === 20 && floor20Areas[area]) || planAreas[area];
     const group = document.createElementNS(svgNamespace, 'g');
     group.classList.add('plan-reveal');
@@ -258,8 +285,8 @@ function renderPlan() {
     hotspot.setAttribute('role', 'button');
     hotspot.setAttribute('tabindex', '0');
     hotspot.setAttribute('aria-label', hasEastDuplex && area === 'East'
-      ? 'East duplex, ' + (floor === 22 ? 'lower' : 'upper') + ' level. Double click to switch levels'
-      : area + ' furnished area');
+      ? unitName + ' duplex, ' + (floor === 22 ? 'lower' : 'upper') + ' level. Double click to switch levels'
+      : unitName);
     hotspot.setAttribute('aria-pressed', 'false');
     hotspot.addEventListener('pointerenter', event => {
       if (event.pointerType === 'touch') return;
@@ -307,13 +334,6 @@ function renderPlan() {
     group.append(hotspot);
     planReveals.append(group);
 
-    const row = document.createElement('button');
-    row.type = 'button';
-    row.className = 'unit-option';
-    const name = document.createElement('strong');
-    name.textContent = hasEastDuplex && area === 'East' ? 'East duplex' : area + ' area';
-    const value = document.createElement('span');
-    value.className = 'home-area';
     if (hasEastDuplex && area === 'East') {
       const label = document.createElement('span');
       label.className = 'area-label-group';
@@ -331,8 +351,12 @@ function renderPlan() {
         hotspot.dispatchEvent(new MouseEvent('click'));
       }
     });
-    areaList.append(row);
     areaRows.set(area, {row, value, hotspot, group});
+  }
+  for (const area of visibleAreas) {
+    const [x, y] = unitLocations[area];
+    const label = addSvg(planReveals, 'text', {x, y, class: 'plan-unit-number', 'aria-hidden': 'true'});
+    label.textContent = unitNumber(area);
   }
   updateAreaRows();
 }

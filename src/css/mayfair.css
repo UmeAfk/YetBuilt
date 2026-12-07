@@ -183,6 +183,20 @@
 .plan-console .unit-option { min-height: 44px; padding-inline: 12px; }
 .plan-console .area-label-group { display: grid; gap: 2px; text-align: left; }
 .plan-console .area-label-group small { font-size: .72rem; color: var(--dim); }
+.plan-console .unit-option:disabled { opacity: .7; cursor: default; }
+.plan-console .unit-option:disabled:hover { background: transparent; border-color: transparent; }
+.plan-unit-number {
+  fill: #172e34;
+  stroke: #f5f2e8;
+  stroke-width: 12px;
+  stroke-linejoin: round;
+  paint-order: stroke;
+  text-anchor: middle;
+  dominant-baseline: central;
+  font-size: clamp(58px, 5vw, 70px);
+  font-weight: 680;
+  pointer-events: none;
+}
 .plan-console #explore-floor-render { margin-top: 16px; }
 .plan-console #explore-floor-render[hidden] { display: none; }
 .plan-document-actions { display: grid; gap: 8px; margin-top: 12px; }
