@@ -20,7 +20,8 @@ const areaDetails = {
 
 const params = new URLSearchParams(location.search);
 const requestedFloor = Number(params.get('floor'));
-let floor = Object.hasOwn(plans, requestedFloor) ? requestedFloor : 23;
+const combinedMode = params.get('type') === 'combined';
+let floor = combinedMode ? 22 : Object.hasOwn(plans, requestedFloor) ? requestedFloor : 23;
 const hasEastDuplex = floor === 22 || floor === 23;
 let duplexMode = hasEastDuplex && params.get('type') === 'duplex';
 const returnParams = new URLSearchParams({ floor });
@@ -41,6 +42,7 @@ let selectedArea = plans[floor][2].includes(requestedArea)
   ? requestedArea
   : duplexMode ? 'East' : null;
 if (duplexMode) selectedArea = 'East';
+if (combinedMode) selectedArea = 'West';
 let hoveredArea = null;
 let focusedArea = null;
 let unit = params.get('unit') === 'm' ? 'm' : 'ft';
@@ -54,7 +56,8 @@ function populateFloorOptions() {
   floorSelect.parentElement.classList.toggle('is-duplex', duplexMode);
   floorSelect.parentElement.querySelector('.duplex-floor-label').hidden = !duplexMode;
   floorSelect.setAttribute('aria-label', duplexMode ? 'Choose duplex level, floors 22 and 23' : 'Choose floor');
-  const levels = duplexMode ? [23, 22] : Object.keys(plans).map(Number).reverse();
+  floorSelect.disabled = combinedMode;
+  const levels = combinedMode ? [22] : duplexMode ? [23, 22] : Object.keys(plans).map(Number).reverse();
   for (const level of levels) {
     floorSelect.add(new Option('Floor ' + level, level, false, level === floor));
   }
@@ -83,7 +86,7 @@ if (hasEastDuplex) {
 }
 
 function switchDuplexFloor(nextFloor) {
-  if (!hasEastDuplex || nextFloor === floor) return;
+  if (combinedMode || !hasEastDuplex || nextFloor === floor) return;
   floor = nextFloor;
   duplexMode = true;
   selectedArea = 'East';
@@ -167,7 +170,7 @@ function renderPlan() {
   areaList.replaceChildren();
   areaRows.clear();
 
-  const visibleAreas = duplexMode ? ['East'] : planUnitLocations;
+  const visibleAreas = combinedMode ? ['West'] : duplexMode ? ['East'] : planUnitLocations;
   for (const area of visibleAreas) {
     const unitPosition = planUnitLocations.indexOf(area) + 1;
     const unitName = 'Unit ' + (floor * 100 + unitPosition);
@@ -249,7 +252,7 @@ function renderPlan() {
         updateAreaRows();
         return;
       }
-      selectedArea = selectedArea === area ? null : area;
+      selectedArea = !combinedMode && selectedArea === area ? null : area;
       updateAreaRows();
     });
     hotspot.addEventListener('keydown', event => {

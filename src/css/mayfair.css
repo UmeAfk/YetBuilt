@@ -134,6 +134,8 @@
 .plan-console .floor-back { width: 44px; height: 44px; }
 .plan-floor-picker { position: relative; }
 .plan-console .floor-select { appearance: none; padding: 0 38px 0 15px; cursor: pointer; }
+.plan-console .floor-select:disabled { padding-right: 15px; cursor: default; }
+.plan-floor-picker .floor-select:disabled ~ svg { display: none; }
 .plan-floor-picker.is-duplex .floor-select { min-width: 156px; color: transparent; }
 .duplex-floor-label {
   position: absolute;
