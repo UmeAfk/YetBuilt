@@ -10,13 +10,6 @@ const floor20Areas = {
   North: '1420,512 1505,512 1505,402 1867,402 1867,428 2069,428 2069,521 2145,521 2145,462 2365,462 2365,747 2269,747 2269,879 2067,879 2067,999 1443,999 1443,841 1420,841',
   West: '777,459 1214,459 1214,402 1403,402 1403,512 1420,512 1420,795 1214,795 1214,1028 1313,1028 1313,1225 1214,1225 1214,1410 1313,1410 1313,1606 1214,1606 1214,2175 777,2175'
 };
-// Sample areas are stored in square metres and converted for display.
-const areaDetails = {
-  North: { carpet: 148.5 },
-  East: { carpet: 186.3 },
-  South: { carpet: 155.7 },
-  West: { carpet: 172.4 }
-};
 
 const params = new URLSearchParams(location.search);
 const requestedFloor = Number(params.get('floor'));
@@ -127,11 +120,6 @@ function addSvg(parent, tag, attributes) {
   return element;
 }
 
-function formatArea(squareMetres, displayUnit) {
-  if (displayUnit === 'm') return squareMetres.toFixed(1) + ' m²';
-  return Math.round(squareMetres * 10.7639104167).toLocaleString('en-US') + ' ft²';
-}
-
 function updateAreaRows() {
   const area = hoveredArea ?? focusedArea ?? selectedArea;
   exploreButton.hidden = selectedArea === null;
@@ -141,9 +129,7 @@ function updateAreaRows() {
     group.classList.toggle('is-active', name === area);
     row.setAttribute('aria-pressed', String(selected));
     hotspot.setAttribute('aria-pressed', String(selected));
-    value.textContent = carpet
-      ? (unit === 'm' ? carpet[0] + ' m²' : carpet[1] + ' ft²')
-      : formatArea(areaDetails[name].carpet, unit);
+    value.textContent = unit === 'm' ? carpet[0] + ' m²' : carpet[1] + ' ft²';
   }
   for (const button of unitButtons) {
     button.setAttribute('aria-pressed', String(button.dataset.unit === unit));
@@ -178,7 +164,8 @@ function renderPlan() {
   const visibleAreas = combinedMode ? ['West'] : duplexMode ? ['East'] : planUnitLocations.filter(area => areas.includes(area));
   for (const area of visibleAreas) {
     const unitPosition = planUnitLocations.indexOf(area) + 1;
-    const unitName = 'Unit ' + (floor * 100 + unitPosition);
+    const unitNumber = floor * 100 + unitPosition;
+    const unitName = 'Unit ' + unitNumber;
     const isCombinedWest = floor === 22 && area === 'West';
     const isEastDuplex = hasEastDuplex && area === 'East';
     const row = document.createElement('button');
@@ -284,8 +271,11 @@ function renderPlan() {
         hotspot.dispatchEvent(new MouseEvent('click'));
       }
     });
-    const carpet = isCombinedWest ? ['179.88', '1,936']
-      : floor === 20 && area === 'West' ? unit2001Measurements[0] : null;
+    const [, dimensionName] = unitDrawings[unitNumber];
+    const [metres, feet] = measurements[dimensionName + '.png'][0];
+    const carpet = isCombinedWest
+      ? [(Number(metres) * 2).toFixed(2), (Number(feet.replaceAll(',', '')) * 2).toLocaleString('en-US')]
+      : [metres, feet];
     areaRows.set(area, {row, value, hotspot, group, carpet});
   }
   updateAreaRows();

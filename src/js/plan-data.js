@@ -6,6 +6,41 @@ const unit2001Measurements = [
   ['199.86', '2,151'], ['17.67', '190'], ['2.46', '26'], ['219.99', '2,368']
 ];
 
+const unitDrawings = {
+  1902: ['19 NC.png', '3.5 BHK'],
+  1903: ['19EC.png', '5.5 BHK'],
+  2001: ['20WC.png', '4.5 BHK 20th floor transparent', '4.5 BHK'],
+  2002: ['20NC.png', '1.5 BHK'],
+  2003: ['20EC.png', '5.5 BHK'],
+  2102: ['21 NC.png', '3.5 BHK'],
+  2201: ['22 WC.png', '3 BHK', 'Combined 3 BHK + 3 BHK'],
+  2202: ['22 NC.png', '3.5 BHK'],
+  2203: ['22EC.png', '6 BHK Lower Dublex', '6 BHK duplex · lower level'],
+  2204: ['22SC.png', '4.5 BHK'],
+  // Use existing shared cutsections where Floor 23 has no separate export.
+  2301: ['20WC.png', '3 BHK', null, true],
+  2302: ['22 NC.png', '3.5 BHK', null, true],
+  2303: ['23EC.png', '6 BHK Upper Dublex', '6 BHK duplex · upper level'],
+  2304: ['22SC.png', '4.5 BHK', null, true]
+};
+
+const duplexMeasurements = [
+  ['352.14', '3,790'], ['26.77', '288'], ['3.29', '35'], ['382.20', '4,114']
+];
+// Midpoints of the 3.5 and 5.5 BHK areas, rounded before summing.
+const estimatedFourHalfMeasurements = [
+  ['159.87', '1,721'], ['17.22', '185'], ['2.98', '32'], ['180.07', '1,938']
+];
+const measurements = {
+  '1.5 BHK.png': [['63.57', '684'], ['10.98', '118'], ['4.60', '50'], ['79.15', '852']],
+  '3 BHK.png': [['85.81', '924'], ['15.73', '169'], ['2.33', '25'], ['103.87', '1,118']],
+  '3.5 BHK.png': [['123.35', '1,328'], ['15.72', '169'], ['3.18', '34'], ['142.25', '1,531']],
+  '4.5 BHK.png': estimatedFourHalfMeasurements,
+  '4.5 BHK 20th floor transparent.png': unit2001Measurements,
+  '5.5 BHK.png': [['196.39', '2,114'], ['18.71', '201'], ['2.77', '30'], ['217.87', '2,345']],
+  '6 BHK Lower Dublex.png': duplexMeasurements,
+  '6 BHK Upper Dublex.png': duplexMeasurements
+};
 // Each new image pair is cropped from the sheet used to trace the hover regions.
 const plans = {
   19: ['19 TH NORTH - 2.png', '19 TH NORTH - 2_2D.webp', ['North', 'East']],
