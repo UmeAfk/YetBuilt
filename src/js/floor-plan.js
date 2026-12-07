@@ -130,13 +130,13 @@ function formatArea(squareMetres, displayUnit) {
 function updateAreaRows() {
   const area = hoveredArea ?? focusedArea ?? selectedArea;
   exploreButton.hidden = selectedArea === null;
-  for (const [name, {row, value, hotspot, group}] of areaRows) {
+  for (const [name, {row, value, hotspot, group, isCombinedWest}] of areaRows) {
     const selected = name === selectedArea;
     row.classList.toggle('on', name === area);
     group.classList.toggle('is-active', name === area);
     row.setAttribute('aria-pressed', String(selected));
     hotspot.setAttribute('aria-pressed', String(selected));
-    value.textContent = formatArea(areaDetails[name].carpet, unit);
+    value.textContent = isCombinedWest ? '—' : formatArea(areaDetails[name].carpet, unit);
   }
   for (const button of unitButtons) {
     button.setAttribute('aria-pressed', String(button.dataset.unit === unit));
@@ -171,6 +171,8 @@ function renderPlan() {
   for (const area of visibleAreas) {
     const unitPosition = planUnitLocations.indexOf(area) + 1;
     const unitName = 'Unit ' + (floor * 100 + unitPosition);
+    const isCombinedWest = floor === 22 && area === 'West';
+    const isEastDuplex = hasEastDuplex && area === 'East';
     const row = document.createElement('button');
     row.type = 'button';
     row.className = 'unit-option';
@@ -208,9 +210,9 @@ function renderPlan() {
     hotspot.setAttribute('points', points);
     hotspot.setAttribute('role', 'button');
     hotspot.setAttribute('tabindex', '0');
-    hotspot.setAttribute('aria-label', hasEastDuplex && area === 'East'
+    hotspot.setAttribute('aria-label', isEastDuplex
       ? unitName + ' duplex, ' + (floor === 22 ? 'lower' : 'upper') + ' level. Double click to switch levels'
-      : unitName);
+      : isCombinedWest ? unitName + ', combined flat, two 3 BHK units' : unitName);
     hotspot.setAttribute('aria-pressed', 'false');
     hotspot.addEventListener('pointerenter', event => {
       if (event.pointerType === 'touch') return;
@@ -258,11 +260,11 @@ function renderPlan() {
     group.append(hotspot);
     planReveals.append(group);
 
-    if (hasEastDuplex && area === 'East') {
+    if (isEastDuplex || isCombinedWest) {
       const label = document.createElement('span');
       label.className = 'area-label-group';
       const level = document.createElement('small');
-      level.textContent = floor === 22 ? 'Lower level' : 'Upper level';
+      level.textContent = isCombinedWest ? 'Combined · 2 × 3 BHK' : floor === 22 ? 'Lower level' : 'Upper level';
       label.append(name, level);
       row.append(label, value);
     } else {
@@ -275,7 +277,7 @@ function renderPlan() {
         hotspot.dispatchEvent(new MouseEvent('click'));
       }
     });
-    areaRows.set(area, {row, value, hotspot, group});
+    areaRows.set(area, {row, value, hotspot, group, isCombinedWest});
   }
   updateAreaRows();
 }

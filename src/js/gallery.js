@@ -16,12 +16,12 @@ const unitDrawings = {
   2002: ['20NC.jpg', '1.5 BHK'],
   2003: ['20EC.jpg', '5.5 BHK'],
   2102: ['21 NC.png', '3.5 BHK'],
-  2201: ['22WC.jpg', '3 BHK'],
+  2201: ['22 WC.png', '3 BHK', 'Combined 3 BHK + 3 BHK'],
   2202: ['22 NC.png', '3.5 BHK'],
   2203: ['22EC.png', '6 BHK Lower Dublex', '6 BHK duplex · lower level'],
   2204: ['22SC.png', '4.5 BHK'],
-  // The matching Floor 22 cutsections are shared where Floor 23 has no separate export.
-  2301: ['22WC.jpg', '3 BHK', null, true],
+  // Use existing shared cutsections where Floor 23 has no separate export.
+  2301: ['20WC.jpg', '3 BHK', null, true],
   2302: ['22 NC.png', '3.5 BHK', null, true],
   2303: ['23EC.png', '6 BHK Upper Dublex', '6 BHK duplex · upper level'],
   2304: ['22SC.png', '4.5 BHK', null, true]
@@ -53,13 +53,14 @@ const requestedArea = params.get('area');
 const isDuplex = params.get('type') === 'duplex' && (floor === 22 || floor === 23);
 const area = isDuplex ? 'East' : areas.includes(requestedArea) ? requestedArea : areas[0];
 const unitNumber = floor * 100 + planUnitLocations.indexOf(area) + 1;
+const isCombinedWest = unitNumber === 2201;
 const [cutsectionFile, dimensionName, customLabel, sharedCutsection] = unitDrawings[unitNumber];
 const dimensionFile = dimensionName + '.png';
 const residenceLabel = customLabel ?? dimensionName;
 const collections = {
   cutsection: [
     ['assets/cutsection/' + cutsectionFile, residenceLabel + (sharedCutsection ? ' · Shared cutsection' : ' · Cutsection')],
-    ['assets/dimensions/' + dimensionFile, residenceLabel + ' · Dimensions']
+    ['assets/dimensions/' + dimensionFile, isCombinedWest ? '3 BHK · Dimensions per flat' : residenceLabel + ' · Dimensions']
   ],
   interiors
 };
@@ -136,7 +137,8 @@ function photoSource(id, thumbnail = false) {
 function updateMeasurements() {
   const values = category === 'cutsection' ? measurements[dimensionFile] : null;
   dimensionPanel.hidden = !values;
-  const scope = values === duplexMeasurements ? 'Combined duplex measurements'
+  const scope = values && isCombinedWest ? 'Per 3 BHK flat'
+    : values === duplexMeasurements ? 'Combined duplex measurements'
     : values === estimatedFourHalfMeasurements ? 'Estimated areas' : '';
   dimensionScope.textContent = scope;
   dimensionScope.hidden = !scope;
