@@ -12,7 +12,7 @@ const interiors = [
 const unitDrawings = {
   1902: ['19 NC.png', '3.5 BHK'],
   1903: ['19EC.png', '5.5 BHK'],
-  2001: ['20WC.png', '4.5 BHK'],
+  2001: ['20WC.png', '4.5 BHK 20th floor transparent', '4.5 BHK'],
   2002: ['20NC.png', '1.5 BHK'],
   2003: ['20EC.png', '5.5 BHK'],
   2102: ['21 NC.png', '3.5 BHK'],
@@ -39,6 +39,7 @@ const measurements = {
   '3 BHK.png': [['89.94', '968'], ['6.38', '69'], ['2.75', '30'], ['99.07', '1,066']],
   '3.5 BHK.png': [['123.35', '1,328'], ['15.72', '169'], ['3.18', '34'], ['142.25', '1,531']],
   '4.5 BHK.png': estimatedFourHalfMeasurements,
+  '4.5 BHK 20th floor transparent.png': estimatedFourHalfMeasurements,
   '5.5 BHK.png': [['196.39', '2,114'], ['18.71', '201'], ['2.77', '30'], ['217.87', '2,345']],
   '6 BHK Lower Dublex.png': duplexMeasurements,
   '6 BHK Upper Dublex.png': duplexMeasurements
