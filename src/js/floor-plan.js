@@ -17,12 +17,7 @@ const areaDetails = {
   South: { carpet: 155.7 },
   West: { carpet: 172.4 }
 };
-const unitLocations = {
-  West: [980, 1290],
-  North: [1680, 640],
-  East: [2820, 620],
-  South: [1890, 1970]
-};
+const unitLocations = ['West', 'North', 'East', 'South'];
 
 const params = new URLSearchParams(location.search);
 const requestedFloor = Number(params.get('floor'));
@@ -244,11 +239,10 @@ function renderPlan() {
   areaList.replaceChildren();
   areaRows.clear();
 
-  const locations = Object.keys(unitLocations);
-  const visibleAreas = duplexMode ? ['East'] : locations;
-  const unitNumber = area => floor * 100 + locations.indexOf(area) + 1;
+  const visibleAreas = duplexMode ? ['East'] : unitLocations;
   for (const area of visibleAreas) {
-    const unitName = 'Unit ' + unitNumber(area);
+    const unitPosition = unitLocations.indexOf(area) + 1;
+    const unitName = 'Unit ' + (floor * 100 + unitPosition);
     const row = document.createElement('button');
     row.type = 'button';
     row.className = 'unit-option';
@@ -269,6 +263,7 @@ function renderPlan() {
     const points = (floor === 20 && floor20Areas[area]) || planAreas[area];
     const group = document.createElementNS(svgNamespace, 'g');
     group.classList.add('plan-reveal');
+    group.dataset.unitPosition = String(unitPosition);
     if (hasEastDuplex && area === 'East') group.classList.add('is-duplex');
     const clipId = 'plan-area-' + area.toLowerCase();
     const clip = document.createElementNS(svgNamespace, 'clipPath');
@@ -352,11 +347,6 @@ function renderPlan() {
       }
     });
     areaRows.set(area, {row, value, hotspot, group});
-  }
-  for (const area of visibleAreas) {
-    const [x, y] = unitLocations[area];
-    const label = addSvg(planReveals, 'text', {x, y, class: 'plan-unit-number', 'aria-hidden': 'true'});
-    label.textContent = unitNumber(area);
   }
   updateAreaRows();
 }

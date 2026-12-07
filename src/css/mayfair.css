@@ -185,18 +185,6 @@
 .plan-console .area-label-group small { font-size: .72rem; color: var(--dim); }
 .plan-console .unit-option:disabled { opacity: .7; cursor: default; }
 .plan-console .unit-option:disabled:hover { background: transparent; border-color: transparent; }
-.plan-unit-number {
-  fill: #172e34;
-  stroke: #f5f2e8;
-  stroke-width: 12px;
-  stroke-linejoin: round;
-  paint-order: stroke;
-  text-anchor: middle;
-  dominant-baseline: central;
-  font-size: clamp(58px, 5vw, 70px);
-  font-weight: 680;
-  pointer-events: none;
-}
 .plan-console #explore-floor-render { margin-top: 16px; }
 .plan-console #explore-floor-render[hidden] { display: none; }
 .plan-document-actions { display: grid; gap: 8px; margin-top: 12px; }
@@ -299,9 +287,13 @@
 }
 #plan-outline, #preview-outline { filter: brightness(0); }
 .plan-furnishing { opacity: 0; pointer-events: none; transition: opacity .18s ease; }
+.plan-reveal[data-unit-position="1"] { --unit-outline: #754321; }
+.plan-reveal[data-unit-position="2"] { --unit-outline: #b08000; }
+.plan-reveal[data-unit-position="3"] { --unit-outline: #d15b13; }
+.plan-reveal[data-unit-position="4"] { --unit-outline: #a02622; }
 .plan-area {
-  fill: #e8ae1618;
-  stroke: #a46c00;
+  fill: color-mix(in srgb, var(--unit-outline) 9%, transparent);
+  stroke: var(--unit-outline);
   stroke-width: 2px;
   stroke-linejoin: round;
   vector-effect: non-scaling-stroke;
@@ -310,10 +302,10 @@
   touch-action: manipulation;
 }
 .plan-reveal.is-active .plan-area,
-.plan-area:focus-visible { fill: transparent; stroke: #e8a400; stroke-width: 2.5px; }
-.plan-reveal.is-duplex .plan-area { fill: #c9983925; stroke: #a2793d; stroke-width: 3px; }
+.plan-area:focus-visible { fill: transparent; stroke-width: 2.5px; }
+.plan-reveal.is-duplex .plan-area { stroke-width: 3px; }
 .plan-reveal.is-duplex.is-active .plan-area,
-.plan-reveal.is-duplex .plan-area:focus-visible { fill: #c998391c; stroke: #d89424; stroke-width: 3.5px; }
+.plan-reveal.is-duplex .plan-area:focus-visible { stroke-width: 3.5px; }
 .plan-reveal.is-active .plan-furnishing { opacity: 1; }
 .plan-area:focus { outline: none; }
 .plan-area:focus-visible { stroke-dasharray: 5 3; }
