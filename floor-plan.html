@@ -8,7 +8,6 @@
   <link rel="icon" href="assets/brand/yetbuilt.svg" type="image/svg+xml">
   <link rel="stylesheet" href="src/css/style.css">
   <link rel="stylesheet" href="src/css/mayfair.css">
-  <link rel="preconnect" href="https://tour.panoee.net" crossorigin>
   <script src="src/js/plan-data.js" defer></script>
   <script src="src/js/floor-plan.js" defer></script>
 </head>
@@ -47,10 +46,6 @@
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-4-4 4 4 4-4M4 16v4h16v-4"/></svg>
             Download brochure
           </button>
-          <button type="button" id="immersive-view">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3H4a1 1 0 0 0-1 1v4m13-5h4a1 1 0 0 1 1 1v4M3 16v4a1 1 0 0 0 1 1h4m13-5v4a1 1 0 0 1-1 1h-4"/><circle cx="12" cy="12" r="3"/></svg>
-            Immersive View
-          </button>
         </div>
       </div>
     </aside>
@@ -62,21 +57,5 @@
       </svg>
     </section>
   </main>
-  <dialog class="immersive-dialog" id="immersive-dialog" aria-label="Immersive View">
-    <div class="immersive-toolbar glass">
-      <div class="immersive-tabs" role="group" aria-label="360 view">
-        <button type="button" data-tour="interior" aria-pressed="true">Interior</button>
-        <button type="button" data-tour="exterior" aria-pressed="false">Exterior</button>
-      </div>
-      <button type="button" class="immersive-close icon-btn" id="immersive-close" aria-label="Close immersive view">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M5 5l14 14M19 5 5 19"/></svg>
-      </button>
-    </div>
-    <div class="immersive-frame-wrap">
-      <iframe class="immersive-frame" data-frame="interior" title="Interior 360 view" aria-hidden="true" loading="eager" allow="accelerometer; gyroscope; magnetometer; fullscreen; xr-spatial-tracking" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
-      <iframe class="immersive-frame" data-frame="exterior" title="Exterior 360 view" aria-hidden="true" loading="eager" allow="accelerometer; gyroscope; magnetometer; fullscreen; xr-spatial-tracking" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
-      <div class="immersive-loading" id="immersive-loading" role="status" hidden>Loading 360 view…</div>
-    </div>
-  </dialog>
 </body>
 </html>
