@@ -175,7 +175,7 @@ function renderPlan() {
   areaList.replaceChildren();
   areaRows.clear();
 
-  const visibleAreas = combinedMode ? ['West'] : duplexMode ? ['East'] : planUnitLocations;
+  const visibleAreas = combinedMode ? ['West'] : duplexMode ? ['East'] : planUnitLocations.filter(area => areas.includes(area));
   for (const area of visibleAreas) {
     const unitPosition = planUnitLocations.indexOf(area) + 1;
     const unitName = 'Unit ' + (floor * 100 + unitPosition);
@@ -190,14 +190,6 @@ function renderPlan() {
     value.className = 'home-area';
     if (isCombinedWest) value.title = 'Carpet area calculated from two 3 BHK flats';
     areaList.append(row);
-
-    if (!areas.includes(area)) {
-      row.disabled = true;
-      row.setAttribute('aria-label', unitName + ', furnished view unavailable');
-      value.textContent = '—';
-      row.append(name, value);
-      continue;
-    }
 
     const points = (floor === 20 && floor20Areas[area]) || planAreas[area];
     const group = document.createElementNS(svgNamespace, 'g');
