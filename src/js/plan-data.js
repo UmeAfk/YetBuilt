@@ -2,6 +2,9 @@
 
 const mayfairInteriorTour = 'https://tour.panoee.net/699e855037fc1eaf248a58a4/69a13a05b16f6a4a85194f70';
 const planUnitLocations = ['West', 'North', 'East', 'South'];
+const unit2001Measurements = [
+  ['199.86', '2,151'], ['17.67', '190'], ['2.46', '26'], ['219.99', '2,368']
+];
 
 // Each new image pair is cropped from the sheet used to trace the hover regions.
 const plans = {

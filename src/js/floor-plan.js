@@ -135,14 +135,14 @@ function formatArea(squareMetres, displayUnit) {
 function updateAreaRows() {
   const area = hoveredArea ?? focusedArea ?? selectedArea;
   exploreButton.hidden = selectedArea === null;
-  for (const [name, {row, value, hotspot, group, isCombinedWest}] of areaRows) {
+  for (const [name, {row, value, hotspot, group, carpet}] of areaRows) {
     const selected = name === selectedArea;
     row.classList.toggle('on', name === area);
     group.classList.toggle('is-active', name === area);
     row.setAttribute('aria-pressed', String(selected));
     hotspot.setAttribute('aria-pressed', String(selected));
-    value.textContent = isCombinedWest
-      ? (unit === 'm' ? '179.88 m²' : '1,936 ft²')
+    value.textContent = carpet
+      ? (unit === 'm' ? carpet[0] + ' m²' : carpet[1] + ' ft²')
       : formatArea(areaDetails[name].carpet, unit);
   }
   for (const button of unitButtons) {
@@ -284,7 +284,9 @@ function renderPlan() {
         hotspot.dispatchEvent(new MouseEvent('click'));
       }
     });
-    areaRows.set(area, {row, value, hotspot, group, isCombinedWest});
+    const carpet = isCombinedWest ? ['179.88', '1,936']
+      : floor === 20 && area === 'West' ? unit2001Measurements[0] : null;
+    areaRows.set(area, {row, value, hotspot, group, carpet});
   }
   updateAreaRows();
 }

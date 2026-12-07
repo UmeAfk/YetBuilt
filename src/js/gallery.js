@@ -39,7 +39,7 @@ const measurements = {
   '3 BHK.png': [['89.94', '968'], ['6.38', '69'], ['2.75', '30'], ['99.07', '1,066']],
   '3.5 BHK.png': [['123.35', '1,328'], ['15.72', '169'], ['3.18', '34'], ['142.25', '1,531']],
   '4.5 BHK.png': estimatedFourHalfMeasurements,
-  '4.5 BHK 20th floor transparent.png': estimatedFourHalfMeasurements,
+  '4.5 BHK 20th floor transparent.png': unit2001Measurements,
   '5.5 BHK.png': [['196.39', '2,114'], ['18.71', '201'], ['2.77', '30'], ['217.87', '2,345']],
   '6 BHK Lower Dublex.png': duplexMeasurements,
   '6 BHK Upper Dublex.png': duplexMeasurements
