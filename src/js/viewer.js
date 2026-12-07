@@ -287,18 +287,22 @@ update();
 
 const intro = document.querySelector('#mayfair-intro');
 const introVideo = intro.querySelector('video');
-if (!towerParams.has('floor') && !sessionStorage.getItem('mayfair-intro-seen')) {
-  sessionStorage.setItem('mayfair-intro-seen', 'true');
+const navigation = performance.getEntriesByType('navigation')[0];
+if (navigation?.type === 'reload' || !towerParams.has('floor')) {
   intro.showModal();
   const finishIntro = () => { if (intro.open) intro.close(); };
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const introTimeout = setTimeout(finishIntro, reducedMotion ? 1500 : 9000);
+  let introTimeout = setTimeout(finishIntro, reducedMotion ? 2500 : 9000);
   intro.addEventListener('close', () => {
     clearTimeout(introTimeout);
     introVideo.pause();
   }, { once: true });
   if (!reducedMotion) {
     introVideo.addEventListener('ended', finishIntro, { once: true });
-    introVideo.play().catch(finishIntro);
+    introVideo.play().catch(() => {
+      if (!intro.open) return;
+      clearTimeout(introTimeout);
+      introTimeout = setTimeout(finishIntro, 3000);
+    });
   }
 }
