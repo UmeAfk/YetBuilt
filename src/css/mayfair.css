@@ -283,7 +283,7 @@
   touch-action: manipulation;
 }
 .plan-reveal.is-active .plan-area,
-.plan-area:focus-visible { fill-opacity: .3; stroke-width: 2.5px; }
+.plan-area:focus-visible { fill-opacity: 0; stroke-width: 2.5px; }
 .plan-reveal.is-duplex .plan-area { stroke-width: 3px; }
 .plan-reveal.is-duplex.is-active .plan-area,
 .plan-reveal.is-duplex .plan-area:focus-visible { stroke-width: 3.5px; }
