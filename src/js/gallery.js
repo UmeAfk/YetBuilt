@@ -1,23 +1,30 @@
 'use strict';
 
-const collections = {
-  cutsection: [
-    ['5.5 BHK.png', '5.5 BHK'],
-    ['6 BHK Lower Dublex.png', '6 BHK duplex · lower level'],
-    ['6 BHK Upper Dublex.png', '6 BHK duplex · upper level'],
-    ['4.5 BHK.png', '4.5 BHK'],
-    ['3.5 BHK.png', '3.5 BHK'],
-    ['3 BHK.png', '3 BHK'],
-    ['1.5 BHK.png', '1.5 BHK']
-  ],
-  interiors: [
-    ['02', 'Living room'],
-    ['01', 'Dining and living'],
-    ['03', 'Primary bedroom'],
-    ['04', 'Bedroom suite'],
-    ['05', 'Guest bedroom'],
-    ['07', 'Children’s room']
-  ]
+const interiors = [
+  ['02', 'Living room'],
+  ['01', 'Dining and living'],
+  ['03', 'Primary bedroom'],
+  ['04', 'Bedroom suite'],
+  ['05', 'Guest bedroom'],
+  ['07', 'Children’s room']
+];
+
+const unitDrawings = {
+  1902: ['19 NC.png', '3.5 BHK'],
+  1903: ['19EC.jpg', '5.5 BHK'],
+  2001: ['20WC.jpg', '4.5 BHK'],
+  2002: ['20NC.jpg', '1.5 BHK'],
+  2003: ['20EC.jpg', '5.5 BHK'],
+  2102: ['21 NC.png', '3.5 BHK'],
+  2201: ['22WC.jpg', '3 BHK'],
+  2202: ['22 NC.png', '3.5 BHK'],
+  2203: ['22EC.png', '6 BHK Lower Dublex', '6 BHK duplex · lower level'],
+  2204: ['22SC.png', '4.5 BHK'],
+  // The matching Floor 22 cutsections are shared where Floor 23 has no separate export.
+  2301: ['22WC.jpg', '3 BHK', null, true],
+  2302: ['22 NC.png', '3.5 BHK', null, true],
+  2303: ['23EC.png', '6 BHK Upper Dublex', '6 BHK duplex · upper level'],
+  2304: ['22SC.png', '4.5 BHK', null, true]
 };
 
 const duplexMeasurements = [
@@ -43,8 +50,20 @@ const requestedFloor = Number(params.get('floor'));
 const floor = Object.hasOwn(plans, requestedFloor) ? requestedFloor : 23;
 const [,, areas] = plans[floor];
 const requestedArea = params.get('area');
-const backParams = new URLSearchParams({ floor });
-if (areas.includes(requestedArea)) backParams.set('area', requestedArea);
+const isDuplex = params.get('type') === 'duplex' && (floor === 22 || floor === 23);
+const area = isDuplex ? 'East' : areas.includes(requestedArea) ? requestedArea : areas[0];
+const unitNumber = floor * 100 + planUnitLocations.indexOf(area) + 1;
+const [cutsectionFile, dimensionName, customLabel, sharedCutsection] = unitDrawings[unitNumber];
+const dimensionFile = dimensionName + '.png';
+const residenceLabel = customLabel ?? dimensionName;
+const collections = {
+  cutsection: [
+    ['assets/cutsection/' + cutsectionFile, residenceLabel + (sharedCutsection ? ' · Shared cutsection' : ' · Cutsection')],
+    ['assets/dimensions/' + dimensionFile, residenceLabel + ' · Dimensions']
+  ],
+  interiors
+};
+const backParams = new URLSearchParams({ floor, area });
 if (params.get('light') === 'night') backParams.set('light', 'night');
 if (params.get('unit') === 'm') backParams.set('unit', 'm');
 if (['combined', 'duplex'].includes(params.get('type'))) backParams.set('type', params.get('type'));
@@ -110,12 +129,12 @@ function showPhoto(index) {
 }
 
 function photoSource(id, thumbnail = false) {
-  if (category === 'cutsection') return 'assets/dimensions/' + id;
+  if (category === 'cutsection') return id;
   return 'assets/gallery/' + category + '-' + id + (thumbnail ? '-thumb' : '') + '.jpg';
 }
 
 function updateMeasurements() {
-  const values = category === 'cutsection' ? measurements[collections.cutsection[activeIndex][0]] : null;
+  const values = category === 'cutsection' ? measurements[dimensionFile] : null;
   dimensionPanel.hidden = !values;
   const scope = values === duplexMeasurements ? 'Combined duplex measurements'
     : values === estimatedFourHalfMeasurements ? 'Estimated areas' : '';
@@ -162,8 +181,7 @@ function showCollection(nextCategory) {
     button.addEventListener('click', () => showPhoto(index));
     strip.append(button);
   });
-  const duplex = requestedArea === 'East' && (floor === 22 || floor === 23);
-  showPhoto(isCutsection && duplex ? (floor === 22 ? 1 : 2) : 0);
+  showPhoto(0);
 }
 
 hero.addEventListener('load', () => {
