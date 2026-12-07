@@ -1,6 +1,15 @@
 'use strict';
 
 const collections = {
+  cutsection: [
+    ['5.5 BHK.png', '5.5 BHK'],
+    ['6 BHK Lower Dublex.png', '6 BHK duplex · lower level'],
+    ['6 BHK Upper Dublex.png', '6 BHK duplex · upper level'],
+    ['4.5 BHK.png', '4.5 BHK'],
+    ['3.5 BHK.png', '3.5 BHK'],
+    ['3 BHK.png', '3 BHK'],
+    ['1.5 BHK.png', '1.5 BHK']
+  ],
   interiors: [
     ['02', 'Living room'],
     ['01', 'Dining and living'],
@@ -19,6 +28,16 @@ const collections = {
     ['15', 'Playground']
   ]
 };
+
+const duplexMeasurements = [
+  ['352.14', '3,790'], ['26.77', '288'], ['3.29', '35'], ['382.20', '4,114']
+];
+const measurements = {
+  '5.5 BHK.png': [['196.39', '2,114'], ['18.71', '201'], ['2.77', '30'], ['217.87', '2,345']],
+  '6 BHK Lower Dublex.png': duplexMeasurements,
+  '6 BHK Upper Dublex.png': duplexMeasurements
+};
+const measurementLabels = ['RERA carpet', 'Balcony', 'Dry balcony', 'Total carpet area'];
 
 const params = new URLSearchParams(location.search);
 const requestedFloor = Number(params.get('floor'));
@@ -40,7 +59,10 @@ const count = document.querySelector('#gallery-count');
 const strip = document.querySelector('#gallery-strip');
 const categoryButtons = document.querySelectorAll('[data-category]');
 const panelToggle = document.querySelector('#gallery-panel-toggle');
-let category = 'interiors';
+const dimensionPanel = document.querySelector('#gallery-dimensions');
+const dimensionScope = document.querySelector('#dimension-scope');
+const dimensionValues = document.querySelector('#dimension-values');
+let category = 'cutsection';
 let activeIndex = 0;
 let swipeStart = null;
 
@@ -53,11 +75,12 @@ panelToggle.addEventListener('click', () => {
 function showPhoto(index) {
   activeIndex = index;
   const [id, label] = collections[category][index];
-  const next = 'assets/gallery/' + category + '-' + id + '.jpg';
+  const next = photoSource(id);
   if (hero.getAttribute('src') !== next) hero.src = next;
   hero.alt = label;
   title.textContent = label;
   count.textContent = (index + 1) + ' / ' + collections[category].length;
+  updateMeasurements(category === 'cutsection' ? measurements[id] : null);
   Array.from(strip.children).forEach((button, position) => {
     button.setAttribute('aria-pressed', String(position === index));
   });
@@ -67,6 +90,25 @@ function showPhoto(index) {
   if (thumbnailBounds.right > bounds.right) strip.scrollLeft += thumbnailBounds.right - bounds.right;
 }
 
+function photoSource(id, thumbnail = false) {
+  if (category === 'cutsection') return 'assets/dimensions/' + id;
+  return 'assets/gallery/' + category + '-' + id + (thumbnail ? '-thumb' : '') + '.jpg';
+}
+
+function updateMeasurements(values) {
+  dimensionPanel.hidden = !values;
+  dimensionScope.hidden = values !== duplexMeasurements;
+  dimensionValues.replaceChildren();
+  if (!values) return;
+  values.forEach(([metres, feet], index) => {
+    const label = document.createElement('dt');
+    const value = document.createElement('dd');
+    label.textContent = measurementLabels[index];
+    value.textContent = metres + ' m² · ' + feet + ' ft²';
+    dimensionValues.append(label, value);
+  });
+}
+
 function stepPhoto(step) {
   const length = collections[category].length;
   showPhoto((activeIndex + step + length) % length);
@@ -74,6 +116,7 @@ function stepPhoto(step) {
 
 function showCollection(nextCategory) {
   category = nextCategory;
+  galleryVisual.classList.toggle('is-cutsection', category === 'cutsection');
   categoryButtons.forEach(button => {
     button.setAttribute('aria-pressed', String(button.dataset.category === category));
   });
@@ -83,13 +126,14 @@ function showCollection(nextCategory) {
     button.type = 'button';
     button.setAttribute('aria-label', label);
     const image = new Image();
-    image.src = 'assets/gallery/' + category + '-' + id + '-thumb.jpg';
+    image.src = photoSource(id, true);
     image.alt = '';
     button.append(image);
     button.addEventListener('click', () => showPhoto(index));
     strip.append(button);
   });
-  showPhoto(0);
+  const duplex = requestedArea === 'East' && (floor === 22 || floor === 23);
+  showPhoto(category === 'cutsection' && duplex ? (floor === 22 ? 1 : 2) : 0);
 }
 
 hero.addEventListener('load', () => {

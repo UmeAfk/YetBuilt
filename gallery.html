@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#202c30">
-  <title>Interiors and amenities · Mayfair</title>
+  <title>Cutsections, interiors and amenities · Mayfair</title>
   <link rel="icon" href="assets/brand/yetbuilt.svg" type="image/svg+xml">
   <link rel="stylesheet" href="src/css/style.css">
   <link rel="stylesheet" href="src/css/mayfair.css">
@@ -14,7 +14,7 @@
 <body>
   <main class="stage gallery-page" data-view="gallery">
     <div class="visual gallery-visual">
-      <img id="gallery-hero" class="photo" src="assets/gallery/interiors-02.jpg" alt="Living room">
+      <img id="gallery-hero" class="photo" alt="">
     </div>
     <aside class="console glass gallery-console" aria-label="Gallery controls">
       <button type="button" class="panel-toggle" id="gallery-panel-toggle" aria-label="Collapse gallery controls" aria-expanded="true" aria-controls="inspector">
@@ -26,10 +26,15 @@
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg>
           </a>
           <div class="gallery-tabs" role="group" aria-label="Gallery category">
-            <button type="button" data-category="interiors" aria-pressed="true">Interiors</button>
+            <button type="button" data-category="cutsection" aria-pressed="true">Cutsection</button>
+            <button type="button" data-category="interiors" aria-pressed="false">Interiors</button>
             <button type="button" data-category="amenities" aria-pressed="false">Amenities</button>
           </div>
         </div>
+        <section class="gallery-dimensions" id="gallery-dimensions" aria-label="Area measurements" hidden>
+          <p id="dimension-scope" hidden>Combined duplex measurements</p>
+          <dl id="dimension-values"></dl>
+        </section>
         <div class="room-strip" id="gallery-strip" aria-label="Select a view"></div>
         <div class="gallery-pagination">
           <button type="button" class="icon-btn" data-step="-1" aria-label="Previous view">‹</button>
@@ -40,7 +45,7 @@
     </aside>
     <div class="project-title">
       <p class="project-meta" id="gallery-floor"></p>
-      <h1 id="gallery-title" aria-live="polite">Living room</h1>
+      <h1 id="gallery-title" aria-live="polite"></h1>
     </div>
   </main>
 </body>
