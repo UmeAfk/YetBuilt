@@ -53,86 +53,23 @@ function addSvg(parent, tag, attributes) {
   return element;
 }
 
-const stars = document.querySelector('#night-stars');
-// Fixed placement keeps the sky steady when switching views.
-for (let index = 0; index < 126; index++) {
-  const x = 18 + (index * 193 + index * index * 17) % 1564;
-  const y = 14 + (index * 53 + index * index * 7) % 395;
-  const bright = index % 13 === 0;
-  const opacity = (bright ? .88 : .3 + (index % 7) * .07) * (1 - y / 620);
-  if (bright) {
-    addSvg(stars, 'path', {
-      d: 'M' + (x - 2.6) + ' ' + y + 'h5.2 M' + x + ' ' + (y - 2.6) + 'v5.2',
-      stroke: '#c5d9ff', 'stroke-width': .45, opacity: opacity * .58
-    });
-  }
-  addSvg(stars, 'circle', { cx: x, cy: y, r: bright ? 1.35 : .55 + (index % 4) * .16, opacity });
-}
-
-// Neighboring façades, measured in the same coordinates as the tower.
-const cityFacades = [
-  { x: 9, y: 452, columns: 7, rows: 13, dx: 17, dy: 11.5, slope: .035, width: 7 },
-  { x: 160, y: 527, columns: 7, rows: 7, dx: 12.8, dy: 8.5, slope: .01, width: 2.8 },
-  { x: 313, y: 533, columns: 7, rows: 5, dx: 5.7, dy: 6.2, slope: -.1, width: 1.8 },
-  { x: 817, y: 514, columns: 11, rows: 7, dx: 8.3, dy: 7.2, slope: -.06, width: 2.4 },
-  { x: 1050, y: 532, columns: 7, rows: 10, dx: 8.7, dy: 7.8, slope: .04, width: 4.2 },
-  { x: 1519, y: 496, columns: 10, rows: 12, dx: 8.1, dy: 8.6, slope: -.28, width: 3 }
-];
-const cityLights = document.querySelector('#city-lights');
-cityFacades.forEach(({ x, y, columns, rows, dx, dy, slope, width }, facade) => {
-  for (let row = 0; row < rows; row++) {
-    for (let column = 0; column < columns; column++) {
-      const variation = (facade * 7 + row * 11 + column * 17 + row * column * 3) % 29;
-      if (variation > 9) continue;
-      const left = x + column * dx;
-      const top = y + row * dy + column * dx * slope;
-      const height = width > 4 ? 2.2 : 1.6;
-      addSvg(cityLights, 'rect', {
-        x: left, y: top, width, height, rx: .35,
-        fill: variation % 4 === 0 ? '#b7d7f2' : '#ffd093',
-        opacity: .35 + variation * .043
-      });
-    }
-  }
-});
-
-// Warm light touches only selected window bays. Both views use the same image and coordinates.
-const windowBays = [[388,5], [416,9], [440,4], [472,13], [531,7], [553,5], [569,7], [632,6], [644,6]];
-const nightLights = document.querySelector('#night-lights');
-for (const [floorIndex, edge] of slabEdges.slice(1).entries()) {
-  for (const [bayIndex, [x, width]] of windowBays.entries()) {
-    const variation = (floorIndex * 17 + bayIndex * 13 + floorIndex * bayIndex * 3) % 23;
-    if (variation > 7) continue;
-    const [left, right] = x < edge[1][0] ? edge.slice(0, 2) : edge.slice(1);
-    const y = left[1] + (right[1] - left[1]) * (x - left[0]) / (right[0] - left[0]) - 9;
-    const glow = document.createElementNS(svgNamespace, 'ellipse');
-    glow.setAttribute('cx', x);
-    glow.setAttribute('cy', y);
-    glow.setAttribute('rx', width + 5);
-    glow.setAttribute('ry', 9);
-    glow.setAttribute('fill', 'url(#light-glow)');
-    const windowLight = document.createElementNS(svgNamespace, 'rect');
-    windowLight.setAttribute('x', x - width / 2);
-    windowLight.setAttribute('y', y - 2.5);
-    windowLight.setAttribute('width', width);
-    windowLight.setAttribute('height', 5);
-    windowLight.setAttribute('fill', '#ffd398');
-    windowLight.setAttribute('opacity', String(.34 + variation * .045));
-    nightLights.append(glow, windowLight);
-  }
-}
-
-const lightSwitch = document.querySelector('#light-switch');
 const stage = document.querySelector('.mayfair');
-if (towerParams.get('light') === 'night') {
-  stage.dataset.light = 'night';
-  lightSwitch.setAttribute('aria-checked', 'true');
+const lightRange = document.querySelector('#tower-light-range');
+const goldenFrame = document.querySelector('#tower-golden');
+const blueFrame = document.querySelector('#tower-blue');
+const initialLight = towerParams.get('light');
+lightRange.value = initialLight === 'night' ? 2 : initialLight === 'golden' ? 1 : 0;
+
+function updateLight() {
+  const value = Number(lightRange.value);
+  goldenFrame.style.opacity = Math.min(value, 1);
+  blueFrame.style.opacity = Math.max(0, value - 1);
+  const phase = Math.round(value);
+  stage.dataset.light = ['day', 'golden', 'night'][phase];
+  lightRange.setAttribute('aria-valuetext', ['Day', 'Golden hour', 'Blue hour'][phase]);
 }
-lightSwitch.addEventListener('click', () => {
-  const night = lightSwitch.getAttribute('aria-checked') !== 'true';
-  stage.dataset.light = night ? 'night' : 'day';
-  lightSwitch.setAttribute('aria-checked', String(night));
-});
+lightRange.addEventListener('input', updateLight);
+updateLight();
 
 function update() {
   stage.dataset.homeType = homeType;
@@ -268,7 +205,7 @@ homeTypeButtons.forEach(button => button.addEventListener('click', () => {
 function openPlan() {
   if (planButton.disabled) return;
   const params = new URLSearchParams({ floor: selectedFloor });
-  if (stage.dataset.light === 'night') params.set('light', 'night');
+  if (stage.dataset.light !== 'day') params.set('light', stage.dataset.light);
   if (homeType !== 'standard') params.set('type', homeType);
   history.replaceState(null, '', '?' + params);
   if (homeType === 'combined') params.set('area', 'West');

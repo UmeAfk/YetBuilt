@@ -18,7 +18,7 @@ let floor = combinedMode ? 22 : towerFloorLevels.includes(requestedFloor) ? requ
 const hasEastDuplex = floor === 22 || floor === 23;
 let duplexMode = hasEastDuplex && params.get('type') === 'duplex';
 const returnParams = new URLSearchParams({ floor });
-if (params.get('light') === 'night') returnParams.set('light', 'night');
+if (['golden', 'night'].includes(params.get('light'))) returnParams.set('light', params.get('light'));
 if (['combined', 'duplex'].includes(params.get('type'))) returnParams.set('type', params.get('type'));
 
 const svgNamespace = 'http://www.w3.org/2000/svg';

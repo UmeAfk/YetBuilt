@@ -31,7 +31,7 @@ const collections = {
   interiors
 };
 const backParams = new URLSearchParams({ floor, area });
-if (params.get('light') === 'night') backParams.set('light', 'night');
+if (['golden', 'night'].includes(params.get('light'))) backParams.set('light', params.get('light'));
 if (params.get('unit') === 'm') backParams.set('unit', 'm');
 if (['combined', 'duplex'].includes(params.get('type'))) backParams.set('type', params.get('type'));
 document.querySelector('#gallery-back').href = 'floor-plan?' + backParams;
