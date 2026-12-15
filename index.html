@@ -34,10 +34,14 @@
       </button>
       <span class="sr-only" id="tower-view-status" role="status"></span>
     </div>
-    <div class="tower-light glass">
+    <div class="tower-light">
       <label class="sr-only" for="tower-light-range">Time of day</label>
       <input id="tower-light-range" type="range" min="0" max="2" step="0.01" value="0">
-      <div class="tower-light-labels" aria-hidden="true"><span>Day</span><span>Golden hour</span><span>Blue hour</span></div>
+      <div class="tower-light-icons" aria-hidden="true">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg>
+        <svg viewBox="0 0 24 24"><path d="M3 17h18M6 21h12m-11-4a5 5 0 0 1 10 0M12 4v3M4 9l2 2m12 0 2-2"/></svg>
+        <svg viewBox="0 0 24 24"><path d="M21 14.5A9 9 0 0 1 9.5 3 9 9 0 1 0 21 14.5Z"/></svg>
+      </div>
     </div>
     <aside class="console glass" id="floor-console" aria-label="Floor controls">
       <button type="button" class="panel-toggle" id="panel-toggle" aria-label="Collapse floor controls" aria-expanded="true" aria-controls="inspector">
