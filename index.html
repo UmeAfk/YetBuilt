@@ -26,6 +26,13 @@
           <g id="floor-outlines"></g>
         </svg>
       </div>
+      <button class="tower-rotate glass" id="tower-rotate" type="button" aria-label="Rear view" aria-pressed="false" title="Switch between front and rear views">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M5 10a7 7 0 1 1 1 7M5 5v5h5"/>
+          <path d="m10 11 2-1 2 1v4l-2 1-2-1z"/>
+        </svg>
+      </button>
+      <span class="sr-only" id="tower-view-status" role="status"></span>
     </div>
     <div class="tower-light glass">
       <label class="sr-only" for="tower-light-range">Time of day</label>

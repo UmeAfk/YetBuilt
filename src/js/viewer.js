@@ -55,6 +55,7 @@ function addSvg(parent, tag, attributes) {
 
 const stage = document.querySelector('.mayfair');
 const lightRange = document.querySelector('#tower-light-range');
+const dayFrame = document.querySelector('#tower-day');
 const goldenFrame = document.querySelector('#tower-golden');
 const blueFrame = document.querySelector('#tower-blue');
 const initialLight = towerParams.get('light');
@@ -70,6 +71,51 @@ function updateLight() {
 }
 lightRange.addEventListener('input', updateLight);
 updateLight();
+
+const tower = document.querySelector('#tower');
+const rotateButton = document.querySelector('#tower-rotate');
+const viewStatus = document.querySelector('#tower-view-status');
+let facing = 'front';
+let rotating = false;
+
+rotateButton.addEventListener('click', async () => {
+  if (rotating) return;
+  rotating = true;
+  rotateButton.setAttribute('aria-busy', 'true');
+  const nextFacing = facing === 'front' ? 'back' : 'front';
+  const sources = ['day', 'golden', 'night'].map(phase => 'assets/hero/' + nextFacing + '/' + phase + '.webp');
+  const animate = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const direction = nextFacing === 'back' ? 1 : -1;
+  const turn = angle => 'perspective(950px) rotateY(' + angle * direction + 'deg) scale(.95)';
+
+  try {
+    await Promise.all(sources.map(source => {
+      const image = new Image();
+      image.src = source;
+      return image.decode();
+    }));
+    if (animate) {
+      await tower.animate([{ transform: 'none' }, { transform: turn(-18), opacity: .5 }],
+        { duration: 180, easing: 'ease-in', fill: 'forwards' }).finished;
+    }
+    [dayFrame, goldenFrame, blueFrame].forEach((frame, index) => frame.setAttribute('href', sources[index]));
+    facing = nextFacing;
+    stage.dataset.facing = facing;
+    rotateButton.setAttribute('aria-pressed', String(facing === 'back'));
+    viewStatus.textContent = facing === 'back' ? 'Rear view. Use the floor controls to open a plan.' : 'Front view.';
+    if (animate) {
+      const arrival = tower.animate([{ transform: turn(18), opacity: .5 }, { transform: 'none', opacity: 1 }],
+        { duration: 260, easing: 'ease-out' });
+      tower.getAnimations().filter(animation => animation !== arrival).forEach(animation => animation.cancel());
+      await arrival.finished;
+    }
+  } catch {
+    viewStatus.textContent = 'Could not switch tower views. Try again.';
+  } finally {
+    rotating = false;
+    rotateButton.removeAttribute('aria-busy');
+  }
+});
 
 function update() {
   stage.dataset.homeType = homeType;
