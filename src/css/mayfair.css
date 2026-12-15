@@ -223,6 +223,8 @@
 .plan-page .plan-console .panel-toggle { top: clamp(18px, 2vw, 24px); right: clamp(18px, 2vw, 24px); }
 .plan-console.is-collapsed { justify-self: end; }
 .plan-console .home-list-label { margin-top: 16px; padding-inline: 12px; }
+.plan-console .home-list-label[hidden] { display: none; }
+.plan-reference-note { margin-top: 16px; color: #dcebe7; font-size: .875rem; }
 .plan-measurement { display: flex; align-items: center; gap: 8px; }
 .plan-console .plan-measurement .measurement {
   display: inline-flex;

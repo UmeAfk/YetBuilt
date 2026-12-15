@@ -14,7 +14,7 @@ const floor20Areas = {
 const params = new URLSearchParams(location.search);
 const requestedFloor = Number(params.get('floor'));
 const combinedMode = params.get('type') === 'combined';
-let floor = combinedMode ? 22 : Object.hasOwn(plans, requestedFloor) ? requestedFloor : 23;
+let floor = combinedMode ? 22 : towerFloorLevels.includes(requestedFloor) ? requestedFloor : 23;
 const hasEastDuplex = floor === 22 || floor === 23;
 let duplexMode = hasEastDuplex && params.get('type') === 'duplex';
 const returnParams = new URLSearchParams({ floor });
@@ -33,7 +33,7 @@ const areaRows = new Map();
 const unitButtons = document.querySelectorAll('.plan-measurement [data-unit]');
 const exploreButton = document.querySelector('#explore-floor-render');
 const requestedArea = params.get('area');
-let selectedArea = plans[floor][2].includes(requestedArea)
+let selectedArea = plans[floor]?.[2].includes(requestedArea)
   ? requestedArea
   : duplexMode ? 'East' : null;
 if (duplexMode) selectedArea = 'East';
@@ -52,7 +52,7 @@ function populateFloorOptions() {
   floorSelect.parentElement.querySelector('.duplex-floor-label').hidden = !duplexMode;
   floorSelect.setAttribute('aria-label', duplexMode ? 'Choose duplex level, floors 22 and 23' : 'Choose floor');
   floorSelect.disabled = combinedMode;
-  const levels = combinedMode ? [22] : duplexMode ? [23, 22] : Object.keys(plans).map(Number).reverse();
+  const levels = combinedMode ? [22] : duplexMode ? [23, 22] : towerFloorLevels;
   for (const level of levels) {
     floorSelect.add(new Option('Floor ' + level, level, false, level === floor));
   }
@@ -152,11 +152,16 @@ for (const button of unitButtons) {
 }
 
 function renderPlan() {
-  const [outline, furnished, areas] = plans[floor];
+  const usesReference = !plans[floor];
+  const [outline, furnished, areas] = plans[floor] ?? [plans[referencePlanFloor][0], null, []];
   planImage.setAttribute('viewBox', floor === 22 && !duplexMode ? '560 350 2480 1970' : defaultPlanViewBox);
-  planTitle.textContent = 'Floor ' + floor + ' plan';
-  placePlanImage(planOutline, floor, outline);
-  placePlanImage(furnishedPlan, floor, furnished);
+  planTitle.textContent = 'Floor ' + floor + (usesReference ? ' reference plan' : ' plan');
+  placePlanImage(planOutline, usesReference ? referencePlanFloor : floor, outline);
+  if (furnished) placePlanImage(furnishedPlan, floor, furnished);
+  const referenceNote = document.querySelector('#plan-reference-note');
+  referenceNote.hidden = !usesReference;
+  referenceNote.textContent = usesReference ? 'Floor ' + referencePlanFloor + ' shown as a reference for Floor ' + floor + '.' : '';
+  document.querySelector('#plan-unit-heading').hidden = usesReference;
   planReveals.replaceChildren();
   areaList.replaceChildren();
   areaRows.clear();

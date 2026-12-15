@@ -162,13 +162,14 @@ function update() {
   range.setAttribute('aria-valuetext', homeType === 'duplex' ? 'Duplex floors 22 to 23' : 'Floor ' + range.value);
   range.style.setProperty('--fill', (Number(range.value) - bottomFloor) / (topFloor - bottomFloor) * 100 + '%');
   const usesReference = selectedFloor !== null && !plans[selectedFloor];
-  const previewFloor = usesReference ? 19 : selectedFloor;
+  const previewFloor = usesReference ? referencePlanFloor : selectedFloor;
   const plan = plans[previewFloor];
-  const canExplore = selectedFloor !== null && Object.hasOwn(plans, selectedFloor);
+  const canExplore = selectedFloor !== null && towerFloorLevels.includes(selectedFloor);
   previewButton.hidden = !plan;
   previewButton.disabled = planButton.disabled = !canExplore;
   planButton.hidden = !canExplore;
-  previewButton.setAttribute('aria-label', canExplore ? 'Open floor plan' : usesReference ? 'Floor 19 reference layout' : 'Floor plan preview');
+  previewButton.setAttribute('aria-label', usesReference ? 'Open Floor 19 reference layout' : 'Open floor plan');
+  planButton.querySelector('span').textContent = usesReference ? 'View reference plan' : 'Explore floor plan';
   if (plan && previewOutline.getAttribute('href') !== 'assets/plans/' + plan[0]) {
     placePlanImage(previewOutline, previewFloor, plan[0]);
   }

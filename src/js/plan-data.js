@@ -2,6 +2,8 @@
 
 const mayfairInteriorTour = 'https://tour.panoee.net/699e855037fc1eaf248a58a4/69a13a05b16f6a4a85194f70';
 const planUnitLocations = ['West', 'North', 'East', 'South'];
+const towerFloorLevels = Array.from({ length: 15 }, (_, index) => 23 - index);
+const referencePlanFloor = 19;
 const unit2001Measurements = [
   ['199.86', '2,151'], ['17.67', '190'], ['2.46', '26'], ['219.99', '2,368']
 ];
