@@ -86,7 +86,7 @@ rotateButton.addEventListener('click', async () => {
   const sources = ['day', 'golden', 'night'].map(phase => 'assets/hero/' + nextFacing + '/' + phase + '.webp');
   const animate = !matchMedia('(prefers-reduced-motion: reduce)').matches;
   const direction = nextFacing === 'back' ? 1 : -1;
-  const turn = angle => 'perspective(950px) rotateY(' + angle * direction + 'deg) scale(.95)';
+  let previousFrames;
 
   try {
     await Promise.all(sources.map(source => {
@@ -94,24 +94,37 @@ rotateButton.addEventListener('click', async () => {
       image.src = source;
       return image.decode();
     }));
+    const frames = dayFrame.parentElement;
     if (animate) {
-      await tower.animate([{ transform: 'none' }, { transform: turn(-18), opacity: .5 }],
-        { duration: 180, easing: 'ease-in', fill: 'forwards' }).finished;
+      previousFrames = frames.cloneNode(true);
+      previousFrames.removeAttribute('id');
+      previousFrames.querySelectorAll('[id]').forEach(frame => frame.removeAttribute('id'));
+      previousFrames.setAttribute('aria-hidden', 'true');
+      tower.append(previousFrames);
     }
     [dayFrame, goldenFrame, blueFrame].forEach((frame, index) => frame.setAttribute('href', sources[index]));
     facing = nextFacing;
     stage.dataset.facing = facing;
     rotateButton.setAttribute('aria-pressed', String(facing === 'back'));
+    rotateButton.setAttribute('aria-label', facing === 'back' ? 'Front view' : 'Rear view');
     viewStatus.textContent = facing === 'back' ? 'Rear view. Use the floor controls to open a plan.' : 'Front view.';
     if (animate) {
-      const arrival = tower.animate([{ transform: turn(18), opacity: .5 }, { transform: 'none', opacity: 1 }],
-        { duration: 260, easing: 'ease-out' });
-      tower.getAnimations().filter(animation => animation !== arrival).forEach(animation => animation.cancel());
-      await arrival.finished;
+      const timing = { duration: 850, easing: 'cubic-bezier(.22,.61,.36,1)' };
+      await Promise.all([
+        previousFrames.animate([
+          { opacity: 1, transform: 'translateX(0) scale(1)' },
+          { opacity: 0, transform: 'translateX(' + (-12 * direction) + 'px) scale(1.025)' }
+        ], timing).finished,
+        frames.animate([
+          { transform: 'translateX(' + (12 * direction) + 'px) scale(1.025)' },
+          { transform: 'translateX(0) scale(1)' }
+        ], timing).finished
+      ]);
     }
   } catch {
     viewStatus.textContent = 'Could not switch tower views. Try again.';
   } finally {
+    previousFrames?.remove();
     rotating = false;
     rotateButton.removeAttribute('aria-busy');
   }
