@@ -572,6 +572,9 @@
   .plan-console .panel-toggle,
   .plan-console .floor-select,
   .gallery-tabs button,
+  .gallery-dimensions .measurement button,
+  .gallery-pagination .icon-btn,
+  .tower-light input,
   .plan-measurement .measurement button,
   #floor-picker .dialog-top .icon-btn {
     min-width: 44px;
