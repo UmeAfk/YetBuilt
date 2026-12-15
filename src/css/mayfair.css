@@ -107,6 +107,8 @@
   font-size: 14px;
   text-shadow: 0 1px 5px #000;
 }
+.tower-credit a,
+.mayfair-intro p a { text-decoration: underline; text-underline-offset: .2em; }
 .mayfair-intro {
   position: fixed;
   inset: 0;
