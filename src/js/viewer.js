@@ -72,63 +72,90 @@ function updateLight() {
 lightRange.addEventListener('input', updateLight);
 updateLight();
 
-const tower = document.querySelector('#tower');
+const scene = document.querySelector('.scene-map');
+const visual = document.querySelector('#visual');
 const rotateButton = document.querySelector('#tower-rotate');
 const viewStatus = document.querySelector('#tower-view-status');
 let facing = 'front';
 let rotating = false;
 
-rotateButton.addEventListener('click', async () => {
+async function switchTowerView() {
   if (rotating) return;
   rotating = true;
   rotateButton.setAttribute('aria-busy', 'true');
   const nextFacing = facing === 'front' ? 'back' : 'front';
   const sources = ['day', 'golden', 'night'].map(phase => 'assets/hero/' + nextFacing + '/' + phase + '.webp');
   const animate = !matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const direction = nextFacing === 'back' ? 1 : -1;
-  let previousFrames;
+  const animations = [];
+  let loadingTimeout;
 
   try {
-    await Promise.all(sources.map(source => {
+    await Promise.race([Promise.all(sources.map(source => {
       const image = new Image();
       image.src = source;
       return image.decode();
-    }));
-    const frames = dayFrame.parentElement;
+    })), new Promise((_, reject) => {
+      loadingTimeout = setTimeout(() => reject(new Error('View loading timed out')), 15000);
+    })]);
+    // Fade out before exchanging angles: overlapping renders produces a double tower.
+    stage.dataset.switching = 'true';
     if (animate) {
-      previousFrames = frames.cloneNode(true);
-      previousFrames.removeAttribute('id');
-      previousFrames.querySelectorAll('[id]').forEach(frame => frame.removeAttribute('id'));
-      previousFrames.setAttribute('aria-hidden', 'true');
-      tower.append(previousFrames);
+      const outgoing = scene.animate([{ opacity: 1 }, { opacity: 0 }], {
+        duration: 160, easing: 'ease-in', fill: 'forwards'
+      });
+      animations.push(outgoing);
+      await outgoing.finished;
     }
     [dayFrame, goldenFrame, blueFrame].forEach((frame, index) => frame.setAttribute('href', sources[index]));
     facing = nextFacing;
     stage.dataset.facing = facing;
     rotateButton.setAttribute('aria-pressed', String(facing === 'back'));
     rotateButton.setAttribute('aria-label', facing === 'back' ? 'Front view' : 'Rear view');
+    rotateButton.title = facing === 'back' ? 'Show front view' : 'Show rear view';
     viewStatus.textContent = facing === 'back' ? 'Rear view. Use the floor controls to open a plan.' : 'Front view.';
     if (animate) {
-      const timing = { duration: 850, easing: 'cubic-bezier(.22,.61,.36,1)' };
-      await Promise.all([
-        previousFrames.animate([
-          { opacity: 1, transform: 'translateX(0) scale(1)' },
-          { opacity: 0, transform: 'translateX(' + (-12 * direction) + 'px) scale(1.025)' }
-        ], timing).finished,
-        frames.animate([
-          { transform: 'translateX(' + (12 * direction) + 'px) scale(1.025)' },
-          { transform: 'translateX(0) scale(1)' }
-        ], timing).finished
-      ]);
+      // Give the decoded SVG images a paint before revealing them; no stretching or skew.
+      await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+      const incoming = scene.animate([{ opacity: 0 }, { opacity: 1 }], {
+        duration: 260, easing: 'ease-out', fill: 'both'
+      });
+      animations.push(incoming);
+      await incoming.finished;
     }
   } catch {
     viewStatus.textContent = 'Could not switch tower views. Try again.';
   } finally {
-    previousFrames?.remove();
+    clearTimeout(loadingTimeout);
+    animations.forEach(animation => animation.cancel());
+    delete stage.dataset.switching;
     rotating = false;
     rotateButton.removeAttribute('aria-busy');
   }
+}
+rotateButton.addEventListener('click', switchTowerView);
+
+// Horizontal swipes change the view; vertical gestures still scroll the mobile page.
+let swipeStart;
+let suppressClickUntil = 0;
+visual.addEventListener('pointerdown', event => {
+  swipeStart = event.isPrimary && event.pointerType === 'touch' && !event.target.closest('button')
+    ? { id: event.pointerId, x: event.clientX, y: event.clientY } : null;
 });
+visual.addEventListener('pointercancel', () => { swipeStart = null; });
+visual.addEventListener('pointerup', event => {
+  if (!swipeStart || event.pointerId !== swipeStart.id) return;
+  const dx = event.clientX - swipeStart.x;
+  const dy = event.clientY - swipeStart.y;
+  swipeStart = null;
+  if (Math.abs(dx) < 64 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
+  suppressClickUntil = performance.now() + 400;
+  switchTowerView();
+});
+visual.addEventListener('click', event => {
+  if (performance.now() >= suppressClickUntil || event.target.closest('button')) return;
+  event.preventDefault();
+  event.stopPropagation();
+}, true);
 
 function update() {
   stage.dataset.homeType = homeType;

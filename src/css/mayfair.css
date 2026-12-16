@@ -1,8 +1,9 @@
-.mayfair .visual { overflow: hidden; background: #20353b; }
+.mayfair .visual { overflow: hidden; background: #20353b; touch-action: pan-y pinch-zoom; }
 .mayfair .scene-map { position: absolute; }
 .mayfair #tower { display: block; width: 100%; height: 100%; }
 .tower-frames { pointer-events: none; }
 .mayfair[data-facing="back"] #floor-outlines { display: none; }
+.mayfair[data-switching="true"] #floor-outlines { pointer-events: none; }
 .tower-rotate {
   position: absolute;
   z-index: 4;
@@ -18,6 +19,9 @@
   cursor: pointer;
 }
 .tower-rotate svg { width: 24px; height: 24px; }
+.tower-rotate { transition: background .2s ease, box-shadow .2s ease; }
+.tower-rotate:focus-visible { outline: 2px solid #f4d69d; outline-offset: 4px; }
+.tower-rotate:active { box-shadow: inset 0 0 0 2px #ffffff70; }
 .tower-rotate[aria-pressed="true"], .tower-rotate:hover { background: #38585e; }
 .tower-rotate[aria-busy="true"] { cursor: progress; }
 #tower-golden, #tower-blue { opacity: 0; transition: opacity .25s ease-out; }
@@ -46,7 +50,7 @@
   .tower-light { top: 70px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  #tower-golden, #tower-blue { transition: none; }
+  #tower-golden, #tower-blue, .tower-rotate { transition: none; }
 }
 .mayfair .scene-map polygon { cursor: pointer; touch-action: manipulation; }
 .mayfair .scene-map polygon.active { fill: #d8fff054; }
