@@ -418,6 +418,20 @@
 .gallery-page .photo { user-select: none; -webkit-user-drag: none; }
 .gallery-page .is-cutsection .photo { object-fit: contain; padding: 20px 20px clamp(74px, 12vh, 118px); }
 .gallery-page .is-cutsection::after { display: none; }
+.gallery-page .photo.is-tiltable {
+  transform: perspective(1600px) rotateX(var(--cutsection-pitch, 0deg)) rotateY(var(--cutsection-yaw, 0deg));
+  transform-origin: 50% 48%;
+  transition: transform .3s ease-out;
+}
+.cutsection-tilt { display: flex; align-items: center; gap: 6px; margin-top: 14px; }
+.cutsection-tilt[hidden] { display: none; }
+.cutsection-tilt > span { margin-right: auto; color: var(--dim); font-size: .8rem; }
+.cutsection-tilt .icon-btn { display: grid; place-items: center; width: 44px; height: 44px; padding: 0; }
+.cutsection-tilt svg { width: 20px; height: 20px; }
+.cutsection-tilt .icon-btn:focus-visible { outline: 2px solid #dceee7; outline-offset: 3px; }
+@media (prefers-reduced-motion: reduce) {
+  .gallery-page .photo.is-tiltable { transition: none; }
+}
 @media (min-width: 761px) and (min-aspect-ratio: 6/5) {
   .gallery-page .is-cutsection .photo { width: calc(100% - clamp(300px, 28vw, 420px) - var(--gutter)); }
 }

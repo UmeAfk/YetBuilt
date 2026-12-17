@@ -53,10 +53,47 @@ const dimensionPanel = document.querySelector('#gallery-dimensions');
 const dimensionScope = document.querySelector('#dimension-scope');
 const dimensionValues = document.querySelector('#dimension-values');
 const dimensionUnitButtons = dimensionPanel.querySelectorAll('[data-dimension-unit]');
+const tiltControls = document.querySelector('#cutsection-tilt');
+const tiltButtons = [...tiltControls.querySelectorAll('[data-tilt]')];
+const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 let category = 'cutsection';
 let activeIndex = 0;
 let dimensionUnit = params.get('unit') === 'm' ? 'm' : 'ft';
 let swipeStart = null;
+let tiltAngle = 0;
+let tiltFrame;
+
+function setTilt(yaw = tiltAngle, pitch = 0) {
+  hero.style.setProperty('--cutsection-yaw', Math.max(-8, Math.min(8, yaw)) + 'deg');
+  hero.style.setProperty('--cutsection-pitch', Math.max(-2, Math.min(2, pitch)) + 'deg');
+}
+
+function resetPointerTilt() {
+  cancelAnimationFrame(tiltFrame);
+  setTilt();
+}
+
+tiltButtons.forEach(button => button.addEventListener('click', () => {
+  const direction = Number(button.dataset.tilt);
+  tiltAngle = direction === 0 ? 0 : Math.max(-8, Math.min(8, tiltAngle + direction * 4));
+  resetPointerTilt();
+  tiltButtons.forEach(control => {
+    const step = Number(control.dataset.tilt);
+    control.disabled = step < 0 ? tiltAngle === -8 : step > 0 ? tiltAngle === 8 : false;
+  });
+}));
+
+galleryVisual.addEventListener('pointermove', event => {
+  if (tiltControls.hidden || event.pointerType !== 'mouse' || reducedMotion.matches || event.buttons) return;
+  const bounds = galleryVisual.getBoundingClientRect();
+  const x = (event.clientX - bounds.left - hero.offsetLeft) / hero.offsetWidth;
+  const y = (event.clientY - bounds.top - hero.offsetTop) / hero.offsetHeight;
+  if (x < 0 || x > 1 || y < 0 || y > 1) return resetPointerTilt();
+  cancelAnimationFrame(tiltFrame);
+  tiltFrame = requestAnimationFrame(() => setTilt(tiltAngle + (x - .5) * 10, (.5 - y) * 4));
+});
+galleryVisual.addEventListener('pointerleave', resetPointerTilt);
+reducedMotion.addEventListener('change', resetPointerTilt);
 
 immersiveButton.addEventListener('click', () => {
   tourDialog.showModal();
@@ -77,6 +114,12 @@ panelToggle.addEventListener('click', () => {
 
 function showPhoto(index) {
   activeIndex = index;
+  const canTilt = category === 'cutsection' && index === 0;
+  tiltControls.hidden = !canTilt;
+  hero.classList.toggle('is-tiltable', canTilt);
+  tiltAngle = 0;
+  resetPointerTilt();
+  tiltButtons.forEach(button => { button.disabled = false; });
   const [id, label] = collections[category][index];
   const next = photoSource(id);
   if (hero.getAttribute('src') !== next) hero.src = next;
