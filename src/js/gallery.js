@@ -61,11 +61,12 @@ let activeIndex = 0;
 let dimensionUnit = params.get('unit') === 'm' ? 'm' : 'ft';
 let swipeStart = null;
 let tiltAngle = 0;
+let tiltPitch = 0;
 let tiltFrame;
 
-function setTilt(yaw = tiltAngle, pitch = 0) {
-  hero.style.setProperty('--cutsection-yaw', Math.max(-8, Math.min(8, yaw)) + 'deg');
-  hero.style.setProperty('--cutsection-pitch', Math.max(-2, Math.min(2, pitch)) + 'deg');
+function setTilt(yaw = tiltAngle, pitch = tiltPitch) {
+  hero.style.setProperty('--cutsection-yaw', Math.max(-12, Math.min(12, yaw)) + 'deg');
+  hero.style.setProperty('--cutsection-pitch', Math.max(-8, Math.min(8, pitch)) + 'deg');
 }
 
 function resetPointerTilt() {
@@ -75,11 +76,20 @@ function resetPointerTilt() {
 
 tiltButtons.forEach(button => button.addEventListener('click', () => {
   const direction = Number(button.dataset.tilt);
-  tiltAngle = direction === 0 ? 0 : Math.max(-8, Math.min(8, tiltAngle + direction * 4));
+  if (direction === 0) {
+    tiltAngle = tiltPitch = 0;
+  } else if (button.dataset.tiltAxis === 'pitch') {
+    tiltPitch = Math.max(-8, Math.min(8, tiltPitch + direction * 3));
+  } else {
+    tiltAngle = Math.max(-12, Math.min(12, tiltAngle + direction * 4));
+  }
   resetPointerTilt();
   tiltButtons.forEach(control => {
     const step = Number(control.dataset.tilt);
-    control.disabled = step < 0 ? tiltAngle === -8 : step > 0 ? tiltAngle === 8 : false;
+    const vertical = control.dataset.tiltAxis === 'pitch';
+    const angle = vertical ? tiltPitch : tiltAngle;
+    const limit = vertical ? 8 : 12;
+    control.disabled = step < 0 ? angle === -limit : step > 0 ? angle === limit : false;
   });
 }));
 
@@ -90,7 +100,7 @@ galleryVisual.addEventListener('pointermove', event => {
   const y = (event.clientY - bounds.top - hero.offsetTop) / hero.offsetHeight;
   if (x < 0 || x > 1 || y < 0 || y > 1) return resetPointerTilt();
   cancelAnimationFrame(tiltFrame);
-  tiltFrame = requestAnimationFrame(() => setTilt(tiltAngle + (x - .5) * 10, (.5 - y) * 4));
+  tiltFrame = requestAnimationFrame(() => setTilt(tiltAngle + (x - .5) * 16, tiltPitch + (.5 - y) * 10));
 });
 galleryVisual.addEventListener('pointerleave', resetPointerTilt);
 reducedMotion.addEventListener('change', resetPointerTilt);
@@ -117,7 +127,7 @@ function showPhoto(index) {
   const canTilt = category === 'cutsection' && index === 0;
   tiltControls.hidden = !canTilt;
   hero.classList.toggle('is-tiltable', canTilt);
-  tiltAngle = 0;
+  tiltAngle = tiltPitch = 0;
   resetPointerTilt();
   tiltButtons.forEach(button => { button.disabled = false; });
   const [id, label] = collections[category][index];

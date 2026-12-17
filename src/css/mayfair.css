@@ -423,9 +423,9 @@
   transform-origin: 50% 48%;
   transition: transform .3s ease-out;
 }
-.cutsection-tilt { display: flex; align-items: center; gap: 6px; margin-top: 14px; }
+.cutsection-tilt { display: grid; grid-template-columns: repeat(5, 44px); justify-content: center; align-items: center; gap: 8px 6px; margin-top: 14px; }
 .cutsection-tilt[hidden] { display: none; }
-.cutsection-tilt > span { margin-right: auto; color: var(--dim); font-size: .8rem; }
+.cutsection-tilt > span { grid-column: 1 / -1; color: var(--dim); font-size: .8rem; }
 .cutsection-tilt .icon-btn { display: grid; place-items: center; width: 44px; height: 44px; padding: 0; }
 .cutsection-tilt svg { width: 20px; height: 20px; }
 .cutsection-tilt .icon-btn:focus-visible { outline: 2px solid #dceee7; outline-offset: 3px; }
