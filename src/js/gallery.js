@@ -53,57 +53,120 @@ const dimensionPanel = document.querySelector('#gallery-dimensions');
 const dimensionScope = document.querySelector('#dimension-scope');
 const dimensionValues = document.querySelector('#dimension-values');
 const dimensionUnitButtons = dimensionPanel.querySelectorAll('[data-dimension-unit]');
-const tiltControls = document.querySelector('#cutsection-tilt');
-const tiltButtons = [...tiltControls.querySelectorAll('[data-tilt]')];
+const motionHint = document.querySelector('#cutsection-motion-hint');
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 let category = 'cutsection';
 let activeIndex = 0;
 let dimensionUnit = params.get('unit') === 'm' ? 'm' : 'ft';
 let swipeStart = null;
-let tiltAngle = 0;
-let tiltPitch = 0;
 let tiltFrame;
+let orientationOrigin = null;
+let orientationListening = false;
+let motionPermissionRequested = false;
+let motionPermission = typeof window.DeviceOrientationEvent?.requestPermission === 'function' ? 'prompt' : 'granted';
+let pointerInside = false;
 
-function setTilt(yaw = tiltAngle, pitch = tiltPitch) {
+function canTilt() {
+  return category === 'cutsection' && activeIndex === 0;
+}
+
+function setTilt(yaw = 0, pitch = 0) {
   hero.style.setProperty('--cutsection-yaw', Math.max(-12, Math.min(12, yaw)) + 'deg');
   hero.style.setProperty('--cutsection-pitch', Math.max(-8, Math.min(8, pitch)) + 'deg');
 }
 
-function resetPointerTilt() {
+function resetTilt() {
   cancelAnimationFrame(tiltFrame);
+  orientationOrigin = null;
   setTilt();
 }
 
-tiltButtons.forEach(button => button.addEventListener('click', () => {
-  const direction = Number(button.dataset.tilt);
-  if (direction === 0) {
-    tiltAngle = tiltPitch = 0;
-  } else if (button.dataset.tiltAxis === 'pitch') {
-    tiltPitch = Math.max(-8, Math.min(8, tiltPitch + direction * 3));
-  } else {
-    tiltAngle = Math.max(-12, Math.min(12, tiltAngle + direction * 4));
-  }
-  resetPointerTilt();
-  tiltButtons.forEach(control => {
-    const step = Number(control.dataset.tilt);
-    const vertical = control.dataset.tiltAxis === 'pitch';
-    const angle = vertical ? tiltPitch : tiltAngle;
-    const limit = vertical ? 8 : 12;
-    control.disabled = step < 0 ? angle === -limit : step > 0 ? angle === limit : false;
+function queueTilt(yaw, pitch) {
+  cancelAnimationFrame(tiltFrame);
+  tiltFrame = requestAnimationFrame(() => {
+    if (canTilt() && !document.hidden) setTilt(yaw, pitch);
   });
-}));
+}
+
+function handleOrientation(event) {
+  if (!canTilt() || reducedMotion.matches || document.hidden || pointerInside || swipeStart?.tilting) return;
+  if (!Number.isFinite(event.beta) || !Number.isFinite(event.gamma)) return;
+  if (!orientationOrigin) orientationOrigin = { beta: event.beta, gamma: event.gamma };
+  const beta = (event.beta - orientationOrigin.beta + 540) % 360 - 180;
+  const gamma = (event.gamma - orientationOrigin.gamma + 540) % 360 - 180;
+  const angle = (screen.orientation?.angle ?? window.orientation ?? 0) * Math.PI / 180;
+  // Rotate sensor axes into screen space, including landscape tablets.
+  queueTilt((gamma * Math.cos(angle) + beta * Math.sin(angle)) * .55,
+    -(beta * Math.cos(angle) - gamma * Math.sin(angle)) * .4);
+}
+
+function syncOrientation() {
+  const enabled = canTilt() && !reducedMotion.matches && !document.hidden
+    && window.isSecureContext && 'DeviceOrientationEvent' in window && motionPermission === 'granted';
+  if (enabled && !orientationListening) window.addEventListener('deviceorientation', handleOrientation, { passive: true });
+  if (!enabled && orientationListening) window.removeEventListener('deviceorientation', handleOrientation);
+  orientationListening = Boolean(enabled);
+  resetTilt();
+}
+
+async function enableDeviceTilt() {
+  if (!canTilt() || reducedMotion.matches || !window.isSecureContext || motionPermissionRequested) return;
+  if (typeof window.DeviceOrientationEvent?.requestPermission !== 'function') return;
+  motionPermissionRequested = true;
+  try {
+    motionPermission = await window.DeviceOrientationEvent.requestPermission();
+  } catch {
+    motionPermission = 'denied';
+  }
+  syncOrientation();
+}
+
+// iOS needs a direct user gesture: tapping the image can enable motion access.
+galleryVisual.addEventListener('click', enableDeviceTilt);
 
 galleryVisual.addEventListener('pointermove', event => {
-  if (tiltControls.hidden || event.pointerType !== 'mouse' || reducedMotion.matches || event.buttons) return;
+  if (!canTilt()) return;
+  if (event.pointerType === 'touch' && swipeStart?.id === event.pointerId && swipeStart.tilting) {
+    const dx = event.clientX - swipeStart.x;
+    const dy = event.clientY - swipeStart.y;
+    // Horizontal dragging adjusts both axes; vertical gestures still scroll the page.
+    if (Math.abs(dx) > 8) queueTilt(dx / Math.max(1, hero.offsetWidth) * 36, -dy / Math.max(1, hero.offsetHeight) * 24);
+    return;
+  }
+  if (event.pointerType !== 'mouse' || reducedMotion.matches || event.buttons) return;
+  pointerInside = true;
   const bounds = galleryVisual.getBoundingClientRect();
   const x = (event.clientX - bounds.left - hero.offsetLeft) / hero.offsetWidth;
   const y = (event.clientY - bounds.top - hero.offsetTop) / hero.offsetHeight;
-  if (x < 0 || x > 1 || y < 0 || y > 1) return resetPointerTilt();
-  cancelAnimationFrame(tiltFrame);
-  tiltFrame = requestAnimationFrame(() => setTilt(tiltAngle + (x - .5) * 16, tiltPitch + (.5 - y) * 10));
+  if (x < 0 || x > 1 || y < 0 || y > 1) return resetTilt();
+  queueTilt((x - .5) * 16, (.5 - y) * 10);
 });
-galleryVisual.addEventListener('pointerleave', resetPointerTilt);
-reducedMotion.addEventListener('change', resetPointerTilt);
+galleryVisual.addEventListener('pointerleave', () => { pointerInside = false; resetTilt(); });
+reducedMotion.addEventListener('change', syncOrientation);
+document.addEventListener('visibilitychange', syncOrientation);
+window.addEventListener('orientationchange', resetTilt);
+screen.orientation?.addEventListener('change', resetTilt);
+window.addEventListener('pagehide', () => {
+  window.removeEventListener('deviceorientation', handleOrientation);
+  orientationListening = false;
+  resetTilt();
+});
+window.addEventListener('pageshow', syncOrientation);
+hero.addEventListener('keydown', event => {
+  if (!canTilt()) return;
+  if (event.key === 'Enter' || event.key === ' ') {
+    event.preventDefault();
+    enableDeviceTilt();
+    return;
+  }
+  if (event.key === 'Escape') return resetTilt();
+  if (!['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(event.key)) return;
+  event.preventDefault();
+  const yaw = parseFloat(hero.style.getPropertyValue('--cutsection-yaw')) || 0;
+  const pitch = parseFloat(hero.style.getPropertyValue('--cutsection-pitch')) || 0;
+  setTilt(yaw + (event.key === 'ArrowLeft' ? -4 : event.key === 'ArrowRight' ? 4 : 0),
+    pitch + (event.key === 'ArrowUp' ? 3 : event.key === 'ArrowDown' ? -3 : 0));
+});
 
 immersiveButton.addEventListener('click', () => {
   tourDialog.showModal();
@@ -124,12 +187,14 @@ panelToggle.addEventListener('click', () => {
 
 function showPhoto(index) {
   activeIndex = index;
-  const canTilt = category === 'cutsection' && index === 0;
-  tiltControls.hidden = !canTilt;
-  hero.classList.toggle('is-tiltable', canTilt);
-  tiltAngle = tiltPitch = 0;
-  resetPointerTilt();
-  tiltButtons.forEach(button => { button.disabled = false; });
+  hero.classList.toggle('is-tiltable', canTilt());
+  motionHint.hidden = !canTilt();
+  hero.tabIndex = canTilt() ? 0 : -1;
+  if (canTilt()) hero.setAttribute('aria-describedby', 'cutsection-motion-hint');
+  else hero.removeAttribute('aria-describedby');
+  pointerInside = false;
+  swipeStart = null;
+  syncOrientation();
   const [id, label] = collections[category][index];
   const next = photoSource(id);
   if (hero.getAttribute('src') !== next) hero.src = next;
@@ -225,17 +290,22 @@ document.querySelectorAll('.gallery-pagination [data-step]').forEach(button => {
 });
 galleryVisual.addEventListener('pointerdown', event => {
   if (event.pointerType !== 'touch' || !event.isPrimary) return;
-  swipeStart = {id: event.pointerId, x: event.clientX, y: event.clientY};
+  swipeStart = {id: event.pointerId, x: event.clientX, y: event.clientY, tilting: canTilt() && !reducedMotion.matches};
 });
 galleryVisual.addEventListener('pointerup', event => {
   if (swipeStart?.id !== event.pointerId) return;
+  if (swipeStart.tilting) {
+    swipeStart = null;
+    resetTilt();
+    return;
+  }
   const horizontal = event.clientX - swipeStart.x;
   const vertical = event.clientY - swipeStart.y;
   swipeStart = null;
   if (Math.abs(horizontal) < 48 || Math.abs(horizontal) < Math.abs(vertical) * 1.4) return;
   stepPhoto(horizontal < 0 ? 1 : -1);
 });
-galleryVisual.addEventListener('pointercancel', () => { swipeStart = null; });
+galleryVisual.addEventListener('pointercancel', () => { swipeStart = null; resetTilt(); });
 strip.addEventListener('keydown', event => {
   if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
   event.preventDefault();

@@ -15,6 +15,7 @@
   <main class="stage gallery-page" data-view="gallery">
     <div class="visual gallery-visual">
       <img id="gallery-hero" class="photo" alt="">
+      <span class="sr-only" id="cutsection-motion-hint">Move your pointer or tilt your device to change the angle. Tap the cutsection to allow motion access when prompted. Drag sideways on touch screens, or use arrow keys when the image is focused. Press Escape to center the view.</span>
     </div>
     <aside class="console glass gallery-console" aria-label="Gallery controls">
       <div class="gallery-nav">
@@ -42,24 +43,6 @@
           <dl id="dimension-values"></dl>
         </section>
         <div class="room-strip" id="gallery-strip" aria-label="Select a view"></div>
-        <div class="cutsection-tilt" id="cutsection-tilt" role="group" aria-label="Cutsection view angle" hidden>
-          <span>View angle</span>
-          <button type="button" class="icon-btn" data-tilt="-1" data-tilt-axis="yaw" aria-label="Tilt cutsection left">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m8 7-5 5 5 5M3 12h12m3-7 3 2v10l-3 2"/></svg>
-          </button>
-          <button type="button" class="icon-btn" data-tilt="1" data-tilt-axis="pitch" aria-label="Tilt cutsection up">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m7 9 5-5 5 5M12 4v15"/></svg>
-          </button>
-          <button type="button" class="icon-btn" data-tilt="0" aria-label="Reset cutsection angle">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10a8 8 0 1 1 1 7M4 4v6h6"/></svg>
-          </button>
-          <button type="button" class="icon-btn" data-tilt="-1" data-tilt-axis="pitch" aria-label="Tilt cutsection down">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m7 15 5 5 5-5M12 20V5"/></svg>
-          </button>
-          <button type="button" class="icon-btn" data-tilt="1" data-tilt-axis="yaw" aria-label="Tilt cutsection right">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m16 7 5 5-5 5m5-5H9M6 5 3 7v10l3 2"/></svg>
-          </button>
-        </div>
         <div class="gallery-pagination">
           <button type="button" class="icon-btn" data-step="-1" aria-label="Previous view">‹</button>
           <span id="gallery-count"></span>
