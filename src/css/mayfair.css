@@ -55,10 +55,6 @@
 }
 .mayfair .scene-map polygon { cursor: pointer; touch-action: manipulation; }
 .mayfair .scene-map polygon.active { fill: #d8fff054; }
-.mayfair[data-home-type="standard"] .scene-map .lower-floor:is(:hover, :focus-visible, .active) {
-  fill: #777f8970;
-  stroke: #b4bbc2;
-}
 .mayfair:is([data-home-type="duplex"], [data-home-type="combined"]) .scene-map [data-scene-region] {
   fill: transparent;
   stroke: transparent;
