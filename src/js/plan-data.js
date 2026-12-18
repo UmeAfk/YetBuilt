@@ -47,8 +47,8 @@ const measurements = {
 const plans = {
   9: ['optimized/9_Floorplan.webp', 'optimized/9_2D.webp', ['North', 'East']],
   10: ['optimized/10_Floorplan.webp', 'optimized/10_2D.webp', ['North', 'East', 'West']],
-  11: ['optimized/floor-11-outline.webp', 'optimized/floor-11-furnished.webp', ['North', 'East']],
-  12: ['optimized/floor-12-outline.webp', 'optimized/floor-12-furnished.webp', ['North', 'West']],
+  11: ['optimized/11_Floorplan.webp', 'optimized/11_2D.webp', ['North', 'East']],
+  12: ['optimized/12_Floorplan.webp', 'optimized/12_2D.webp', ['North', 'West']],
   13: ['optimized/floor-13-outline.webp', 'optimized/floor-13-furnished.webp', ['North', 'East']],
   14: ['optimized/floor-14-outline.webp', 'optimized/floor-14-furnished.webp', ['North', 'East']],
   19: ['optimized/floor-19-outline.webp', 'optimized/floor-19-furnished.webp', ['North', 'East']],
@@ -74,8 +74,8 @@ const planCrops = {
 const planThumbnails = {
   9: 'optimized/9_Thumbnail.webp',
   10: 'optimized/10_Thumbnail.webp',
-  11: 'optimized/floor-11-thumb.webp',
-  12: 'optimized/floor-12-thumb.webp',
+  11: 'optimized/11_Thumbnail.webp',
+  12: 'optimized/12_Thumbnail.webp',
   13: 'optimized/floor-13-thumb.webp',
   14: 'optimized/floor-14-thumb.webp',
   19: 'optimized/floor-19-thumb.webp',
