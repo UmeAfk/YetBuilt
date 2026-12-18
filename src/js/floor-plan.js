@@ -177,6 +177,7 @@ function renderPlan() {
     const row = document.createElement('button');
     row.type = 'button';
     row.className = 'unit-option';
+    row.dataset.area = area.toLowerCase();
     const name = document.createElement('strong');
     name.textContent = unitName;
     const value = document.createElement('span');
@@ -188,6 +189,7 @@ function renderPlan() {
     const group = document.createElementNS(svgNamespace, 'g');
     group.classList.add('plan-reveal');
     group.dataset.unitPosition = String(unitPosition);
+    group.dataset.area = area.toLowerCase();
     if (hasEastDuplex && area === 'East') group.classList.add('is-duplex');
     const clipId = 'plan-area-' + area.toLowerCase();
     const clip = document.createElementNS(svgNamespace, 'clipPath');

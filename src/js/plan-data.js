@@ -45,8 +45,8 @@ const measurements = {
 };
 // Each new image pair is cropped from the sheet used to trace the hover regions.
 const plans = {
-  9: ['optimized/floor-09-outline.webp', 'optimized/floor-09-furnished.webp', ['North', 'East']],
-  10: ['optimized/floor-10-outline.webp', 'optimized/floor-10-furnished.webp', ['North', 'East', 'West']],
+  9: ['optimized/9_Floorplan.webp', 'optimized/9_2D.webp', ['North', 'East']],
+  10: ['optimized/10_Floorplan.webp', 'optimized/10_2D.webp', ['North', 'East', 'West']],
   11: ['optimized/floor-11-outline.webp', 'optimized/floor-11-furnished.webp', ['North', 'East']],
   12: ['optimized/floor-12-outline.webp', 'optimized/floor-12-furnished.webp', ['North', 'West']],
   13: ['optimized/floor-13-outline.webp', 'optimized/floor-13-furnished.webp', ['North', 'East']],
@@ -72,8 +72,8 @@ const planCrops = {
 };
 
 const planThumbnails = {
-  9: 'optimized/floor-09-thumb.webp',
-  10: 'optimized/floor-10-thumb.webp',
+  9: 'optimized/9_Thumbnail.webp',
+  10: 'optimized/10_Thumbnail.webp',
   11: 'optimized/floor-11-thumb.webp',
   12: 'optimized/floor-12-thumb.webp',
   13: 'optimized/floor-13-thumb.webp',

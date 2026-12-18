@@ -365,10 +365,19 @@
 #plan-outline, #preview-outline { filter: brightness(0); }
 .plan-reveal { --reveal-duration: .18s; }
 .plan-furnishing { opacity: 0; pointer-events: none; transition: opacity var(--reveal-duration) ease; }
-.plan-reveal[data-unit-position="1"] { --unit-color: #964b00; }
-.plan-reveal[data-unit-position="2"] { --unit-color: #efb13d; }
-.plan-reveal[data-unit-position="3"] { --unit-color: #ffa500; }
-.plan-reveal[data-unit-position="4"] { --unit-color: #b89451; }
+.plan-reveal[data-area="west"], .plan-console [data-area="west"] { --unit-color: #964b00; }
+.plan-reveal[data-area="north"], .plan-console [data-area="north"] { --unit-color: #efb13d; }
+.plan-reveal[data-area="east"], .plan-console [data-area="east"] { --unit-color: #ffa500; }
+.plan-reveal[data-area="south"], .plan-console [data-area="south"] { --unit-color: #b89451; }
+.plan-console .unit-option[data-area]::before {
+  content: '';
+  flex: 0 0 8px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--unit-color);
+}
+.plan-console .unit-option[data-area]:is(:hover, .on, :focus-visible) { border-color: var(--unit-color); }
 .plan-tint {
   fill: var(--unit-color);
   fill-opacity: .2;
@@ -380,7 +389,7 @@
   fill: transparent;
   stroke: var(--unit-color);
   stroke-opacity: 1;
-  stroke-width: 2px;
+  stroke-width: 2.5px;
   stroke-linejoin: round;
   vector-effect: non-scaling-stroke;
   pointer-events: fill;
@@ -388,7 +397,7 @@
   touch-action: manipulation;
 }
 .plan-reveal.is-active .plan-area,
-.plan-area:focus-visible { stroke-width: 2.5px; }
+.plan-area:focus-visible { stroke-width: 3.5px; }
 .plan-reveal.is-duplex .plan-area { stroke-width: 3px; }
 .plan-reveal.is-duplex.is-active .plan-area,
 .plan-reveal.is-duplex .plan-area:focus-visible { stroke-width: 3.5px; }
