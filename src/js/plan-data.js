@@ -11,7 +11,9 @@ const planUnitNumbers = {
   13: { North: 1301, East: 1303 },
   14: { North: 1401, East: 1403 },
   15: { North: 1501, East: 1503 },
-  16: { North: 1601 }
+  16: { North: 1601 },
+  17: { North: 1701, East: 1703 },
+  18: { North: 1801 }
 };
 
 function getPlanUnitNumber(floor, area) {
