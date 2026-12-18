@@ -357,10 +357,8 @@
   .plan-page.stage .plan-paper { grid-area: 2 / 1; min-width: 0; padding-bottom: clamp(48px, 5vw, 60px); }
   #plan-image { height: auto; aspect-ratio: 2290 / 1970; }
 }
-#plan-outline, #preview-outline { filter: brightness(0); }
-:is(#plan-outline, #preview-outline)[data-floor="19"] { filter: brightness(0) invert(1); }
-.plan-paper:has(#plan-outline[data-floor="19"]),
-.floor-preview:has(#preview-outline[data-floor="19"]) { background: #00000000; }
+#plan-outline, #preview-outline { filter: brightness(0) invert(1); }
+.plan-page .plan-paper, .mayfair .floor-preview { background: #00000000; }
 .plan-entrances { pointer-events: none; }
 .plan-entrances feFlood { flood-color: #ff3b30; }
 .plan-reveal { --reveal-duration: .18s; }

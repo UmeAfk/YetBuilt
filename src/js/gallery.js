@@ -1,5 +1,7 @@
 'use strict';
 
+(() => {
+
 const interiors = [
   ['02', 'Living room'],
   ['01', 'Dining and living'],
@@ -20,6 +22,13 @@ const requestedArea = params.get('area');
 const isDuplex = params.get('type') === 'duplex' && (floor === 22 || floor === 23);
 const area = isDuplex ? 'East' : areas.includes(requestedArea) ? requestedArea : areas[0];
 const unitNumber = getPlanUnitNumber(floor, area);
+if (!unitDrawings[unitNumber]) {
+  const planParams = new URLSearchParams(params);
+  planParams.set('floor', floor);
+  planParams.set('area', area);
+  location.replace('floor-plan?' + planParams);
+  return;
+}
 const isCombinedWest = floor === 22 && area === 'West';
 const [cutsectionFile, dimensionName, customLabel, sharedCutsection] = unitDrawings[unitNumber];
 const dimensionFile = dimensionName + '.png';
@@ -316,3 +325,5 @@ strip.addEventListener('keydown', event => {
 });
 
 showCollection(category);
+
+})();
