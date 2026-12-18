@@ -15,7 +15,9 @@ const planUnitNumbers = {
   17: { North: 1701, East: 1703 },
   18: { North: 1801 },
   19: { North: 1901, East: 1903 },
-  20: { North: 2001, East: 2003, West: 2006 }
+  20: { North: 2001, East: 2003, West: 2006 },
+  21: { North: 2101 },
+  22: { North: 2201, East: 2203, South: 2205, West: 2207 }
 };
 
 function getPlanUnitNumber(floor, area) {
@@ -44,11 +46,11 @@ const unitDrawings = {
   2006: ['20WC.png', '4.5 BHK 20th floor transparent', '4.5 BHK'],
   2001: ['20NC.png', '1.5 BHK'],
   2003: ['20EC.png', '5.5 BHK'],
-  2102: ['21 NC.png', '3.5 BHK'],
-  2201: ['22 WC.png', '3 BHK', 'Combined 3 BHK + 3 BHK'],
-  2202: ['22 NC.png', '3.5 BHK'],
+  2101: ['21 NC.png', '3.5 BHK'],
+  2207: ['22 WC.png', '3 BHK', 'Combined 3 BHK + 3 BHK'],
+  2201: ['22 NC.png', '3.5 BHK'],
   2203: ['22EC.png', '6 BHK Lower Dublex', '6 BHK duplex · lower level'],
-  2204: ['22SC.png', '4.5 BHK'],
+  2205: ['22SC.png', '4.5 BHK'],
   // Use existing shared cutsections where Floor 23 has no separate export.
   2301: ['20WC.png', '3 BHK', null, true],
   2302: ['22 NC.png', '3.5 BHK', null, true],

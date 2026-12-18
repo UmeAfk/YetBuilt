@@ -244,11 +244,11 @@ for (let index = 0; index < slabEdges.length - 1; index++) {
   floors.push({floor, region, button});
 }
 
-// Unit 2201 spans the left bays of the front façade between the Floor 22 slab edges.
+// Unit 2207 spans the left bays of the front façade between the Floor 22 slab edges.
 const combinedRegion = addSvg(map, 'path', {
   d: 'M377 212 L461 204 L461 229 L377 236 Z',
   class: 'combined-hit', role: 'button', tabindex: '-1',
-  'aria-label': 'Unit 2201, combined residence on Floor 22', 'aria-pressed': 'false'
+  'aria-label': 'Unit 2207, combined residence on Floor 22', 'aria-pressed': 'false'
 });
 combinedRegion.addEventListener('pointerenter', event => {
   if (event.pointerType !== 'touch' && homeType === 'combined') selectFloor(combinedFloor);
