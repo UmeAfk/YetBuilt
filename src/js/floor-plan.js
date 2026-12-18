@@ -256,7 +256,8 @@ function renderPlan() {
       hotspot.dispatchEvent(new MouseEvent('click'));
     });
     group.append(hotspot);
-    const [labelX, labelY] = planUnitLabelPositions[area];
+    const labelPosition = floor === 12 && area === 'West' ? 'WestUpper' : area;
+    const [labelX, labelY] = planUnitLabelPositions[labelPosition];
     const badge = addSvg(group, 'g', {
       class: 'plan-unit-label', transform: 'translate(' + labelX + ' ' + labelY + ')', 'aria-hidden': 'true'
     });

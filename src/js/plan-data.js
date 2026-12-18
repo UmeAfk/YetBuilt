@@ -5,7 +5,9 @@ const planUnitLocations = ['West', 'North', 'East', 'South'];
 // Unit IDs come from the architectural schedules, independently of direction.
 const planUnitNumbers = {
   9: { North: 901, East: 903 },
-  10: { North: 1001, East: 1003, WestUpper: 1007, WestLower: 1006 }
+  10: { North: 1001, East: 1003, WestUpper: 1007, WestLower: 1006 },
+  11: { North: 1101, East: 1103 },
+  12: { North: 1201, West: 1207 }
 };
 
 function getPlanUnitNumber(floor, area) {
