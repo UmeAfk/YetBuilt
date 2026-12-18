@@ -161,6 +161,45 @@ const planAreaOverrides = {
   }
 };
 
+// Entrance marker bounds measured in the cropped Floor 19 outline pixels.
+// Recolor the original alpha inside these bounds, preserving the exact shapes.
+const planEntranceBounds = {
+  19: [[1048, 767, 21, 57], [2297, 1273, 21, 57], [1273, 1759, 21, 57], [624, 1288, 13, 41]]
+};
+
+function placePlanEntrances(image, floor) {
+  if (!['plan-outline', 'preview-outline'].includes(image.id)) return;
+  const svg = image.ownerSVGElement;
+  svg.querySelector('.plan-entrances')?.remove();
+  const bounds = planEntranceBounds[floor];
+  if (!bounds) return;
+  const add = (parent, tag, attributes = {}) => {
+    const element = document.createElementNS('http://www.w3.org/2000/svg', tag);
+    for (const [name, value] of Object.entries(attributes)) element.setAttribute(name, value);
+    parent.append(element);
+    return element;
+  };
+  const group = add(svg, 'g', { class: 'plan-entrances', 'aria-hidden': 'true' });
+  const defs = add(group, 'defs');
+  const filterId = image.id + '-entrance-color';
+  const clipId = image.id + '-entrance-bounds';
+  const filter = add(defs, 'filter', { id: filterId, 'color-interpolation-filters': 'sRGB' });
+  add(filter, 'feFlood');
+  add(filter, 'feComposite', { in2: 'SourceAlpha', operator: 'in' });
+  const clip = add(defs, 'clipPath', { id: clipId, clipPathUnits: 'userSpaceOnUse' });
+  const [,, pixelWidth, pixelHeight] = planCrops[floor];
+  const scaleX = Number(image.getAttribute('width')) / pixelWidth;
+  const scaleY = Number(image.getAttribute('height')) / pixelHeight;
+  for (const [x, y, width, height] of bounds) {
+    add(clip, 'rect', {
+      x: Number(image.getAttribute('x')) + x * scaleX,
+      y: Number(image.getAttribute('y')) + y * scaleY,
+      width: width * scaleX, height: height * scaleY
+    });
+  }
+  add(group, 'use', { href: '#' + image.id, filter: 'url(#' + filterId + ')', 'clip-path': 'url(#' + clipId + ')' });
+}
+
 function placePlanImage(image, floor, filename) {
   const [left, top, width, height] = planCrops[floor];
   image.dataset.floor = String(floor);
@@ -170,4 +209,5 @@ function placePlanImage(image, floor, filename) {
   image.setAttribute('width', width * 3775 / 4961);
   image.setAttribute('height', height * 2670 / 3508);
   image.setAttribute('href', 'assets/plans/' + filename);
+  placePlanEntrances(image, floor);
 }
