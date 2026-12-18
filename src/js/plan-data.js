@@ -1,6 +1,28 @@
 'use strict';
 
 const mayfairInteriorTour = 'https://tour.panoee.net/699e855037fc1eaf248a58a4/69a13a05b16f6a4a85194f70';
+const unlockedPlanFloors = [19];
+const defaultPlanFloor = unlockedPlanFloors[0];
+
+function isPlanUnlocked(floor) {
+  return unlockedPlanFloors.includes(floor);
+}
+
+function isHomeTypeUnlocked(type) {
+  if (type === 'combined') return isPlanUnlocked(22);
+  if (type === 'duplex') return isPlanUnlocked(22) && isPlanUnlocked(23);
+  return true;
+}
+
+function normalizePlanRequest(params) {
+  const requested = Number(params.get('floor'));
+  if (isPlanUnlocked(requested) && isHomeTypeUnlocked(params.get('type'))) return;
+  params.set('floor', defaultPlanFloor);
+  params.delete('area');
+  params.delete('type');
+  history.replaceState(null, '', location.pathname + '?' + params);
+}
+
 const planUnitLocations = ['West', 'North', 'East', 'South'];
 // Unit IDs come from the architectural schedules, independently of direction.
 const planUnitNumbers = {

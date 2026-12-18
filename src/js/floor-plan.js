@@ -12,6 +12,7 @@ const floor20Areas = {
 };
 
 const params = new URLSearchParams(location.search);
+normalizePlanRequest(params);
 const requestedFloor = Number(params.get('floor'));
 const combinedMode = params.get('type') === 'combined';
 let floor = combinedMode ? 22 : towerFloorLevels.includes(requestedFloor) ? requestedFloor : 23;
@@ -54,12 +55,16 @@ function populateFloorOptions() {
   floorSelect.disabled = combinedMode;
   const levels = combinedMode ? [22] : duplexMode ? [23, 22] : towerFloorLevels;
   for (const level of levels) {
-    floorSelect.add(new Option('Floor ' + level, level, false, level === floor));
+    const unlocked = isPlanUnlocked(level);
+    const option = new Option('Floor ' + level + (unlocked ? '' : ' · Locked'), level, false, level === floor);
+    option.disabled = !unlocked;
+    floorSelect.add(option);
   }
 }
 populateFloorOptions();
 floorSelect.addEventListener('change', () => {
   const nextFloor = Number(floorSelect.value);
+  if (!isPlanUnlocked(nextFloor)) { floorSelect.value = String(floor); return; }
   if (duplexMode && [22, 23].includes(nextFloor)) {
     switchDuplexFloor(nextFloor);
     return;
@@ -81,7 +86,7 @@ if (hasEastDuplex) {
 }
 
 function switchDuplexFloor(nextFloor) {
-  if (combinedMode || !hasEastDuplex || nextFloor === floor) return;
+  if (!isPlanUnlocked(nextFloor) || combinedMode || !hasEastDuplex || nextFloor === floor) return;
   floor = nextFloor;
   duplexMode = true;
   selectedArea = 'East';
@@ -118,31 +123,6 @@ function addSvg(parent, tag, attributes) {
   }
   parent.append(element);
   return element;
-}
-
-function addUnitCallout(parent, points, direction, unitNumber, combined) {
-  const vertices = points.split(' ').map(point => point.split(',').map(Number));
-  const xs = vertices.map(([x]) => x);
-  const ys = vertices.map(([, y]) => y);
-  const left = Math.min(...xs), right = Math.max(...xs);
-  const top = Math.min(...ys), bottom = Math.max(...ys);
-  const horizontal = direction === 'North' || direction === 'South';
-  const edge = direction === 'North' ? top - 55 : direction === 'South' ? bottom + 55
-    : direction === 'West' ? left - 55 : right + 55;
-  const inward = direction === 'North' || direction === 'West' ? 32 : -32;
-  const labelEdge = edge + (inward > 0 ? -55 : 55);
-  const annotation = addSvg(parent, 'g', {
-    class: 'plan-unit-label' + (combined ? ' is-combined' : ''), 'aria-hidden': 'true'
-  });
-  addSvg(annotation, 'path', {
-    d: horizontal
-      ? `M${left} ${edge + inward} V${edge} H${right} V${edge + inward}`
-      : `M${edge + inward} ${top} H${edge} V${bottom} H${edge + inward}`
-  });
-  const transform = horizontal ? `translate(${(left + right) / 2} ${labelEdge})`
-    : `translate(${labelEdge} ${(top + bottom) / 2}) rotate(${direction === 'West' ? -90 : 90})`;
-  addSvg(annotation, 'text', { transform }).textContent = combined
-    ? `Unit ${unitNumber} · Combined · 2 × 3 BHK` : `Unit ${unitNumber}`;
 }
 
 function updateAreaRows() {
@@ -281,7 +261,6 @@ function renderPlan() {
       hotspot.dispatchEvent(new MouseEvent('click'));
     });
     group.append(hotspot);
-    addUnitCallout(group, points, direction, unitNumber, isCombinedWest);
     planReveals.append(group);
 
     if (isEastDuplex) {

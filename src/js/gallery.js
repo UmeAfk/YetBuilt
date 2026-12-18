@@ -12,6 +12,7 @@ const interiors = [
 const measurementLabels = ['RERA carpet', 'Balcony', 'Dry balcony', 'Total carpet area'];
 
 const params = new URLSearchParams(location.search);
+normalizePlanRequest(params);
 const requestedFloor = Number(params.get('floor'));
 const floor = Object.hasOwn(plans, requestedFloor) ? requestedFloor : 23;
 const [,, areas] = plans[floor];

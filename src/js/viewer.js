@@ -64,9 +64,10 @@ const towerParams = new URLSearchParams(location.search);
 const requestedFloor = Number(towerParams.get('floor'));
 const homeTypes = ['standard', 'combined', 'duplex'];
 let homeType = homeTypes.includes(towerParams.get('type')) ? towerParams.get('type') : 'standard';
-let selectedFloor = Number.isInteger(requestedFloor) && requestedFloor >= bottomFloor && requestedFloor <= topFloor
+if (!isHomeTypeUnlocked(homeType)) homeType = 'standard';
+let selectedFloor = isPlanUnlocked(requestedFloor)
   ? requestedFloor
-  : topFloor;
+  : defaultPlanFloor;
 if (homeType === 'duplex' && selectedFloor !== 22 && selectedFloor !== 23) selectedFloor = 23;
 if (homeType === 'combined') selectedFloor = combinedFloor;
 const homeTypeButtons = [...document.querySelectorAll('[data-home-type]')];
@@ -194,28 +195,36 @@ function update() {
     const highlighted = homeType === 'duplex' ? floor === 22 || floor === 23 : selected;
     region.classList.toggle('active', selected && standardRegionsEnabled);
     region.setAttribute('aria-pressed', String(selected && standardRegionsEnabled));
-    region.setAttribute('tabindex', standardRegionsEnabled ? '0' : '-1');
-    region.setAttribute('aria-disabled', String(!standardRegionsEnabled));
-    button.disabled = isCombined && floor !== combinedFloor;
+    const enabled = standardRegionsEnabled && isPlanUnlocked(floor);
+    region.setAttribute('tabindex', enabled ? '0' : '-1');
+    region.setAttribute('aria-disabled', String(!enabled));
+    button.disabled = !isPlanUnlocked(floor) || isCombined && floor !== combinedFloor;
     button.classList.toggle('active', highlighted);
     button.setAttribute('aria-pressed', String(highlighted));
   }
   duplexRegion.classList.toggle('active', homeType === 'duplex');
   duplexRegion.setAttribute('aria-pressed', String(homeType === 'duplex'));
   duplexRegion.setAttribute('tabindex', homeType === 'duplex' ? '0' : '-1');
+  duplexRegion.setAttribute('aria-disabled', String(!isHomeTypeUnlocked('duplex')));
   combinedRegion.classList.toggle('active', isCombined);
   combinedRegion.setAttribute('aria-pressed', String(isCombined && selectedFloor === combinedFloor));
   combinedRegion.setAttribute('tabindex', isCombined ? '0' : '-1');
-  range.disabled = isCombined;
+  combinedRegion.setAttribute('aria-disabled', String(!isHomeTypeUnlocked('combined')));
+  range.disabled = isCombined || unlockedPlanFloors.length === 1;
+  range.title = unlockedPlanFloors.length === 1 ? 'Only Floor ' + defaultPlanFloor + ' is unlocked' : '';
   heading.textContent = homeType === 'duplex' ? 'Floors 22–23' : selectedFloor === null ? 'Choose floor' : 'Floor ' + selectedFloor;
-  homeTypeButtons.forEach(button => button.setAttribute('aria-pressed', String(button.dataset.homeType === homeType)));
-  range.value = selectedFloor ?? topFloor;
+  homeTypeButtons.forEach(button => {
+    button.disabled = !isHomeTypeUnlocked(button.dataset.homeType);
+    button.title = button.disabled ? 'These floor plans are locked' : '';
+    button.setAttribute('aria-pressed', String(button.dataset.homeType === homeType));
+  });
+  range.value = selectedFloor ?? defaultPlanFloor;
   range.setAttribute('aria-valuetext', homeType === 'duplex' ? 'Duplex floors 22 to 23' : 'Floor ' + range.value);
   range.style.setProperty('--fill', (Number(range.value) - bottomFloor) / (topFloor - bottomFloor) * 100 + '%');
   const usesReference = selectedFloor !== null && !plans[selectedFloor];
   const previewFloor = usesReference ? referencePlanFloor : selectedFloor;
   const plan = plans[previewFloor];
-  const canExplore = selectedFloor !== null && towerFloorLevels.includes(selectedFloor);
+  const canExplore = isPlanUnlocked(selectedFloor);
   previewButton.hidden = !plan;
   previewButton.disabled = planButton.disabled = !canExplore;
   planButton.hidden = !canExplore;
@@ -228,6 +237,7 @@ function update() {
 }
 
 function selectFloor(floor) {
+  if (floor !== null && !isPlanUnlocked(floor)) return;
   if (homeType === 'combined' && floor !== null && floor !== combinedFloor) return;
   if (homeType === 'duplex' && floor !== 22 && floor !== 23) homeType = 'standard';
   selectedFloor = floor;
@@ -244,7 +254,7 @@ for (let index = 0; index < slabEdges.length - 1; index++) {
   region.setAttribute('aria-label', 'Floor ' + floor);
   region.setAttribute('aria-pressed', 'false');
   region.addEventListener('pointerenter', event => {
-    if (event.pointerType === 'touch' || homeType !== 'standard') return;
+    if (event.pointerType === 'touch' || homeType !== 'standard' || !isPlanUnlocked(floor)) return;
     selectFloor(floor);
   });
   region.addEventListener('click', () => {
@@ -261,6 +271,12 @@ for (let index = 0; index < slabEdges.length - 1; index++) {
   button.type = 'button';
   button.className = 'floor-key';
   button.textContent = floor;
+  if (!isPlanUnlocked(floor)) {
+    const label = document.createElement('small');
+    label.textContent = 'Locked';
+    button.append(label);
+    button.title = 'Floor ' + floor + ' plan is locked';
+  }
   button.setAttribute('aria-label', 'Floor ' + floor);
   button.addEventListener('click', () => {
     selectFloor(floor);
@@ -309,10 +325,12 @@ duplexRegion.addEventListener('pointerenter', event => {
   if (event.pointerType !== 'touch' && homeType === 'duplex') selectFloor(23);
 });
 duplexRegion.addEventListener('click', () => {
+  if (!isHomeTypeUnlocked('duplex')) return;
   homeType = 'duplex';
   selectFloor(23);
 });
 duplexRegion.addEventListener('keydown', event => {
+  if (!isHomeTypeUnlocked('duplex')) return;
   if (event.key !== 'Enter' && event.key !== ' ') return;
   event.preventDefault();
   homeType = 'duplex';
