@@ -20,6 +20,33 @@ const slabEdges = [
   [[377,550],[590,546],[685,551]]
 ];
 
+// Rear render slab endpoints in the 1920 × 1072 source image. Each façade
+// has its own slope; convert to the same SVG space used by the hero images.
+const rearSlabEdges = Array.from({ length: slabEdges.length }, (_, index) => {
+  const progress = index / (slabEdges.length - 1);
+  return [[294, 172, 615], [544, 139, 615], [700, 188, 616]].map(([x, top, bottom]) =>
+    [x * 1600 / 1920, (top + (bottom - top) * progress) * 892.8 / 1072]);
+});
+
+function floorBandPoints(edges, index) {
+  return [...edges[index], ...edges[index + 1].slice().reverse()]
+    .map(point => point.join(',')).join(' ');
+}
+
+function rearWingPath(firstEdge, lastEdge, start, end) {
+  const pointAt = (edge, position) => {
+    const side = position <= 1 ? 0 : 1;
+    const fraction = position - side;
+    return edge[side].map((value, axis) => value + (edge[side + 1][axis] - value) * fraction);
+  };
+  const outline = [pointAt(firstEdge, start)];
+  if (start < 1 && end > 1) outline.push(firstEdge[1]);
+  outline.push(pointAt(firstEdge, end), pointAt(lastEdge, end));
+  if (start < 1 && end > 1) outline.push(lastEdge[1]);
+  outline.push(pointAt(lastEdge, start));
+  return 'M' + outline.map(point => point.join(' ')).join(' L') + ' Z';
+}
+
 const topFloor = 23;
 const combinedFloor = 22;
 const bottomFloor = topFloor - slabEdges.length + 2;
@@ -109,10 +136,11 @@ async function switchTowerView() {
     [dayFrame, goldenFrame, blueFrame].forEach((frame, index) => frame.setAttribute('href', sources[index]));
     facing = nextFacing;
     stage.dataset.facing = facing;
+    updateTowerBoundaries();
     rotateButton.setAttribute('aria-pressed', String(facing === 'back'));
     rotateButton.setAttribute('aria-label', facing === 'back' ? 'Front view' : 'Rear view');
     rotateButton.title = facing === 'back' ? 'Show front view' : 'Show rear view';
-    viewStatus.textContent = facing === 'back' ? 'Rear view. Use the floor controls to open a plan.' : 'Front view.';
+    viewStatus.textContent = (facing === 'back' ? 'Rear' : 'Front') + ' view. Select a highlighted floor to explore its plan.';
     if (animate) {
       // Give the decoded SVG images a paint before revealing them; no stretching or skew.
       await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
@@ -209,8 +237,7 @@ function selectFloor(floor) {
 for (let index = 0; index < slabEdges.length - 1; index++) {
   const floor = topFloor - index;
   const region = document.createElementNS(svgNamespace, 'polygon');
-  const points = [...slabEdges[index], ...slabEdges[index + 1].slice().reverse()];
-  region.setAttribute('points', points.map(point => point.join(',')).join(' '));
+  region.setAttribute('points', floorBandPoints(slabEdges, index));
   region.setAttribute('data-scene-region', '');
   region.setAttribute('role', 'button');
   region.setAttribute('tabindex', '0');
@@ -267,6 +294,17 @@ const duplexRegion = addSvg(map, 'path', {
   class: 'duplex-hit', role: 'button', tabindex: '-1',
   'aria-label': 'Duplex across floors 22 and 23', 'aria-pressed': 'false'
 });
+
+const frontCombinedPath = combinedRegion.getAttribute('d');
+const frontDuplexPath = duplexRegion.getAttribute('d');
+function updateTowerBoundaries() {
+  const edges = facing === 'back' ? rearSlabEdges : slabEdges;
+  floors.forEach(({ region }, index) => region.setAttribute('points', floorBandPoints(edges, index)));
+  combinedRegion.setAttribute('d', facing === 'back'
+    ? rearWingPath(edges[1], edges[2], 0, .4) : frontCombinedPath);
+  duplexRegion.setAttribute('d', facing === 'back'
+    ? rearWingPath(edges[0], edges[2], .67, 2) : frontDuplexPath);
+}
 duplexRegion.addEventListener('pointerenter', event => {
   if (event.pointerType !== 'touch' && homeType === 'duplex') selectFloor(23);
 });
