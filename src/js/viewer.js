@@ -193,8 +193,9 @@ function update() {
   planButton.hidden = !canExplore;
   previewButton.setAttribute('aria-label', usesReference ? 'Open Floor 19 reference layout' : 'Open floor plan');
   planButton.querySelector('span').textContent = usesReference ? 'View reference plan' : 'Explore floor plan';
-  if (plan && previewOutline.getAttribute('href') !== 'assets/plans/' + plan[0]) {
-    placePlanImage(previewOutline, previewFloor, plan[0]);
+  const thumbnail = plan && (planThumbnails[previewFloor] ?? plan[0]);
+  if (plan && previewOutline.getAttribute('href') !== 'assets/plans/' + thumbnail) {
+    placePlanImage(previewOutline, previewFloor, thumbnail);
   }
 }
 

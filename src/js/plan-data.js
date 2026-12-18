@@ -45,6 +45,8 @@ const measurements = {
 };
 // Each new image pair is cropped from the sheet used to trace the hover regions.
 const plans = {
+  9: ['optimized/floor-09-outline.webp', 'optimized/floor-09-furnished.webp', ['North', 'East']],
+  10: ['optimized/floor-10-outline.webp', 'optimized/floor-10-furnished.webp', ['North', 'East', 'West']],
   19: ['19 TH NORTH - 2.png', '19 TH NORTH - 2_2D.webp', ['North', 'East']],
   20: ['20 NORTH - 2.png', '20  NORTH - 2_2D.webp', ['North', 'East', 'West']],
   21: ['21 NORTH - 2.png', '21 NORTH - 2_2D.webp', ['North']],
@@ -54,12 +56,21 @@ const plans = {
 
 // Original sheet coordinates of each crop, followed by the cropped image size.
 const planCrops = {
+  9: [975, 464, 3018, 2580],
+  10: [975, 464, 3018, 2580],
   19: [975, 464, 3018, 2580],
   20: [979, 460, 3018, 2584],
   21: [983, 465, 3010, 2571],
   22: [979, 456, 3014, 2600],
   23: [975, 462, 3026, 2580]
 };
+
+const planThumbnails = {
+  9: 'optimized/floor-09-thumb.webp',
+  10: 'optimized/floor-10-thumb.webp'
+};
+
+const planAreaOverrides = {};
 
 function placePlanImage(image, floor, filename) {
   const [left, top, width, height] = planCrops[floor];

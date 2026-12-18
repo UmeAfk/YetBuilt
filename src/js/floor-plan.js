@@ -122,14 +122,15 @@ function addSvg(parent, tag, attributes) {
 
 function updateAreaRows() {
   const area = hoveredArea ?? focusedArea ?? selectedArea;
-  exploreButton.hidden = selectedArea === null;
+  const selectedUnit = floor * 100 + planUnitLocations.indexOf(selectedArea) + 1;
+  exploreButton.hidden = selectedArea === null || !unitDrawings[selectedUnit];
   for (const [name, {row, value, hotspot, group, carpet}] of areaRows) {
     const selected = name === selectedArea;
     row.classList.toggle('on', name === area);
     group.classList.toggle('is-active', name === area);
     row.setAttribute('aria-pressed', String(selected));
     hotspot.setAttribute('aria-pressed', String(selected));
-    value.textContent = unit === 'm' ? carpet[0] + ' m²' : carpet[1] + ' ft²';
+    value.textContent = carpet ? (unit === 'm' ? carpet[0] + ' m²' : carpet[1] + ' ft²') : '—';
   }
   for (const button of unitButtons) {
     button.setAttribute('aria-pressed', String(button.dataset.unit === unit));
@@ -183,7 +184,7 @@ function renderPlan() {
     if (isCombinedWest) value.title = 'Carpet area calculated from two 3 BHK flats';
     areaList.append(row);
 
-    const points = (floor === 20 && floor20Areas[area]) || planAreas[area];
+    const points = planAreaOverrides[floor]?.[area] ?? ((floor === 20 && floor20Areas[area]) || planAreas[area]);
     const group = document.createElementNS(svgNamespace, 'g');
     group.classList.add('plan-reveal');
     group.dataset.unitPosition = String(unitPosition);
@@ -276,9 +277,10 @@ function renderPlan() {
         hotspot.dispatchEvent(new MouseEvent('click'));
       }
     });
-    const [, dimensionName] = unitDrawings[unitNumber];
-    const [metres, feet] = measurements[dimensionName + '.png'][0];
-    const carpet = isCombinedWest
+    const drawing = unitDrawings[unitNumber];
+    const areaMeasurement = drawing && measurements[drawing[1] + '.png']?.[0];
+    const [metres, feet] = areaMeasurement ?? [];
+    const carpet = !areaMeasurement ? null : isCombinedWest
       ? [(Number(metres) * 2).toFixed(2), (Number(feet.replaceAll(',', '')) * 2).toLocaleString('en-US')]
       : [metres, feet];
     areaRows.set(area, {row, value, hotspot, group, carpet});
