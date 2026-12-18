@@ -13,7 +13,9 @@ const planUnitNumbers = {
   15: { North: 1501, East: 1503 },
   16: { North: 1601 },
   17: { North: 1701, East: 1703 },
-  18: { North: 1801 }
+  18: { North: 1801 },
+  19: { North: 1901, East: 1903 },
+  20: { North: 2001, East: 2003, West: 2006 }
 };
 
 function getPlanUnitNumber(floor, area) {
@@ -32,15 +34,15 @@ const planUnitLabelPositions = {
 };
 const towerFloorLevels = Array.from({ length: 15 }, (_, index) => 23 - index);
 const referencePlanFloor = 19;
-const unit2001Measurements = [
+const unit2006Measurements = [
   ['199.86', '2,151'], ['17.67', '190'], ['2.46', '26'], ['219.99', '2,368']
 ];
 
 const unitDrawings = {
-  1902: ['19 NC.png', '3.5 BHK'],
+  1901: ['19 NC.png', '3.5 BHK'],
   1903: ['19EC.png', '5.5 BHK'],
-  2001: ['20WC.png', '4.5 BHK 20th floor transparent', '4.5 BHK'],
-  2002: ['20NC.png', '1.5 BHK'],
+  2006: ['20WC.png', '4.5 BHK 20th floor transparent', '4.5 BHK'],
+  2001: ['20NC.png', '1.5 BHK'],
   2003: ['20EC.png', '5.5 BHK'],
   2102: ['21 NC.png', '3.5 BHK'],
   2201: ['22 WC.png', '3 BHK', 'Combined 3 BHK + 3 BHK'],
@@ -66,7 +68,7 @@ const measurements = {
   '3 BHK.png': [['85.81', '924'], ['15.73', '169'], ['2.33', '25'], ['103.87', '1,118']],
   '3.5 BHK.png': [['123.35', '1,328'], ['15.72', '169'], ['3.18', '34'], ['142.25', '1,531']],
   '4.5 BHK.png': estimatedFourHalfMeasurements,
-  '4.5 BHK 20th floor transparent.png': unit2001Measurements,
+  '4.5 BHK 20th floor transparent.png': unit2006Measurements,
   '5.5 BHK.png': [['196.39', '2,114'], ['18.71', '201'], ['2.77', '30'], ['217.87', '2,345']],
   '6 BHK Lower Dublex.png': duplexMeasurements,
   '6 BHK Upper Dublex.png': duplexMeasurements
