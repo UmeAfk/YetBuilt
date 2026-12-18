@@ -49,6 +49,8 @@ const plans = {
   10: ['optimized/floor-10-outline.webp', 'optimized/floor-10-furnished.webp', ['North', 'East', 'West']],
   11: ['optimized/floor-11-outline.webp', 'optimized/floor-11-furnished.webp', ['North', 'East']],
   12: ['optimized/floor-12-outline.webp', 'optimized/floor-12-furnished.webp', ['North', 'West']],
+  13: ['optimized/floor-13-outline.webp', 'optimized/floor-13-furnished.webp', ['North', 'East']],
+  14: ['optimized/floor-14-outline.webp', 'optimized/floor-14-furnished.webp', ['North', 'East']],
   19: ['19 TH NORTH - 2.png', '19 TH NORTH - 2_2D.webp', ['North', 'East']],
   20: ['20 NORTH - 2.png', '20  NORTH - 2_2D.webp', ['North', 'East', 'West']],
   21: ['21 NORTH - 2.png', '21 NORTH - 2_2D.webp', ['North']],
@@ -62,6 +64,8 @@ const planCrops = {
   10: [975, 464, 3018, 2580],
   11: [975, 464, 3018, 2580],
   12: [975, 464, 3018, 2580],
+  13: [975, 464, 3018, 2580],
+  14: [975, 464, 3018, 2580],
   19: [975, 464, 3018, 2580],
   20: [979, 460, 3018, 2584],
   21: [983, 465, 3010, 2571],
@@ -73,7 +77,9 @@ const planThumbnails = {
   9: 'optimized/floor-09-thumb.webp',
   10: 'optimized/floor-10-thumb.webp',
   11: 'optimized/floor-11-thumb.webp',
-  12: 'optimized/floor-12-thumb.webp'
+  12: 'optimized/floor-12-thumb.webp',
+  13: 'optimized/floor-13-thumb.webp',
+  14: 'optimized/floor-14-thumb.webp'
 };
 
 const planAreaOverrides = {
