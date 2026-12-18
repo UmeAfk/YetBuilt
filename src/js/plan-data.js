@@ -7,7 +7,9 @@ const planUnitNumbers = {
   9: { North: 901, East: 903 },
   10: { North: 1001, East: 1003, WestUpper: 1007, WestLower: 1006 },
   11: { North: 1101, East: 1103 },
-  12: { North: 1201, West: 1207 }
+  12: { North: 1201, West: 1207 },
+  13: { North: 1301, East: 1303 },
+  14: { North: 1401, East: 1403 }
 };
 
 function getPlanUnitNumber(floor, area) {
