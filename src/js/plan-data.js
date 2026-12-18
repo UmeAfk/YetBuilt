@@ -53,8 +53,8 @@ const plans = {
   14: ['optimized/floor-14-outline.webp', 'optimized/floor-14-furnished.webp', ['North', 'East']],
   19: ['optimized/floor-19-outline.webp', 'optimized/floor-19-furnished.webp', ['North', 'East']],
   21: ['optimized/floor-21-outline.webp', 'optimized/floor-21-furnished.webp', ['North']],
-  22: ['22 NORTH - 2.png', '22NORTH - 2_2D.webp', ['North', 'East', 'South', 'West']],
-  23: ['23 TH NORTH - 2.png', '23 NORTH - 2_2D.webp', ['North', 'East', 'South', 'West']]
+  22: ['optimized/floor-22-outline.webp', 'optimized/floor-22-furnished.webp', ['North', 'East', 'South', 'West']],
+  23: ['optimized/floor-23-outline.webp', 'optimized/floor-23-furnished.webp', ['North', 'East', 'South', 'West']]
 };
 
 // Original sheet coordinates of each crop, followed by the cropped image size.
@@ -79,7 +79,9 @@ const planThumbnails = {
   13: 'optimized/floor-13-thumb.webp',
   14: 'optimized/floor-14-thumb.webp',
   19: 'optimized/floor-19-thumb.webp',
-  21: 'optimized/floor-21-thumb.webp'
+  21: 'optimized/floor-21-thumb.webp',
+  22: 'optimized/floor-22-thumb.webp',
+  23: 'optimized/floor-23-thumb.webp'
 };
 
 const planAreaOverrides = {
