@@ -43,7 +43,7 @@ const measurements = {
   '6 BHK Lower Dublex.png': duplexMeasurements,
   '6 BHK Upper Dublex.png': duplexMeasurements
 };
-// Each new image pair is cropped from the sheet used to trace the hover regions.
+// Optimized copies of the supplied {floor}_Floorplan.png and {floor}_2D.png pairs.
 const plans = {
   9: ['optimized/9_Floorplan.webp', 'optimized/9_2D.webp', ['North', 'East']],
   10: ['optimized/10_Floorplan.webp', 'optimized/10_2D.webp', ['North', 'East', 'West']],
@@ -59,7 +59,7 @@ const plans = {
   20: ['optimized/20_Floorplan.webp', 'optimized/20_2D.webp', ['North', 'East', 'West']],
   21: ['optimized/21_Floorplan.webp', 'optimized/21_2D.webp', ['North']],
   22: ['optimized/22_Floorplan.webp', 'optimized/22_2D.webp', ['North', 'East', 'South', 'West']],
-  23: ['optimized/floor-23-outline.webp', 'optimized/floor-23-furnished.webp', ['North', 'East', 'South', 'West']]
+  23: ['optimized/23_Floorplan.webp', 'optimized/23_2D.webp', ['North', 'East', 'South', 'West']]
 };
 
 // Original sheet coordinates of each crop, followed by the cropped image size.
@@ -96,7 +96,7 @@ const planThumbnails = {
   20: 'optimized/20_Thumbnail.webp',
   21: 'optimized/21_Thumbnail.webp',
   22: 'optimized/22_Thumbnail.webp',
-  23: 'optimized/floor-23-thumb.webp'
+  23: 'optimized/23_Thumbnail.webp'
 };
 
 const planAreaOverrides = {

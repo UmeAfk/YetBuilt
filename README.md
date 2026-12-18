@@ -33,3 +33,15 @@ Serve the repository root with a static file server and open `index.html`. For l
 In duplex mode, floors 22 and 23 keep the complete floor outline visible. Only the East unit is interactive; other areas have no hover or highlight. Double-click the East unit on desktop, double-tap it on touch screens, or activate its detail row to switch levels without reloading the page.
 
 The project uses local images and fonts. Immersive 360 views are embedded from Panoee and require a network connection.
+
+## Floor plan assets
+
+Floors 9–23 use their own supplied outline and furnished image pairs:
+
+- `assets/plans/19_Floorplan.png` — original Floor 19 outline.
+- `assets/plans/19_2D.png` — original Floor 19 furnished plan.
+- `assets/plans/optimized/19_Floorplan.webp`, `19_2D.webp`, and `19_Thumbnail.webp` — viewer images and the smaller tower preview.
+
+Use the same names for each floor. Run `./tools/prepare-plans.ps1 -Floors 19,20` with FFmpeg installed to regenerate a pair of floors. Geometry and available units are defined in `src/js/plan-data.js` and `src/js/floor-plan.js`. Unit measurements and galleries appear only where confirmed data has been supplied.
+
+Plan directions share the same colors in the outline and unit list: west/left brown, north/top gold, east/right orange, and south/bottom tan. Fills use 20% opacity and disappear on reveal so furnished images retain their original colors.
