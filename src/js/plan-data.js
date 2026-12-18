@@ -2,6 +2,26 @@
 
 const mayfairInteriorTour = 'https://tour.panoee.net/699e855037fc1eaf248a58a4/69a13a05b16f6a4a85194f70';
 const planUnitLocations = ['West', 'North', 'East', 'South'];
+// Unit IDs come from the architectural schedules, independently of direction.
+const planUnitNumbers = {
+  9: { North: 901, East: 903 },
+  10: { North: 1001, East: 1003, WestUpper: 1007, WestLower: 1006 }
+};
+
+function getPlanUnitNumber(floor, area) {
+  if (planUnitNumbers[floor]) return planUnitNumbers[floor][area] ?? null;
+  const position = planUnitLocations.indexOf(area);
+  return position < 0 ? null : floor * 100 + position + 1;
+}
+
+function getPlanUnitDirection(area) {
+  return area.startsWith('West') ? 'West' : area;
+}
+
+const planUnitLabelPositions = {
+  North: [1740, 650], East: [2790, 1320], South: [1920, 2030],
+  West: [1000, 1320], WestUpper: [1000, 1120], WestLower: [1000, 1500]
+};
 const towerFloorLevels = Array.from({ length: 15 }, (_, index) => 23 - index);
 const referencePlanFloor = 19;
 const unit2001Measurements = [
@@ -46,7 +66,7 @@ const measurements = {
 // Optimized copies of the supplied {floor}_Floorplan.png and {floor}_2D.png pairs.
 const plans = {
   9: ['optimized/9_Floorplan.webp', 'optimized/9_2D.webp', ['North', 'East']],
-  10: ['optimized/10_Floorplan.webp', 'optimized/10_2D.webp', ['North', 'East', 'West']],
+  10: ['optimized/10_Floorplan.webp', 'optimized/10_2D.webp', ['North', 'East', 'WestUpper', 'WestLower']],
   11: ['optimized/11_Floorplan.webp', 'optimized/11_2D.webp', ['North', 'East']],
   12: ['optimized/12_Floorplan.webp', 'optimized/12_2D.webp', ['North', 'West']],
   13: ['optimized/13_Floorplan.webp', 'optimized/13_2D.webp', ['North', 'East']],
@@ -100,6 +120,10 @@ const planThumbnails = {
 };
 
 const planAreaOverrides = {
+  10: {
+    WestUpper: '777,459 1214,459 1214,1028 1313,1028 1313,1225 1214,1225 1214,1313 777,1313',
+    WestLower: '777,1313 1214,1313 1214,1410 1313,1410 1313,1606 1214,1606 1214,2175 777,2175'
+  },
   12: {
     West: '777,459 1214,459 1214,1028 1313,1028 1313,1225 1214,1225 1214,1313 777,1313'
   },

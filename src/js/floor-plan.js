@@ -122,7 +122,7 @@ function addSvg(parent, tag, attributes) {
 
 function updateAreaRows() {
   const area = hoveredArea ?? focusedArea ?? selectedArea;
-  const selectedUnit = floor * 100 + planUnitLocations.indexOf(selectedArea) + 1;
+  const selectedUnit = getPlanUnitNumber(floor, selectedArea);
   exploreButton.hidden = selectedArea === null || !unitDrawings[selectedUnit];
   for (const [name, {row, value, hotspot, group, carpet}] of areaRows) {
     const selected = name === selectedArea;
@@ -167,17 +167,19 @@ function renderPlan() {
   areaList.replaceChildren();
   areaRows.clear();
 
-  const visibleAreas = combinedMode ? ['West'] : duplexMode ? ['East'] : planUnitLocations.filter(area => areas.includes(area));
+  const visibleAreas = combinedMode ? ['West'] : duplexMode ? ['East']
+    : areas.slice().sort((a, b) => getPlanUnitNumber(floor, a) - getPlanUnitNumber(floor, b));
   for (const area of visibleAreas) {
-    const unitPosition = planUnitLocations.indexOf(area) + 1;
-    const unitNumber = floor * 100 + unitPosition;
+    const direction = getPlanUnitDirection(area);
+    const unitPosition = planUnitLocations.indexOf(direction) + 1;
+    const unitNumber = getPlanUnitNumber(floor, area);
     const unitName = 'Unit ' + unitNumber;
     const isCombinedWest = floor === 22 && area === 'West';
     const isEastDuplex = hasEastDuplex && area === 'East';
     const row = document.createElement('button');
     row.type = 'button';
     row.className = 'unit-option';
-    row.dataset.area = area.toLowerCase();
+    row.dataset.area = direction.toLowerCase();
     const name = document.createElement('strong');
     name.textContent = unitName;
     const value = document.createElement('span');
@@ -189,7 +191,7 @@ function renderPlan() {
     const group = document.createElementNS(svgNamespace, 'g');
     group.classList.add('plan-reveal');
     group.dataset.unitPosition = String(unitPosition);
-    group.dataset.area = area.toLowerCase();
+    group.dataset.area = direction.toLowerCase();
     if (hasEastDuplex && area === 'East') group.classList.add('is-duplex');
     const clipId = 'plan-area-' + area.toLowerCase();
     const clip = document.createElementNS(svgNamespace, 'clipPath');
@@ -254,6 +256,12 @@ function renderPlan() {
       hotspot.dispatchEvent(new MouseEvent('click'));
     });
     group.append(hotspot);
+    const [labelX, labelY] = planUnitLabelPositions[area];
+    const badge = addSvg(group, 'g', {
+      class: 'plan-unit-label', transform: 'translate(' + labelX + ' ' + labelY + ')', 'aria-hidden': 'true'
+    });
+    addSvg(badge, 'rect', { x: -80, y: -29, width: 160, height: 58, rx: 22 });
+    addSvg(badge, 'text', { x: 0, y: 1 }).textContent = String(unitNumber);
     planReveals.append(group);
 
     if (isCombinedWest) {

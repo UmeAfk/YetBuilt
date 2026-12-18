@@ -404,6 +404,22 @@
 .plan-reveal.is-active .plan-furnishing { opacity: 1; }
 .plan-area:focus { outline: none; }
 .plan-area:focus-visible { stroke-dasharray: 5 3; }
+.plan-unit-label { pointer-events: none; }
+.plan-unit-label rect {
+  fill: #faf7ed;
+  fill-opacity: .94;
+  stroke: var(--unit-color);
+  stroke-width: 1.5;
+  vector-effect: non-scaling-stroke;
+}
+.plan-unit-label text {
+  fill: #24383a;
+  font-size: 33px;
+  font-weight: 650;
+  text-anchor: middle;
+  dominant-baseline: central;
+  font-variant-numeric: tabular-nums;
+}
 @media (prefers-reduced-motion: reduce) {
   .plan-reveal { --reveal-duration: 0s; }
 }
