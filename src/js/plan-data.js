@@ -141,6 +141,7 @@ const planAreaOverrides = {
 
 function placePlanImage(image, floor, filename) {
   const [left, top, width, height] = planCrops[floor];
+  image.dataset.floor = String(floor);
   // Convert the original 4961 × 3508 sheet to the SVG coordinate system.
   image.setAttribute('x', left * 3775 / 4961);
   image.setAttribute('y', top * 2670 / 3508);

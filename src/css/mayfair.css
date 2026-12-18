@@ -349,6 +349,10 @@
   #plan-image { height: auto; aspect-ratio: 2740 / 2250; }
 }
 #plan-outline, #preview-outline { filter: brightness(0); }
+:is(#plan-outline, #preview-outline)[data-floor="19"] { filter: brightness(0) invert(1); }
+.plan-paper:has(#plan-outline[data-floor="19"]),
+.floor-preview:has(#preview-outline[data-floor="19"]) { background: #193237; }
+.plan-paper:has(#plan-outline[data-floor="19"]) .plan-unit-label text { fill: #eaf5ed; }
 .plan-reveal { --reveal-duration: .18s; }
 .plan-furnishing { opacity: 0; pointer-events: none; transition: opacity var(--reveal-duration) ease; }
 .plan-reveal[data-area="west"], .plan-console [data-area="west"] { --unit-color: #964b00; }
