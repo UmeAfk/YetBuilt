@@ -17,13 +17,12 @@ const planUnitNumbers = {
   19: { North: 1901, East: 1903 },
   20: { North: 2001, East: 2003, West: 2006 },
   21: { North: 2101 },
-  22: { North: 2201, East: 2203, South: 2205, West: 2207 }
+  22: { North: 2201, East: 2203, South: 2205, West: 2207 },
+  23: { North: 2301, East: 2303, South: 2305, West: 2307 }
 };
 
 function getPlanUnitNumber(floor, area) {
-  if (planUnitNumbers[floor]) return planUnitNumbers[floor][area] ?? null;
-  const position = planUnitLocations.indexOf(area);
-  return position < 0 ? null : floor * 100 + position + 1;
+  return planUnitNumbers[floor]?.[area] ?? null;
 }
 
 function getPlanUnitDirection(area) {
@@ -52,10 +51,10 @@ const unitDrawings = {
   2203: ['22EC.png', '6 BHK Lower Dublex', '6 BHK duplex · lower level'],
   2205: ['22SC.png', '4.5 BHK'],
   // Use existing shared cutsections where Floor 23 has no separate export.
-  2301: ['20WC.png', '3 BHK', null, true],
-  2302: ['22 NC.png', '3.5 BHK', null, true],
+  2307: ['20WC.png', '3 BHK', null, true],
+  2301: ['22 NC.png', '3.5 BHK', null, true],
   2303: ['23EC.png', '6 BHK Upper Dublex', '6 BHK duplex · upper level'],
-  2304: ['22SC.png', '4.5 BHK', null, true]
+  2305: ['22SC.png', '4.5 BHK', null, true]
 };
 
 const duplexMeasurements = [

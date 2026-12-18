@@ -420,6 +420,10 @@
   dominant-baseline: central;
   font-variant-numeric: tabular-nums;
 }
+@media (max-width: 760px), (max-aspect-ratio: 6/5) {
+  .plan-unit-label rect { x: -140px; y: -48px; width: 280px; height: 96px; rx: 30px; }
+  .plan-unit-label text { font-size: 64px; }
+}
 @media (prefers-reduced-motion: reduce) {
   .plan-reveal { --reveal-duration: 0s; }
 }
