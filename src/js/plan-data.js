@@ -29,10 +29,6 @@ function getPlanUnitDirection(area) {
   return area.startsWith('West') ? 'West' : area;
 }
 
-const planUnitLabelPositions = {
-  North: [1740, 650], East: [2790, 1320], South: [1920, 2030],
-  West: [1000, 1320], WestUpper: [1000, 1120], WestLower: [1000, 1500]
-};
 const towerFloorLevels = Array.from({ length: 15 }, (_, index) => 23 - index);
 const referencePlanFloor = 19;
 const unit2006Measurements = [

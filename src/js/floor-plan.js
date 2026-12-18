@@ -120,6 +120,31 @@ function addSvg(parent, tag, attributes) {
   return element;
 }
 
+function addUnitCallout(parent, points, direction, unitNumber, combined) {
+  const vertices = points.split(' ').map(point => point.split(',').map(Number));
+  const xs = vertices.map(([x]) => x);
+  const ys = vertices.map(([, y]) => y);
+  const left = Math.min(...xs), right = Math.max(...xs);
+  const top = Math.min(...ys), bottom = Math.max(...ys);
+  const horizontal = direction === 'North' || direction === 'South';
+  const edge = direction === 'North' ? top - 55 : direction === 'South' ? bottom + 55
+    : direction === 'West' ? left - 55 : right + 55;
+  const inward = direction === 'North' || direction === 'West' ? 32 : -32;
+  const labelEdge = edge + (inward > 0 ? -55 : 55);
+  const annotation = addSvg(parent, 'g', {
+    class: 'plan-unit-label' + (combined ? ' is-combined' : ''), 'aria-hidden': 'true'
+  });
+  addSvg(annotation, 'path', {
+    d: horizontal
+      ? `M${left} ${edge + inward} V${edge} H${right} V${edge + inward}`
+      : `M${edge + inward} ${top} H${edge} V${bottom} H${edge + inward}`
+  });
+  const transform = horizontal ? `translate(${(left + right) / 2} ${labelEdge})`
+    : `translate(${labelEdge} ${(top + bottom) / 2}) rotate(${direction === 'West' ? -90 : 90})`;
+  addSvg(annotation, 'text', { transform }).textContent = combined
+    ? `Unit ${unitNumber} · Combined · 2 × 3 BHK` : `Unit ${unitNumber}`;
+}
+
 function updateAreaRows() {
   const area = hoveredArea ?? focusedArea ?? selectedArea;
   const selectedUnit = getPlanUnitNumber(floor, selectedArea);
@@ -155,7 +180,7 @@ for (const button of unitButtons) {
 function renderPlan() {
   const usesReference = !plans[floor];
   const [outline, furnished, areas] = plans[floor] ?? [plans[referencePlanFloor][0], null, []];
-  planImage.setAttribute('viewBox', floor === 22 && !duplexMode ? '560 350 2480 1970' : defaultPlanViewBox);
+  planImage.setAttribute('viewBox', defaultPlanViewBox);
   planTitle.textContent = 'Floor ' + floor + (usesReference ? ' reference plan' : ' plan');
   placePlanImage(planOutline, usesReference ? referencePlanFloor : floor, outline);
   if (furnished) placePlanImage(furnishedPlan, floor, furnished);
@@ -256,20 +281,8 @@ function renderPlan() {
       hotspot.dispatchEvent(new MouseEvent('click'));
     });
     group.append(hotspot);
-    const labelPosition = floor === 12 && area === 'West' ? 'WestUpper' : area;
-    const [labelX, labelY] = planUnitLabelPositions[labelPosition];
-    const badge = addSvg(group, 'g', {
-      class: 'plan-unit-label', transform: 'translate(' + labelX + ' ' + labelY + ')', 'aria-hidden': 'true'
-    });
-    addSvg(badge, 'rect', { x: -80, y: -29, width: 160, height: 58, rx: 22 });
-    addSvg(badge, 'text', { x: 0, y: 1 }).textContent = String(unitNumber);
+    addUnitCallout(group, points, direction, unitNumber, isCombinedWest);
     planReveals.append(group);
-
-    if (isCombinedWest) {
-      const annotation = addSvg(planReveals, 'g', { class: 'combined-plan-label' });
-      addSvg(annotation, 'path', { d: 'M740 680 H708 V1954 H740' });
-      addSvg(annotation, 'text', { transform: 'translate(659 1317) rotate(-90)' }).textContent = 'Combined · 2 × 3 BHK';
-    }
 
     if (isEastDuplex) {
       const label = document.createElement('span');
