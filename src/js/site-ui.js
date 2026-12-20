@@ -1,9 +1,8 @@
 'use strict';
 
-// Shared mobile image viewer. All content is trusted local media or DOM built
+// Shared image viewer. All content is trusted local media or DOM built
 // from the supplied plan geometry; no HTML strings are injected.
-function openMobileImageView({ src, alt, svg }) {
-  if (!matchMedia(mobileLayoutQuery).matches) return;
+function openImageView({ src, alt, svg, mobileOnly = false }) {
   let dialog = document.querySelector('#mobile-image-viewer');
   if (!dialog) {
     dialog = document.createElement('dialog');
@@ -24,10 +23,11 @@ function openMobileImageView({ src, alt, svg }) {
     });
     const layout = matchMedia(mobileLayoutQuery);
     layout.addEventListener('change', () => {
-      if (!layout.matches && dialog.open) dialog.close();
+      if (!layout.matches && dialog.open && dialog.dataset.mobileOnly === 'true') dialog.close();
     });
     document.body.append(dialog);
   }
+  dialog.dataset.mobileOnly = String(mobileOnly);
   dialog.setAttribute('aria-label', alt);
   const media = svg || new Image();
   if (!svg) { media.src = src; media.alt = alt; }
@@ -36,6 +36,10 @@ function openMobileImageView({ src, alt, svg }) {
   document.documentElement.classList.add('mobile-image-open');
   if (!dialog.open) dialog.showModal();
   dialog.querySelector('button').focus();
+}
+
+function openMobileImageView(options) {
+  if (matchMedia(mobileLayoutQuery).matches) openImageView({ ...options, mobileOnly: true });
 }
 
 (() => {

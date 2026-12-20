@@ -246,32 +246,42 @@ test('duplex level switching updates unit labels without reloading', () => {
   result.w.close();
 });
 
-test('every mobile residence has an Explore action, including floors without cutsections', () => {
+test('every residence shows Explore after a list or drawing selection on mobile and desktop', () => {
   const data = load('plan', '?floor=23');
   const plans = data.get('plans'), drawings = data.get('unitDrawings');
-  for (const [floor, plan] of Object.entries(plans)) {
-    for (const area of plan[2]) {
-      const result = load('plan', `?floor=${floor}&area=${area}`, { mobile: true });
-      const unit = result.get(`getPlanUnitNumber(${floor}, ${JSON.stringify(area)})`);
-      const button = result.w.document.querySelector('#explore-floor-render');
-      assert.equal(button.hidden, false, `Unit ${unit}`);
-      if (!drawings[unit]) {
-        button.click();
-        const dialog = result.w.document.querySelector('#mobile-image-viewer');
-        assert.equal(dialog.open, true);
-        assert.equal(dialog.getAttribute('aria-label'), `Unit ${unit} furnished plan`);
-        assert.equal(dialog.querySelector('image').getAttribute('href'), 'assets/plans/' + plan[1]);
-        assert.equal(dialog.querySelectorAll('button').length, 1);
-        dialog.querySelector('button').click();
-        assert.equal(dialog.open, false);
-        assert.equal(result.w.document.documentElement.classList.contains('mobile-image-open'), false);
+  for (const mobile of [false, true]) {
+    for (const selection of ['list', 'drawing']) {
+      for (const [floor, plan] of Object.entries(plans)) {
+        for (const area of plan[2]) {
+          const result = load('plan', `?floor=${floor}`, { mobile });
+          const unit = result.get(`getPlanUnitNumber(${floor}, ${JSON.stringify(area)})`);
+          const button = result.w.document.querySelector('#explore-floor-render');
+          assert.equal(button.hidden, true);
+          if (selection === 'list') {
+            const row = [...result.w.document.querySelectorAll('.unit-option')].find(row => row.querySelector('strong').textContent === `Unit ${unit}`);
+            row.click();
+          } else {
+            const hotspot = result.w.document.querySelector(`.plan-area[aria-label^="Unit ${unit}"]`);
+            hotspot.dispatchEvent(new result.w.MouseEvent('click', { bubbles: true, detail: 1 }));
+          }
+          assert.equal(button.hidden, false, `Unit ${unit}`);
+          if (!drawings[unit]) {
+            button.click();
+            const dialog = result.w.document.querySelector('#mobile-image-viewer');
+            assert.equal(dialog.open, true);
+            assert.equal(dialog.getAttribute('aria-label'), `Unit ${unit} furnished plan`);
+            assert.equal(dialog.querySelector('image').getAttribute('href'), 'assets/plans/' + plan[1]);
+            assert.equal(dialog.querySelectorAll('button').length, 1);
+            dialog.querySelector('button').click();
+            assert.equal(dialog.open, false);
+            assert.equal(result.w.document.documentElement.classList.contains('mobile-image-open'), false);
+          }
+          result.w.close();
+        }
       }
-      result.w.close();
     }
   }
-  const desktop = load('plan', '?floor=16&area=North');
-  assert.equal(desktop.w.document.querySelector('#explore-floor-render').hidden, true);
-  desktop.w.close(); data.w.close();
+  data.w.close();
 });
 
 test('mobile unit numbers use compact vertical side labels without callout lines', () => {

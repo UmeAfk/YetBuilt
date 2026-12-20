@@ -158,8 +158,7 @@ function addUnitLabel(parent, area, points, unitNumber) {
 
 function updateAreaRows() {
   const area = hoveredArea ?? focusedArea ?? selectedArea;
-  const selectedUnit = getPlanUnitNumber(floor, selectedArea);
-  exploreButton.hidden = selectedArea === null || (!unitDrawings[selectedUnit] && !mobilePlanLayout.matches);
+  exploreButton.hidden = selectedArea === null;
   for (const [name, {row, value, hotspot, group, carpet}] of areaRows) {
     const selected = name === selectedArea;
     row.classList.toggle('on', name === area);
@@ -176,7 +175,6 @@ function updateAreaRows() {
 exploreButton.addEventListener('click', () => {
   if (selectedArea === null) return;
   if (!unitDrawings[getPlanUnitNumber(floor, selectedArea)]) {
-    if (!mobilePlanLayout.matches) return;
     const points = areaRows.get(selectedArea).points;
     const vertices = points.split(' ').map(point => point.split(',').map(Number));
     const xs = vertices.map(point => point[0]), ys = vertices.map(point => point[1]);
@@ -188,7 +186,7 @@ exploreButton.addEventListener('click', () => {
     addSvg(clip, 'polygon', { points });
     const image = addSvg(svg, 'image', { 'clip-path': `url(#${clipId})` });
     placePlanImage(image, floor, plans[floor][1]);
-    openMobileImageView({ svg, alt: `Unit ${getPlanUnitNumber(floor, selectedArea)} furnished plan` });
+    openImageView({ svg, alt: `Unit ${getPlanUnitNumber(floor, selectedArea)} furnished plan` });
     return;
   }
   const next = new URLSearchParams(returnParams);
