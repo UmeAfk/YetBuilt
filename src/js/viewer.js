@@ -391,17 +391,19 @@ if (navigation?.type === 'reload' || !towerParams.has('floor')) {
   intro.showModal();
   const finishIntro = () => { if (intro.open) intro.close(); };
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  let introTimeout = setTimeout(finishIntro, reducedMotion ? 2500 : 9000);
+  let introTimeout = setTimeout(finishIntro, reducedMotion ? 1800 : 7000);
   intro.addEventListener('close', () => {
     clearTimeout(introTimeout);
     introVideo.pause();
   }, { once: true });
   if (!reducedMotion) {
+    introVideo.defaultPlaybackRate = 1.3;
+    introVideo.playbackRate = 1.3;
     introVideo.addEventListener('ended', finishIntro, { once: true });
     introVideo.play().catch(() => {
       if (!intro.open) return;
       clearTimeout(introTimeout);
-      introTimeout = setTimeout(finishIntro, 3000);
+      introTimeout = setTimeout(finishIntro, 1800);
     });
   }
 }
