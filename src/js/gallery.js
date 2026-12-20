@@ -77,6 +77,10 @@ let orientationOrigin = null;
 let orientationListening = false;
 let motionPermissionRequested = false;
 let motionPermission = typeof window.DeviceOrientationEvent?.requestPermission === 'function' ? 'prompt' : 'granted';
+// Firefox exposes the legacy event even where orientation sensors are
+// deprecated. Pointer, drag and keyboard tilt remain available there.
+const supportsDeviceTilt = 'RelativeOrientationSensor' in window
+  || typeof window.DeviceOrientationEvent?.requestPermission === 'function';
 let pointerInside = false;
 
 function canTilt() {
@@ -107,14 +111,14 @@ function handleOrientation(event) {
   if (!orientationOrigin) orientationOrigin = { beta: event.beta, gamma: event.gamma };
   const beta = (event.beta - orientationOrigin.beta + 540) % 360 - 180;
   const gamma = (event.gamma - orientationOrigin.gamma + 540) % 360 - 180;
-  const angle = (screen.orientation?.angle ?? window.orientation ?? 0) * Math.PI / 180;
+  const angle = (screen.orientation?.angle ?? 0) * Math.PI / 180;
   // Rotate sensor axes into screen space, including landscape tablets.
   queueTilt((gamma * Math.cos(angle) + beta * Math.sin(angle)) * .55,
     -(beta * Math.cos(angle) - gamma * Math.sin(angle)) * .4);
 }
 
 function syncOrientation() {
-  const enabled = canTilt() && !reducedMotion.matches && !document.hidden
+  const enabled = supportsDeviceTilt && canTilt() && !reducedMotion.matches && !document.hidden
     && window.isSecureContext && 'DeviceOrientationEvent' in window && motionPermission === 'granted';
   if (enabled && !orientationListening) window.addEventListener('deviceorientation', handleOrientation, { passive: true });
   if (!enabled && orientationListening) window.removeEventListener('deviceorientation', handleOrientation);
@@ -163,8 +167,8 @@ galleryVisual.addEventListener('pointermove', event => {
 galleryVisual.addEventListener('pointerleave', () => { pointerInside = false; resetTilt(); });
 reducedMotion.addEventListener('change', syncOrientation);
 document.addEventListener('visibilitychange', syncOrientation);
-window.addEventListener('orientationchange', resetTilt);
-screen.orientation?.addEventListener('change', resetTilt);
+if (screen.orientation?.addEventListener) screen.orientation.addEventListener('change', resetTilt);
+else window.addEventListener('resize', resetTilt);
 window.addEventListener('pagehide', () => {
   window.removeEventListener('deviceorientation', handleOrientation);
   orientationListening = false;
@@ -193,6 +197,17 @@ hero.addEventListener('keydown', event => {
 });
 
 immersiveButton.addEventListener('click', () => {
+  // Only name optional permissions that the browser recognizes. Unknown
+  // directives generate warnings in Firefox even before the tour is opened.
+  const permissions = ['fullscreen'];
+  const policy = document.permissionsPolicy ?? document.featurePolicy;
+  try {
+    const supported = policy?.features?.() ?? [];
+    for (const feature of ['accelerometer', 'gyroscope', 'magnetometer', 'xr-spatial-tracking']) {
+      if (supported.includes(feature)) permissions.push(feature);
+    }
+  } catch { /* Fullscreen and pointer navigation still work without sensors. */ }
+  tourFrame.setAttribute('allow', permissions.join('; '));
   tourDialog.showModal();
   if (!tourFrame.hasAttribute('src')) tourFrame.src = mayfairInteriorTour;
 });

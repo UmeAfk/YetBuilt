@@ -11,7 +11,7 @@ const root = path.resolve(__dirname, '..');
 const pages = { tower: 'index', plan: 'floor-plan', gallery: 'gallery' };
 const scripts = { tower: 'viewer', plan: 'floor-plan', gallery: 'gallery' };
 
-function load(page, query = '', { mobile = false, decodeImage } = {}) {
+function load(page, query = '', { mobile = false, decodeImage, setupWindow } = {}) {
   const errors = [];
   const navigationAttempts = [];
   const console = new VirtualConsole();
@@ -33,6 +33,7 @@ function load(page, query = '', { mobile = false, decodeImage } = {}) {
   w.HTMLMediaElement.prototype.pause = () => {};
   w.HTMLMediaElement.prototype.play = () => Promise.resolve();
   w.Image.prototype.decode = function () { return decodeImage ? decodeImage(this) : Promise.resolve(); };
+  setupWindow?.(w);
   for (const script of ['plan-data', scripts[page], 'site-ui']) {
     vm.runInContext(fs.readFileSync(path.join(root, 'src/js/' + script + '.js'), 'utf8'), dom.getInternalVMContext());
   }
@@ -236,6 +237,40 @@ test('tour is unloaded on close and can be reopened', () => {
     assert.equal(frame.getAttribute('aria-hidden'), 'true');
     assert.equal(doc.querySelector('#gallery-tour-loading').hidden, false);
   }
+  w.close();
+});
+
+test('tour delegates only recognized optional permissions and keeps fullscreen', () => {
+  for (const supported of [null, ['fullscreen', 'accelerometer', 'gyroscope']]) {
+    const { w } = load('gallery', '?floor=23&area=North', { setupWindow(w) {
+      if (supported) w.document.featurePolicy = { features: () => supported };
+    } });
+    const frame = w.document.querySelector('#gallery-tour-frame');
+    assert.equal(frame.getAttribute('allow'), 'fullscreen');
+    w.document.querySelector('[data-category="interiors"]').click();
+    w.document.querySelector('#gallery-immersive').click();
+    assert.equal(frame.getAttribute('allow'), supported ? 'fullscreen; accelerometer; gyroscope' : 'fullscreen');
+    assert.equal(frame.hasAttribute('allowfullscreen'), true);
+    assert.equal(new URL(frame.src).origin, 'https://tour.panoee.net');
+    w.close();
+  }
+});
+
+test('browsers without modern sensor support retain tilt without legacy sensor listeners', () => {
+  const events = [];
+  const { w, errors } = load('gallery', '?floor=23&area=North', { setupWindow(w) {
+    w.DeviceOrientationEvent = function () {};
+    w.matchMedia = () => ({ matches: false, addEventListener() {} });
+    const add = w.addEventListener.bind(w);
+    w.addEventListener = (type, ...args) => { events.push(type); return add(type, ...args); };
+    Object.defineProperty(w, 'orientation', { get() { throw new Error('Deprecated orientation read'); } });
+  } });
+  assert.equal(events.includes('deviceorientation'), false);
+  assert.equal(events.includes('orientationchange'), false);
+  const hero = w.document.querySelector('#gallery-hero');
+  hero.dispatchEvent(new w.KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }));
+  assert.equal(hero.style.getPropertyValue('--cutsection-yaw'), '4deg');
+  assert.deepEqual(errors, []);
   w.close();
 });
 
