@@ -1,1 +1,13 @@
 Thumbs.db
+.env
+.env.*
+*.pem
+*.key
+*.p12
+*.pfx
+.vercel/
+node_modules/
+dist/
+__pycache__/
+*.log
+recordings/

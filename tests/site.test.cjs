@@ -1,0 +1,410 @@
+const { test } = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const vm = require('node:vm');
+const { spawn, execFileSync } = require('node:child_process');
+const os = require('node:os');
+const { once } = require('node:events');
+const { JSDOM, VirtualConsole } = require('jsdom');
+const root = path.resolve(__dirname, '..');
+const pages = { tower: 'index', plan: 'floor-plan', gallery: 'gallery' };
+const scripts = { tower: 'viewer', plan: 'floor-plan', gallery: 'gallery' };
+
+function load(page, query = '', { mobile = false } = {}) {
+  const errors = [];
+  const console = new VirtualConsole();
+  console.on('jsdomError', error => {
+    if (!error.message.includes('navigation')) errors.push(error);
+  });
+  const dom = new JSDOM(fs.readFileSync(path.join(root, pages[page] + '.html'), 'utf8'), {
+    url: 'https://example.test/' + pages[page] + query,
+    runScripts: 'outside-only', pretendToBeVisual: true, virtualConsole: console
+  });
+  const w = dom.window;
+  w.performance.getEntriesByType = () => [];
+  w.matchMedia = query => ({ matches: query.includes('prefers-reduced-motion') ? true : mobile, addEventListener() {}, removeEventListener() {} });
+  w.HTMLElement.prototype.animate = w.SVGElement.prototype.animate = () => ({ finished: Promise.resolve(), cancel() {} });
+  w.HTMLElement.prototype.getAnimations = w.SVGElement.prototype.getAnimations = () => [];
+  w.HTMLDialogElement.prototype.showModal = function () { this.open = true; };
+  w.HTMLDialogElement.prototype.close = function () { this.open = false; this.dispatchEvent(new w.Event('close')); };
+  w.HTMLMediaElement.prototype.pause = () => {};
+  w.HTMLMediaElement.prototype.play = () => Promise.resolve();
+  w.Image.prototype.decode = () => Promise.resolve();
+  for (const script of ['plan-data', scripts[page], 'site-ui']) {
+    vm.runInContext(fs.readFileSync(path.join(root, 'src/js/' + script + '.js'), 'utf8'), dom.getInternalVMContext());
+  }
+  return { w, dom, errors, get: expression => vm.runInContext(expression, dom.getInternalVMContext()) };
+}
+
+test('all floors, residence modes, unit links and invalid URLs initialize safely', () => {
+  const data = load('plan', '?floor=23');
+  const plans = data.get('plans');
+  let count = 0;
+  const check = (page, query) => {
+    const result = load(page, query);
+    assert.deepEqual(result.errors, [], page + query);
+    for (const element of result.w.document.querySelectorAll('[href],[src]')) {
+      const file = element.getAttribute('href') || element.getAttribute('src');
+      if (file?.startsWith('assets/')) assert.ok(fs.existsSync(path.join(root, file)), file);
+    }
+    if (page === 'plan') {
+      const labels = [...result.w.document.querySelectorAll('.plan-unit-label text')].map(node => node.textContent);
+      const rows = [...result.w.document.querySelectorAll('.unit-option strong')].map(node => node.textContent);
+      assert.deepEqual(labels, rows);
+      assert.ok(labels.length > 0);
+      assert.ok(labels.every(label => /^Unit \d+$/.test(label)));
+    }
+    result.w.close(); count++;
+  };
+  for (let floor = 9; floor <= 23; floor++) {
+    for (const page of Object.keys(pages)) {
+      for (const type of ['', 'standard', 'combined', 'duplex']) check(page, `?floor=${floor}&type=${type}`);
+    }
+    for (const area of plans[floor][2]) {
+      for (const page of ['plan', 'gallery']) check(page, `?floor=${floor}&area=${area}`);
+    }
+  }
+  for (const query of ['', '?floor=-1', '?floor=NaN', '?floor=999', '?floor=19&area=__proto__', '?floor=22&type=constructor', '?floor=23&area=%3Cscript%3E']) {
+    for (const page of Object.keys(pages)) check(page, query);
+  }
+  assert.equal(count, 269);
+  data.w.close();
+});
+
+test('architectural unit numbers, including split west residences, stay visible', () => {
+  const expected = {
+    9: [901, 903], 10: [1001, 1003, 1006, 1007], 11: [1101, 1103], 12: [1201, 1207],
+    13: [1301, 1303], 14: [1401, 1403], 15: [1501, 1503], 16: [1601], 17: [1701, 1703],
+    18: [1801], 19: [1901, 1903], 20: [2001, 2003, 2006], 21: [2101],
+    22: [2201, 2203, 2205, 2207], 23: [2301, 2303, 2305, 2307]
+  };
+  for (const [floor, numbers] of Object.entries(expected)) {
+    const result = load('plan', '?floor=' + floor);
+    assert.deepEqual([...result.w.document.querySelectorAll('.plan-unit-label text')].map(node => Number(node.textContent.replace('Unit ', ''))), numbers);
+    const image = result.w.document.querySelector('#plan-outline');
+    const left = Number(image.getAttribute('x'));
+    const right = left + Number(image.getAttribute('width'));
+    const top = Number(image.getAttribute('y'));
+    const bottom = top + Number(image.getAttribute('height'));
+    for (const label of result.w.document.querySelectorAll('.plan-unit-label')) {
+      const [x, y] = label.getAttribute('transform').match(/[\d.]+/g).map(Number);
+      const direction = label.parentElement.dataset.area;
+      if (direction === 'west') assert.ok(x + 180 < left);
+      if (direction === 'east') assert.ok(x - 180 > right);
+      if (direction === 'north') assert.ok(y + 72 < top);
+      if (direction === 'south') assert.ok(y - 72 > bottom);
+      assert.ok(label.querySelector('.plan-unit-leader'));
+      assert.ok(x - 180 >= 300 && x + 180 <= 3500);
+      assert.ok(y - 72 >= 80 && y + 72 <= 2600);
+    }
+    result.w.close();
+  }
+});
+
+test('fullscreen fallback works on every page and Escape restores controls', () => {
+  for (const page of Object.keys(pages)) {
+    const { w } = load(page, '?floor=19');
+    const button = w.document.querySelector('.site-fullscreen');
+    assert.equal(button.getAttribute('aria-pressed'), 'false');
+    button.click();
+    assert.equal(w.document.documentElement.classList.contains('site-focus-mode'), true);
+    assert.equal(button.getAttribute('aria-pressed'), 'true');
+    w.document.dispatchEvent(new w.KeyboardEvent('keydown', { key: 'Escape' }));
+    assert.equal(button.getAttribute('aria-pressed'), 'false');
+    button.click(); button.click();
+    assert.equal(w.document.documentElement.classList.contains('site-focus-mode'), false);
+    w.close();
+  }
+});
+
+test('standard and WebKit fullscreen APIs synchronize button and browser exit', async () => {
+  for (const webkit of [false, true]) {
+    const { w } = load('plan', '?floor=19');
+    const doc = w.document, root = doc.documentElement;
+    const property = webkit ? 'webkitFullscreenElement' : 'fullscreenElement';
+    const change = webkit ? 'webkitfullscreenchange' : 'fullscreenchange';
+    Object.defineProperty(doc, property, { value: null, writable: true });
+    root[webkit ? 'webkitRequestFullscreen' : 'requestFullscreen'] = () => {
+      doc[property] = root; doc.dispatchEvent(new w.Event(change));
+      return webkit ? undefined : Promise.resolve();
+    };
+    doc[webkit ? 'webkitExitFullscreen' : 'exitFullscreen'] = () => {
+      doc[property] = null; doc.dispatchEvent(new w.Event(change));
+      return webkit ? undefined : Promise.resolve();
+    };
+    const button = doc.querySelector('.site-fullscreen');
+    button.click(); await new Promise(setImmediate);
+    assert.equal(doc[property], root);
+    assert.equal(button.getAttribute('aria-pressed'), 'true');
+    button.click(); await new Promise(setImmediate);
+    assert.equal(doc[property], null);
+    assert.equal(button.getAttribute('aria-pressed'), 'false');
+    button.click(); await new Promise(setImmediate);
+    // Simulate leaving fullscreen through the browser's Escape/control.
+    doc[property] = null; doc.dispatchEvent(new w.Event(change));
+    assert.equal(button.getAttribute('aria-pressed'), 'false');
+    w.close();
+  }
+});
+
+test('fullscreen denial keeps the expanded fallback usable', async () => {
+  const { w } = load('plan', '?floor=19');
+  w.document.documentElement.requestFullscreen = () => Promise.reject(new Error('Unavailable'));
+  const button = w.document.querySelector('.site-fullscreen');
+  button.click(); await new Promise(setImmediate);
+  assert.equal(button.getAttribute('aria-pressed'), 'true');
+  button.click(); await new Promise(setImmediate);
+  assert.equal(button.getAttribute('aria-pressed'), 'false');
+  w.close();
+});
+
+test('fullscreen inside the embedded tour does not change the surrounding viewer mode', () => {
+  const { w } = load('gallery', '?floor=19&area=East');
+  const frame = w.document.querySelector('iframe');
+  Object.defineProperty(w.document, 'fullscreenElement', { value: frame, writable: true });
+  w.document.dispatchEvent(new w.Event('fullscreenchange'));
+  assert.equal(w.document.documentElement.classList.contains('site-focus-mode'), false);
+  w.document.fullscreenElement = null;
+  w.document.dispatchEvent(new w.Event('fullscreenchange'));
+  assert.equal(w.document.querySelector('.site-fullscreen').getAttribute('aria-pressed'), 'false');
+  w.close();
+});
+
+test('phone crop tracks the front and rear tower with aligned SVG coordinates', async () => {
+  const result = load('tower', '?floor=19');
+  const visual = result.w.document.querySelector('#visual');
+  Object.defineProperty(visual, 'clientWidth', { value: 390, configurable: true });
+  Object.defineProperty(visual, 'clientHeight', { value: 650, configurable: true });
+  result.get('updateTowerFraming()');
+  let view = result.w.document.querySelector('#tower').getAttribute('viewBox').split(' ').map(Number);
+  assert.ok(Math.abs(view[0] + view[2] / 2 - 531) < 1);
+  assert.ok(view[2] < 600);
+  await result.get('switchTowerView()');
+  view = result.w.document.querySelector('#tower').getAttribute('viewBox').split(' ').map(Number);
+  assert.ok(Math.abs(view[0] + view[2] / 2 - 414) < 1);
+  assert.equal(result.w.document.querySelector('#tower-day').getAttribute('href'), 'assets/hero/back/day.webp');
+  Object.defineProperty(visual, 'clientWidth', { value: 1600 });
+  Object.defineProperty(visual, 'clientHeight', { value: 892.8 });
+  result.get('updateTowerFraming()');
+  assert.equal(result.w.document.querySelector('#tower').getAttribute('viewBox'), '0 0 1600 892.8');
+  result.w.close();
+});
+
+test('plan and gallery agree on combined and duplex URL normalization', () => {
+  for (const [type, floor, area, number] of [['combined', 22, 'West', 2207], ['duplex', 23, 'East', 2303]]) {
+    for (const page of ['plan', 'gallery']) {
+      const result = load(page, `?floor=19&type=${type}&area=North&evil=%3Cscript%3E&unit=x`);
+      const params = new URL(result.w.location.href).searchParams;
+      assert.equal(params.get('floor'), String(floor));
+      assert.equal(params.get('area'), area);
+      assert.equal(params.has('evil'), false);
+      assert.equal(params.has('unit'), false);
+      if (page === 'gallery') assert.match(result.w.document.title, new RegExp('Unit ' + number));
+      result.w.close();
+    }
+  }
+});
+
+test('measurement preference survives navigation in both directions', () => {
+  for (const page of ['plan', 'gallery']) {
+    const result = load(page, '?floor=19&area=East');
+    const attribute = page === 'plan' ? 'data-unit' : 'data-dimension-unit';
+    for (const unit of ['m', 'ft']) {
+      result.w.document.querySelector(`[${attribute}="${unit}"]`).click();
+      assert.equal(new URL(result.w.location.href).searchParams.get('unit'), unit === 'm' ? 'm' : null);
+      if (page === 'gallery') assert.equal(new URL(result.w.document.querySelector('#gallery-back').href).searchParams.get('unit'), unit === 'm' ? 'm' : null);
+    }
+    result.w.close();
+  }
+});
+
+test('tour is unloaded on close and can be reopened', () => {
+  const { w } = load('gallery', '?floor=19&area=East');
+  const doc = w.document;
+  doc.querySelector('[data-category="interiors"]').click();
+  const frame = doc.querySelector('iframe');
+  for (let attempt = 0; attempt < 2; attempt++) {
+    doc.querySelector('#gallery-immersive').click();
+    assert.equal(new URL(frame.src).origin, 'https://tour.panoee.net');
+    frame.dispatchEvent(new w.Event('load'));
+    assert.equal(doc.querySelector('#gallery-tour-loading').hidden, true);
+    doc.querySelector('#gallery-tour-dialog').close();
+    assert.equal(frame.hasAttribute('src'), false);
+    assert.equal(frame.getAttribute('aria-hidden'), 'true');
+    assert.equal(doc.querySelector('#gallery-tour-loading').hidden, false);
+  }
+  w.close();
+});
+
+test('duplex level switching updates unit labels without reloading', () => {
+  const result = load('plan', '?floor=22&type=duplex');
+  result.w.document.querySelector('.unit-option').click();
+  assert.equal(result.w.document.querySelector('.plan-unit-label text').textContent, 'Unit 2303');
+  result.w.document.querySelector('.unit-option').click();
+  assert.equal(result.w.document.querySelector('.plan-unit-label text').textContent, 'Unit 2203');
+  result.w.close();
+});
+
+test('every mobile residence has an Explore action, including floors without cutsections', () => {
+  const data = load('plan', '?floor=23');
+  const plans = data.get('plans'), drawings = data.get('unitDrawings');
+  for (const [floor, plan] of Object.entries(plans)) {
+    for (const area of plan[2]) {
+      const result = load('plan', `?floor=${floor}&area=${area}`, { mobile: true });
+      const unit = result.get(`getPlanUnitNumber(${floor}, ${JSON.stringify(area)})`);
+      const button = result.w.document.querySelector('#explore-floor-render');
+      assert.equal(button.hidden, false, `Unit ${unit}`);
+      if (!drawings[unit]) {
+        button.click();
+        const dialog = result.w.document.querySelector('#mobile-image-viewer');
+        assert.equal(dialog.open, true);
+        assert.equal(dialog.getAttribute('aria-label'), `Unit ${unit} furnished plan`);
+        assert.equal(dialog.querySelector('image').getAttribute('href'), 'assets/plans/' + plan[1]);
+        assert.equal(dialog.querySelectorAll('button').length, 1);
+        dialog.querySelector('button').click();
+        assert.equal(dialog.open, false);
+        assert.equal(result.w.document.documentElement.classList.contains('mobile-image-open'), false);
+      }
+      result.w.close();
+    }
+  }
+  const desktop = load('plan', '?floor=16&area=North');
+  assert.equal(desktop.w.document.querySelector('#explore-floor-render').hidden, true);
+  desktop.w.close(); data.w.close();
+});
+
+test('mobile unit numbers use compact vertical side labels without callout lines', () => {
+  for (let floor = 9; floor <= 23; floor++) {
+    const { w } = load('plan', '?floor=' + floor, { mobile: true });
+    assert.equal(w.document.querySelector('#plan-image').getAttribute('viewBox'), '600 160 2600 2320');
+    for (const label of w.document.querySelectorAll('.plan-unit-label')) {
+      const side = label.parentElement.dataset.area;
+      assert.equal(label.querySelector('path'), null);
+      assert.equal(label.querySelector('rect'), null);
+      assert.equal(label.querySelector('text').getAttribute('transform'), ['west', 'east'].includes(side) ? 'rotate(-90)' : null);
+      assert.match(label.textContent, /^Unit \d+$/);
+    }
+    w.close();
+  }
+});
+
+test('mobile cutsections, dimensions and interior images open a close-only viewer', () => {
+  const { w } = load('gallery', '?floor=23&area=North', { mobile: true });
+  const doc = w.document;
+  const verify = () => {
+    const hero = doc.querySelector('#gallery-hero');
+    hero.click();
+    const dialog = doc.querySelector('#mobile-image-viewer');
+    assert.equal(dialog.open, true);
+    assert.equal(dialog.querySelector('img').src, hero.src);
+    assert.equal(dialog.querySelector('img').alt, hero.alt);
+    assert.equal(dialog.querySelectorAll('button').length, 1);
+    assert.equal(dialog.querySelector('button').getAttribute('aria-label'), 'Close image');
+    assert.equal(doc.documentElement.classList.contains('mobile-image-open'), true);
+    dialog.querySelector('button').click();
+    assert.equal(doc.documentElement.classList.contains('mobile-image-open'), false);
+    assert.equal(dialog.querySelector('.mobile-image-content').children.length, 0);
+  };
+  verify();
+  doc.querySelector('[data-step="1"]').click();
+  assert.match(doc.querySelector('#gallery-hero').alt, /Dimensions/);
+  verify();
+  doc.querySelector('[data-category="interiors"]').click();
+  verify();
+  doc.querySelectorAll('#gallery-strip button')[2].click();
+  assert.equal(doc.querySelector('#mobile-image-viewer').open, true);
+  assert.equal(doc.querySelector('#mobile-image-viewer img').alt, 'Primary bedroom');
+  w.close();
+});
+
+test('mobile swipes switch views without accidentally opening the image', () => {
+  const { w } = load('gallery', '?floor=23&area=North', { mobile: true });
+  const visual = w.document.querySelector('.gallery-visual');
+  const pointer = (name, x, y) => {
+    const event = new w.Event(name, { bubbles: true });
+    Object.assign(event, { pointerType: 'touch', isPrimary: true, pointerId: 1, clientX: x, clientY: y });
+    visual.dispatchEvent(event);
+  };
+  pointer('pointerdown', 200, 100);
+  pointer('pointerup', 70, 105);
+  assert.equal(w.document.querySelector('#gallery-count').textContent, '2 / 2');
+  w.document.querySelector('#gallery-hero').click();
+  assert.equal(w.document.querySelector('#mobile-image-viewer'), null);
+  w.close();
+});
+
+test('desktop gallery image clicks keep their existing behavior', () => {
+  const { w } = load('gallery', '?floor=23&area=North');
+  w.document.querySelector('#gallery-hero').click();
+  assert.equal(w.document.querySelector('#mobile-image-viewer'), null);
+  assert.equal(w.document.querySelector('#gallery-hero').getAttribute('role'), null);
+  w.close();
+});
+
+test('unchanged tower dimensions do not repaint SVG framing', () => {
+  const result = load('tower', '?floor=23', { mobile: true });
+  const visual = result.w.document.querySelector('#visual');
+  Object.defineProperty(visual, 'clientWidth', { value: 432 });
+  Object.defineProperty(visual, 'clientHeight', { value: 720 });
+  result.get('updateTowerFraming()');
+  const observer = new result.w.MutationObserver(() => {});
+  observer.observe(result.w.document.querySelector('#tower'), { attributes: true });
+  result.get('updateTowerFraming(); updateTowerFraming();');
+  assert.equal(observer.takeRecords().length, 0);
+  observer.disconnect(); result.w.close();
+});
+
+test('preview serves clean URLs with security headers, blocks private paths and limits traffic', async () => {
+  const child = spawn('python', ['-u', '-c', "import sys; sys.path.insert(0,'tools'); from preview import Preview,ThreadingHTTPServer; server=ThreadingHTTPServer(('127.0.0.1',0),Preview); print(server.server_port,flush=True); server.serve_forever()"], { cwd: root });
+  try {
+    const [chunk] = await once(child.stdout, 'data');
+    const base = 'http://127.0.0.1:' + Number(chunk.toString().trim());
+    for (const route of ['/', '/floor-plan?floor=10', '/gallery?floor=19&area=East', '/src/js/viewer.js']) {
+      const response = await fetch(base + route);
+      assert.equal(response.status, 200);
+      assert.match(response.headers.get('content-security-policy'), /script-src 'self'/);
+      assert.equal(response.headers.get('x-content-type-options'), 'nosniff');
+      assert.equal(response.headers.get('x-frame-options'), 'DENY');
+      assert.equal(response.headers.get('access-control-allow-origin'), null);
+      await response.arrayBuffer();
+    }
+    for (const route of ['/.env', '/.git/config', '/tools/preview.py', '/source/hero-reference.tif', '/assets/', '/%2e%2e%5c.env']) {
+      const response = await fetch(base + route);
+      assert.equal(response.status, 404, route); await response.text();
+    }
+    const post = await fetch(base + '/', { method: 'POST', body: 'ignored' });
+    assert.equal(post.status, 405); await post.text();
+    let status;
+    for (let index = 0; index < 241; index++) {
+      const response = await fetch(base + '/', { method: 'HEAD' });
+      status = response.status;
+    }
+    assert.equal(status, 429);
+  } finally {
+    child.kill();
+  }
+});
+
+test('public build excludes secrets and repository files and removes stale output', () => {
+  const fixture = fs.mkdtempSync(path.join(os.tmpdir(), 'yetbuilt-build-test-'));
+  try {
+    for (const directory of ['tools', 'src/js', 'assets/test', 'source']) fs.mkdirSync(path.join(fixture, directory), { recursive: true });
+    fs.copyFileSync(path.join(root, 'tools/build.mjs'), path.join(fixture, 'tools/build.mjs'));
+    for (const filename of ['index.html', 'floor-plan.html', 'gallery.html', 'src/js/viewer.js', 'assets/test/public.png', 'assets/test/.env', 'assets/test/private.key', '.env', 'source/private.txt']) {
+      fs.writeFileSync(path.join(fixture, filename), 'test fixture');
+    }
+    const build = () => execFileSync(process.execPath, ['tools/build.mjs'], { cwd: fixture });
+    build();
+    for (const filename of ['index.html', 'src/js/viewer.js', 'assets/test/public.png']) assert.ok(fs.existsSync(path.join(fixture, 'dist', filename)));
+    for (const filename of ['.env', 'source/private.txt', 'assets/test/.env', 'assets/test/private.key', 'tools/build.mjs']) assert.equal(fs.existsSync(path.join(fixture, 'dist', filename)), false);
+    fs.writeFileSync(path.join(fixture, 'dist', 'stale.env'), 'test fixture');
+    build();
+    assert.equal(fs.existsSync(path.join(fixture, 'dist', 'stale.env')), false);
+  } finally {
+    // Guard the resolved temporary target before recursive cleanup on Windows.
+    assert.equal(path.dirname(path.resolve(fixture)), path.resolve(os.tmpdir()));
+    assert.ok(path.basename(fixture).startsWith('yetbuilt-build-test-'));
+    fs.rmSync(fixture, { recursive: true, force: true });
+  }
+});

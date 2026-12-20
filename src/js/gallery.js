@@ -66,6 +66,8 @@ const dimensionValues = document.querySelector('#dimension-values');
 const dimensionUnitButtons = dimensionPanel.querySelectorAll('[data-dimension-unit]');
 const motionHint = document.querySelector('#cutsection-motion-hint');
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+const mobileGalleryLayout = matchMedia(mobileLayoutQuery);
+let suppressImageClickUntil = 0;
 let category = 'cutsection';
 let activeIndex = 0;
 let dimensionUnit = params.get('unit') === 'm' ? 'm' : 'ft';
@@ -78,7 +80,7 @@ let motionPermission = typeof window.DeviceOrientationEvent?.requestPermission =
 let pointerInside = false;
 
 function canTilt() {
-  return category === 'cutsection' && activeIndex === 0;
+  return category === 'cutsection' && activeIndex === 0 && !mobileGalleryLayout.matches;
 }
 
 function setTilt(yaw = 0, pitch = 0) {
@@ -132,8 +134,14 @@ async function enableDeviceTilt() {
   syncOrientation();
 }
 
-// iOS needs a direct user gesture: tapping the image can enable motion access.
-galleryVisual.addEventListener('click', enableDeviceTilt);
+function openCurrentImage() {
+  if (performance.now() < suppressImageClickUntil) return;
+  openMobileImageView({ src: hero.src, alt: hero.alt });
+}
+galleryVisual.addEventListener('click', () => {
+  if (mobileGalleryLayout.matches) openCurrentImage();
+  else enableDeviceTilt();
+});
 
 galleryVisual.addEventListener('pointermove', event => {
   if (!canTilt()) return;
@@ -164,6 +172,11 @@ window.addEventListener('pagehide', () => {
 });
 window.addEventListener('pageshow', syncOrientation);
 hero.addEventListener('keydown', event => {
+  if (mobileGalleryLayout.matches && ['Enter', ' '].includes(event.key)) {
+    event.preventDefault();
+    openCurrentImage();
+    return;
+  }
   if (!canTilt()) return;
   if (event.key === 'Enter' || event.key === ' ') {
     event.preventDefault();
@@ -183,6 +196,12 @@ immersiveButton.addEventListener('click', () => {
   tourDialog.showModal();
   if (!tourFrame.hasAttribute('src')) tourFrame.src = mayfairInteriorTour;
 });
+tourDialog.addEventListener('close', () => {
+  tourFrame.removeAttribute('src');
+  tourFrame.classList.remove('is-active');
+  tourFrame.setAttribute('aria-hidden', 'true');
+  tourLoading.hidden = false;
+});
 tourFrame.addEventListener('load', () => {
   if (!tourFrame.hasAttribute('src')) return;
   tourFrame.classList.add('is-active');
@@ -200,7 +219,7 @@ function showPhoto(index) {
   activeIndex = index;
   hero.classList.toggle('is-tiltable', canTilt());
   motionHint.hidden = !canTilt();
-  hero.tabIndex = canTilt() ? 0 : -1;
+  hero.tabIndex = canTilt() || mobileGalleryLayout.matches ? 0 : -1;
   if (canTilt()) hero.setAttribute('aria-describedby', 'cutsection-motion-hint');
   else hero.removeAttribute('aria-describedby');
   pointerInside = false;
@@ -210,6 +229,15 @@ function showPhoto(index) {
   const next = photoSource(id);
   if (hero.getAttribute('src') !== next) hero.src = next;
   hero.alt = label;
+  if (mobileGalleryLayout.matches) {
+    hero.setAttribute('role', 'button');
+    hero.setAttribute('aria-label', `Enlarge ${label}`);
+    hero.setAttribute('aria-haspopup', 'dialog');
+  } else {
+    hero.removeAttribute('role');
+    hero.removeAttribute('aria-label');
+    hero.removeAttribute('aria-haspopup');
+  }
   title.textContent = label;
   count.textContent = (index + 1) + ' / ' + collections[category].length;
   updateMeasurements();
@@ -274,7 +302,10 @@ function showCollection(nextCategory) {
     image.src = photoSource(id, true);
     image.alt = '';
     button.append(image);
-    button.addEventListener('click', () => showPhoto(index));
+    button.addEventListener('click', () => {
+      showPhoto(index);
+      if (mobileGalleryLayout.matches) openCurrentImage();
+    });
     strip.append(button);
   });
   showPhoto(0);
@@ -293,6 +324,10 @@ categoryButtons.forEach(button => {
 dimensionUnitButtons.forEach(button => {
   button.addEventListener('click', () => {
     dimensionUnit = button.dataset.dimensionUnit;
+    if (dimensionUnit === 'm') backParams.set('unit', 'm');
+    else backParams.delete('unit');
+    document.querySelector('#gallery-back').href = 'floor-plan?' + backParams;
+    history.replaceState(null, '', location.pathname + '?' + backParams);
     updateMeasurements();
   });
 });
@@ -313,10 +348,14 @@ galleryVisual.addEventListener('pointerup', event => {
   const horizontal = event.clientX - swipeStart.x;
   const vertical = event.clientY - swipeStart.y;
   swipeStart = null;
+  if (Math.max(Math.abs(horizontal), Math.abs(vertical)) > 12) suppressImageClickUntil = performance.now() + 500;
   if (Math.abs(horizontal) < 48 || Math.abs(horizontal) < Math.abs(vertical) * 1.4) return;
   stepPhoto(horizontal < 0 ? 1 : -1);
 });
-galleryVisual.addEventListener('pointercancel', () => { swipeStart = null; resetTilt(); });
+galleryVisual.addEventListener('pointercancel', () => {
+  suppressImageClickUntil = performance.now() + 500;
+  swipeStart = null; resetTilt();
+});
 strip.addEventListener('keydown', event => {
   if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
   event.preventDefault();
@@ -325,5 +364,9 @@ strip.addEventListener('keydown', event => {
 });
 
 showCollection(category);
+mobileGalleryLayout.addEventListener('change', () => {
+  document.querySelector('#mobile-image-viewer[open]')?.close();
+  showPhoto(activeIndex);
+});
 
 })();

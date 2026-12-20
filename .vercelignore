@@ -1,1 +1,15 @@
 source/
+.env
+.env.*
+**/.env
+**/.env.*
+**/*.pem
+**/*.key
+**/*.p12
+**/*.pfx
+node_modules/
+dist/
+tests/
+__pycache__/
+*.log
+recordings/

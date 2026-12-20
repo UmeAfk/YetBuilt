@@ -107,6 +107,23 @@ const viewStatus = document.querySelector('#tower-view-status');
 let facing = 'front';
 let rotating = false;
 
+function updateTowerFraming() {
+  if (!visual.clientWidth || !visual.clientHeight) return;
+  const width = Math.min(1600, 892.8 * visual.clientWidth / visual.clientHeight);
+  // Keep the tower centered on phones, then ease toward the full landscape
+  // composition as the viewport grows. Artwork and floor hits share this crop.
+  const progress = Math.max(0, Math.min(1, (visual.clientWidth - 600) / 600));
+  const towerCenter = facing === 'back' ? 414 : 531;
+  const center = towerCenter + (800 - towerCenter) * progress;
+  const left = Math.max(0, Math.min(1600 - width, center - width / 2));
+  const tower = document.querySelector('#tower');
+  const framing = `${left} 0 ${width} 892.8`;
+  if (tower.getAttribute('viewBox') !== framing) tower.setAttribute('viewBox', framing);
+}
+if ('ResizeObserver' in window) new ResizeObserver(updateTowerFraming).observe(visual);
+else window.addEventListener('resize', updateTowerFraming);
+updateTowerFraming();
+
 async function switchTowerView() {
   if (rotating) return;
   rotating = true;
@@ -136,6 +153,7 @@ async function switchTowerView() {
     }
     [dayFrame, goldenFrame, blueFrame].forEach((frame, index) => frame.setAttribute('href', sources[index]));
     facing = nextFacing;
+    updateTowerFraming();
     stage.dataset.facing = facing;
     updateTowerBoundaries();
     rotateButton.setAttribute('aria-pressed', String(facing === 'back'));

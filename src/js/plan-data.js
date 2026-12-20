@@ -3,6 +3,7 @@
 const mayfairInteriorTour = 'https://tour.panoee.net/699e855037fc1eaf248a58a4/69a13a05b16f6a4a85194f70';
 const unlockedPlanFloors = Array.from({ length: 15 }, (_, index) => 23 - index);
 const defaultPlanFloor = unlockedPlanFloors[0];
+const mobileLayoutQuery = '(max-width: 760px), (max-aspect-ratio: 6/5), (max-height: 500px) and (max-width: 1000px)';
 
 function isPlanUnlocked(floor) {
   return unlockedPlanFloors.includes(floor);
@@ -15,12 +16,22 @@ function isHomeTypeUnlocked(type) {
 }
 
 function normalizePlanRequest(params) {
+  const original = params.toString();
+  const values = new URLSearchParams();
   const requested = Number(params.get('floor'));
-  if (isPlanUnlocked(requested) && isHomeTypeUnlocked(params.get('type'))) return;
-  params.set('floor', defaultPlanFloor);
-  params.delete('area');
-  params.delete('type');
-  history.replaceState(null, '', location.pathname + '?' + params);
+  let floor = isPlanUnlocked(requested) ? requested : defaultPlanFloor;
+  const type = params.get('type');
+  if (type === 'combined' && isHomeTypeUnlocked(type)) floor = 22;
+  if (type === 'duplex' && isHomeTypeUnlocked(type) && ![22, 23].includes(floor)) floor = 23;
+  values.set('floor', floor);
+  if (['combined', 'duplex'].includes(type) && isHomeTypeUnlocked(type)) values.set('type', type);
+  const area = type === 'combined' ? 'West' : type === 'duplex' ? 'East' : params.get('area');
+  if (plans[floor][2].includes(area)) values.set('area', area);
+  if (['golden', 'night'].includes(params.get('light'))) values.set('light', params.get('light'));
+  if (params.get('unit') === 'm') values.set('unit', 'm');
+  for (const key of [...params.keys()]) params.delete(key);
+  for (const [key, value] of values) params.set(key, value);
+  if (original !== params.toString()) history.replaceState(null, '', location.pathname + '?' + params);
 }
 
 const planUnitLocations = ['West', 'North', 'East', 'South'];

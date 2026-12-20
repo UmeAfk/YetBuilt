@@ -1,4 +1,41 @@
 .mayfair.stage { --tower-panel-width: clamp(292px, 26vw, 440px); }
+.stage { min-width: 0; }
+.site-fullscreen {
+  position: fixed;
+  right: max(12px, env(safe-area-inset-right));
+  bottom: max(12px, env(safe-area-inset-bottom));
+  z-index: 90;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  color: #fff;
+  background-color: #18363bd9;
+}
+.site-fullscreen svg { width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.site-fullscreen:hover { background-color: #38585e; }
+.site-focus-mode { overflow: hidden; }
+.site-focus-mode .stage {
+  position: fixed;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100vh;
+  height: 100dvh;
+  min-height: 0;
+  padding: 0;
+  overflow: hidden;
+}
+.site-focus-mode .stage :is(.console, .tower-light, .tower-credit, .project-title) { display: none; }
+.site-focus-mode .stage .visual { position: absolute; inset: 0; width: 100%; height: 100%; min-height: 0; aspect-ratio: auto; }
+.site-focus-mode .plan-page .plan-paper { position: absolute; inset: 0; margin: 0; padding: 16px; }
+.site-focus-mode #plan-image { width: 100%; height: 100%; aspect-ratio: auto; }
+.site-focus-mode .gallery-page .is-cutsection .photo { width: 100%; padding: 16px 16px 70px; }
+@media (max-width: 760px), (max-aspect-ratio: 6/5), (max-height: 500px) and (max-width: 1000px) {
+  .site-fullscreen[data-view="tower"] { top: max(12px, env(safe-area-inset-top)); bottom: auto; }
+  .site-focus-mode .site-fullscreen[data-view="tower"] { top: auto; bottom: max(12px, env(safe-area-inset-bottom)); }
+}
 .mayfair .console { width: var(--tower-panel-width); }
 .mayfair .visual { overflow: hidden; background: #20353b; touch-action: pan-y pinch-zoom; }
 .mayfair .scene-map { position: absolute; }
@@ -114,7 +151,7 @@
 .tower-credit {
   position: absolute;
   z-index: 1;
-  right: var(--gutter);
+  right: max(72px, var(--gutter));
   bottom: max(16px, env(safe-area-inset-bottom));
   color: #fff;
   font-size: 14px;
@@ -351,16 +388,25 @@
   background: transparent;
   pointer-events: none;
 }
-@media (max-width: 760px), (max-aspect-ratio: 6/5) {
+@media (max-width: 760px), (max-aspect-ratio: 6/5), (max-height: 500px) and (max-width: 1000px) {
   .plan-page.stage { grid-template-columns: 1fr; grid-template-rows: auto auto; align-content: start; }
   .plan-page.stage[data-view="plan"] .plan-console { grid-area: 1 / 1; justify-self: stretch; }
   .plan-page.stage .plan-paper { grid-area: 2 / 1; min-width: 0; padding-bottom: clamp(48px, 5vw, 60px); }
-  #plan-image { height: auto; aspect-ratio: 2290 / 1970; }
+  #plan-image { height: auto; aspect-ratio: 3200 / 2520; }
 }
 #plan-outline, #preview-outline { filter: brightness(0) invert(1); }
 .plan-page .plan-paper, .mayfair .floor-preview { background: #00000000; }
 .plan-entrances { pointer-events: none; }
 .plan-entrances feFlood { flood-color: #ff3b30; }
+.plan-unit-label { pointer-events: none; }
+.plan-unit-label rect { fill: #17343b; fill-opacity: .94; stroke: var(--unit-color); stroke-width: 2; }
+.plan-unit-label text { fill: #fff; font-family: var(--font); font-size: 44px; font-weight: 650; text-anchor: middle; }
+.plan-unit-leader { fill: none; stroke: var(--unit-color); stroke-width: 1.5; vector-effect: non-scaling-stroke; }
+@media (max-width: 600px) {
+  .plan-unit-label text { font-size: 92px; }
+  .plan-unit-label rect { y: -72px; height: 144px; }
+  .plan-unit-prefix { display: none; }
+}
 .plan-reveal { --reveal-duration: .18s; }
 .plan-furnishing { opacity: 0; pointer-events: none; transition: opacity var(--reveal-duration) ease; }
 .plan-reveal[data-area="west"], .plan-console [data-area="west"] { --unit-color: #964b00; }
@@ -405,19 +451,30 @@
 @media (prefers-reduced-motion: reduce) {
   .plan-reveal { --reveal-duration: 0s; }
 }
-@media (max-aspect-ratio: 6/5), (max-width: 760px) {
+@media (max-aspect-ratio: 6/5), (max-width: 760px), (max-height: 500px) and (max-width: 1000px) {
   .mayfair.stage { display: grid; grid-template-rows: auto auto auto; height: auto; min-height: 100dvh; }
   .mayfair .tower-light { position: relative; grid-area: 2 / 1; inset: auto; width: auto; margin: 12px 12px 0; }
   .mayfair .console { position: relative; grid-area: 3 / 1; inset: auto; width: auto; transform: none; max-height: none; margin: 12px; }
-  .mayfair .visual { position: relative; grid-area: 1 / 1; min-height: 0; height: auto; aspect-ratio: 2000 / 1116; }
+  .mayfair .visual { position: relative; grid-area: 1 / 1; min-height: 0; height: clamp(540px, 166.667vw, 900px); aspect-ratio: auto; }
   .mayfair .project-title { grid-area: 1 / 1; align-self: end; position: relative; left: auto; bottom: auto; margin: 0 0 14px var(--gutter); }
   .tower-credit {
     position: relative;
     grid-area: 4 / 1;
     justify-self: end;
     inset: auto;
-    margin: 0 var(--gutter) max(16px, env(safe-area-inset-bottom));
+    margin: 0 72px max(20px, env(safe-area-inset-bottom));
   }
+}
+
+@supports not selector(:has(*)) {
+  .mayfair .home-type-selector::before,
+  .plan-console .measurement::before,
+  .gallery-tabs::before,
+  .gallery-dimension-header .measurement::before { display: none; }
+  .mayfair .home-type-selector button[aria-pressed="true"],
+  .gallery-tabs button[aria-pressed="true"] { background: #ffffff30; }
+  .plan-console .measurement button[aria-pressed="true"],
+  .gallery-dimension-header .measurement button[aria-pressed="true"] { background: #dceee7; }
 }
 
 .gallery-page { background: #1b3339; }
@@ -574,7 +631,7 @@
 @media (any-pointer: coarse) {
   .gallery-dimension-header .measurement button { min-height: 44px; }
 }
-@media (max-aspect-ratio: 6/5), (max-width: 760px) {
+@media (max-aspect-ratio: 6/5), (max-width: 760px), (max-height: 500px) and (max-width: 1000px) {
   .gallery-page.stage {
     display: grid;
     grid-template-rows: auto auto;
@@ -605,4 +662,125 @@
   .mayfair .primary, .plan-console .primary { min-height: 44px; }
   .mayfair .floor-range input::-webkit-slider-thumb { width: 24px; height: 24px; margin-top: -10px; }
   .mayfair .floor-range input::-moz-range-thumb { width: 24px; height: 24px; }
+}
+
+@media (max-height: 500px) and (max-width: 1000px) {
+  .mayfair .visual { height: min(100vw, 520px); }
+}
+
+.mobile-image-open, .mobile-image-open body { overflow: hidden; }
+.mobile-image-dialog {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  overflow: hidden;
+  background: #132b31;
+}
+.mobile-image-dialog::backdrop { background: #132b31; backdrop-filter: none; }
+.mobile-image-content { position: absolute; inset: 0; display: grid; place-items: center; padding: max(12px, env(safe-area-inset-top)) 8px max(12px, env(safe-area-inset-bottom)); }
+.mobile-image-content img, .mobile-image-content svg { display: block; width: 100%; height: 100%; min-height: 0; object-fit: contain; touch-action: pan-x pan-y pinch-zoom; }
+.mobile-image-close {
+  position: absolute;
+  top: max(12px, env(safe-area-inset-top));
+  right: max(12px, env(safe-area-inset-right));
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid #ffffff70;
+  border-radius: 50%;
+  background: #17363eea;
+  color: #fff;
+  font-size: 30px;
+  line-height: 1;
+}
+
+/* Mobile uses ordinary page scrolling and stable viewport sizing. The image
+   takes the flexible first row; the compact controls occupy the bottom row. */
+@media (max-width: 760px), (max-aspect-ratio: 6/5), (max-height: 500px) and (max-width: 1000px) {
+  :root:not(.site-focus-mode) .stage { min-height: 100vh; min-height: 100svh; }
+  .stage .glass { backdrop-filter: none; -webkit-backdrop-filter: none; }
+  .stage .console { overflow: visible; overscroll-behavior: auto; background: linear-gradient(135deg, #38565f, #203e46); }
+  .mayfair.stage { min-height: 100svh; }
+  .tower-credit { justify-self: center; width: 100%; margin: 4px 0 max(20px, env(safe-area-inset-bottom)); padding-inline: 12px; text-align: center; font-size: 13px; }
+
+  :root:not(.site-focus-mode) .plan-page.stage {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(340px, 1fr) auto;
+    align-content: stretch;
+    gap: 0;
+    padding: max(8px, env(safe-area-inset-top)) 0 max(10px, env(safe-area-inset-bottom));
+  }
+  :root:not(.site-focus-mode) .plan-page.stage .plan-paper { grid-area: 1 / 1; min-width: 0; padding: 0 0 36px; }
+  :root:not(.site-focus-mode) #plan-image { width: 100%; height: clamp(340px, 50svh, 700px); }
+  :root:not(.site-focus-mode) .plan-page.stage[data-view="plan"] .plan-console {
+    grid-area: 2 / 1;
+    justify-self: stretch;
+    padding: 12px;
+    margin: 6px 10px 0;
+    border-radius: 20px;
+  }
+  .plan-console .floor-heading-row { margin: 0 44px 4px 0; min-height: 44px; }
+  .plan-console .floor-select { height: 42px; font-size: 16px; }
+  .plan-page .plan-console .panel-toggle { top: 12px; right: 12px; }
+  .plan-console .home-list-label { margin: 4px 0 6px; padding: 5px 4px 0; font-size: 11px; }
+  .plan-console .unit-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; }
+  .plan-console .unit-option { display: grid; grid-template-columns: 8px minmax(0, 1fr); column-gap: 6px; row-gap: 1px; min-height: 52px; padding: 5px 8px; text-align: left; }
+  .plan-console .unit-option::before { grid-column: 1; grid-row: 1 / 3; align-self: center; }
+  .plan-console .unit-option > strong, .plan-console .area-label-group { grid-column: 2; font-size: 13px; }
+  .plan-console .unit-option .home-area { grid-column: 2; font-size: 12px; }
+  .plan-console .area-label-group small { font-size: 10px; }
+  .plan-console #explore-floor-render { margin-top: 8px; min-height: 44px; font-size: 14px; }
+  .plan-document-actions { display: none; }
+  :root:not(.site-focus-mode) .plan-page.stage[data-view="plan"] .plan-console.is-collapsed { justify-self: end; }
+
+  :root:not(.site-focus-mode) .gallery-page.stage { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(340px, 1fr) auto; align-content: stretch; height: auto; padding-bottom: max(10px, env(safe-area-inset-bottom)); }
+  :root:not(.site-focus-mode) .gallery-page .gallery-visual { grid-area: 1 / 1; height: 100%; min-height: 340px; aspect-ratio: auto; }
+  :root:not(.site-focus-mode) .gallery-page .gallery-console { grid-area: 2 / 1; min-width: 0; margin: 8px 10px 0; padding: 12px; border-radius: 20px; }
+  .gallery-page .gallery-console.is-collapsed { justify-self: end; }
+  .gallery-page .gallery-nav { gap: 6px; }
+  .gallery-page .gallery-console .room-strip { min-width: 0; margin-top: 8px; gap: 6px; }
+  .gallery-page .gallery-console .room-strip button { flex-basis: 96px; }
+  .gallery-page .gallery-console .room-strip img { height: 58px; aspect-ratio: auto; }
+  .gallery-page .gallery-dimensions { margin: 8px 0 6px; padding-top: 6px; }
+  .gallery-page .gallery-dimension-header { margin-bottom: 5px; }
+  .gallery-page .gallery-dimensions dl { gap: 5px 10px; font-size: 12px; }
+  .gallery-page .gallery-dimensions dl :nth-last-child(-n+2) { padding-top: 6px; }
+  .gallery-page .gallery-dimensions p { margin-bottom: 5px; font-size: 11px; }
+  .gallery-page .gallery-pagination { margin-top: 2px; }
+  .gallery-page .gallery-immersive-button { margin-top: 6px; font-size: 14px; }
+  :root:not(.site-focus-mode) .gallery-page .project-title { grid-area: 1 / 1; align-self: end; margin: 0 12px 12px; max-width: calc(100% - 24px); }
+  .gallery-page .project-title h1 { font-size: clamp(20px, 5.2vw, 28px); line-height: 1.1; letter-spacing: -.03em; }
+  .gallery-page .project-meta { font-size: 12px; }
+  :root:not(.site-focus-mode) .gallery-page .is-cutsection .photo { width: 100%; padding: 10px 8px 74px; }
+  .gallery-page .gallery-visual .photo { cursor: zoom-in; }
+  .site-fullscreen[data-view="plan"], .site-fullscreen[data-view="gallery"] { top: max(12px, env(safe-area-inset-top)); bottom: auto; }
+  .site-focus-mode .site-fullscreen[data-view="plan"], .site-focus-mode .site-fullscreen[data-view="gallery"] { top: auto; bottom: max(12px, env(safe-area-inset-bottom)); }
+}
+
+@media (max-width: 760px), (max-aspect-ratio: 6/5), (max-height: 500px) and (max-width: 1000px) {
+  .plan-page .plan-console:not(.is-collapsed) .floor-heading-row { min-height: 44px; margin: 0 56px 8px 0; align-items: center; }
+  .plan-page.stage[data-view="plan"] .plan-console:not(.is-collapsed) .panel-toggle { position: absolute; top: 12px; right: 12px; width: 44px; height: 44px; margin: 0; transform: none; display: grid; place-items: center; }
+  .plan-page .plan-console .floor-back, .plan-page .plan-console .floor-select { height: 44px; min-height: 44px; }
+  .plan-page .plan-console .unit-option { height: 52px; min-height: 52px; grid-template-rows: 18px 16px; align-content: center; align-items: center; row-gap: 1px; }
+  .plan-page .plan-console .unit-option::before { grid-row: 1; align-self: center; }
+  .plan-page .plan-console .unit-option > strong, .plan-page .plan-console .area-label-group { grid-row: 1; line-height: 18px; }
+  .plan-page .plan-console .area-label-group small { display: none; }
+  .plan-page .plan-console .unit-option .home-area { grid-row: 2; justify-self: start; margin: 0; text-align: left; line-height: 16px; font-variant-numeric: tabular-nums; }
+  /* Reserve the action's space before selection so revealing a residence
+     never moves the drawing beneath the pointer or finger. */
+  .plan-page .plan-console #explore-floor-render { height: 44px; min-height: 44px; }
+  .plan-page .plan-console #explore-floor-render[hidden] { display: flex; visibility: hidden; pointer-events: none; }
+  :root:not(.site-focus-mode) .plan-page.stage .plan-paper { padding-bottom: 0; }
+  .plan-page .plan-compass { top: 8px; left: 8px; bottom: auto; width: 40px; }
+  .plan-page .plan-unit-label text { font-size: 90px; font-weight: 600; paint-order: stroke; stroke: #17343b; stroke-width: 8px; stroke-linejoin: round; }
+  .plan-page .plan-unit-prefix { display: none; }
 }

@@ -26,7 +26,17 @@ source/                                     Original hero reference, excluded fr
 
 ## Local preview
 
-Serve the repository root with a static file server and open `index.html`. For local servers that do not support Vercel's clean URL routing, open `floor-plan.html` and `gallery.html` directly. No build step is required.
+With Node.js and Python installed, run:
+
+```sh
+npm ci
+npm run build
+npm run preview
+```
+
+Open http://127.0.0.1:4173. The preview serves `dist/`, supports the same extensionless page links as production, applies the deployment security headers, and limits local requests to 240 per minute. Rebuild after changing site files, then refresh the browser. Run `npm test` for regression checks.
+
+Vercel runs `node tools/build.mjs` and deploys only `dist/`. The build copies the three pages plus allowed scripts, styles, fonts, and media. Repository files, tools, environment files, and original `source/` documents are excluded. See [SECURITY.md](SECURITY.md) for deployment security settings.
 
 ## Duplex plan
 
@@ -46,7 +56,13 @@ Use the same names for each floor. Run `./tools/prepare-plans.ps1 -Floors 19,20`
 
 Plan directions share the same colors in the outline and unit list: west/left brown, north/top gold, east/right orange, and south/bottom tan. Fills use 20% opacity and disappear on reveal so furnished images retain their original colors.
 
-Unit numbers follow the supplied architectural screenshots via `planUnitNumbers`, rather than being calculated from compass position. North units end in `01` and east units in `03`; the supplied south units on Floors 22–23 end in `05`. Floor 10's west units are `1007` above and `1006` below. Floor 12's available west unit is `1207`, Floor 20's is `2006`, and Floors 22–23 use `2207`/`2307`. Unit numbers appear in the details panel; the drawing has no number labels or bracket callouts. Gallery references use the same mapping.
+Unit numbers follow the supplied architectural screenshots via `planUnitNumbers`, rather than being calculated from compass position. North units end in `01` and east units in `03`; the supplied south units on Floors 22–23 end in `05`. Floor 10's west units are `1007` above and `1006` below. Floor 12's available west unit is `1207`, Floor 20's is `2006`, and Floors 22–23 use `2207`/`2307`. Unit numbers appear outside the complete drawing with leader lines, and in the details panel. Gallery references use the same mapping. Unconfirmed residences are not assigned invented numbers.
+
+The compact fullscreen button focuses the tower, plan, or gallery image. It uses standard fullscreen where available, WebKit fullscreen on compatible Safari versions, and an expanded viewport fallback when the browser does not allow fullscreen. The fallback cannot hide browser chrome. Escape or the same button restores the controls. On phones, the tower uses a portrait crop centered on the current front/rear render; the artwork and floor hit regions always share the same SVG crop.
+
+Mobile plans put the drawing first and a compact unit panel below it. Side unit numbers are vertical, without pills or leader lines, so the drawing can use a tighter crop. The compass sits at the top left. The details panel hides duplex level subtitles and reserves space for Explore before selection, keeping reveals from moving the plan. Gallery controls sit at the bottom, leaving more room for images. Tap a cutsection, dimensions sheet, interior image, or interior thumbnail to open the full image with only a close button; native pinch zoom remains available. If a unit has no supplied cutsection, its mobile Explore action opens the furnished unit drawing instead. Mobile panels use normal page scrolling without backdrop blur, and the developer credit is centered. Desktop layouts retain their existing arrangement and callouts.
+
+Responsive browser checks cover 320×568, 390×844, 412×915, 768×1024, 1024×768, 844×390, 1440×900, and 1920×1080. The tower, plan, and gallery were checked for horizontal overflow; plan callouts were also checked for clipping and overlap with the drawing. Fullscreen entry/exit and the fallback were exercised in the in-app browser, with standard/WebKit API behavior covered by regression tests. These checks do not replace testing on physical iOS/Safari and Android devices; no device-independent 100% compatibility guarantee is made.
 
 Floors 9–23 are unlocked. `unlockedPlanFloors` in `src/js/plan-data.js` controls tower selection, floor pickers, residence modes, and direct plan/gallery navigation. This is a viewer navigation setting; the site still serves static assets.
 

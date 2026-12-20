@@ -12,6 +12,7 @@ const floor20Areas = {
 };
 
 const params = new URLSearchParams(location.search);
+const mobilePlanLayout = matchMedia(mobileLayoutQuery);
 normalizePlanRequest(params);
 const requestedFloor = Number(params.get('floor'));
 const combinedMode = params.get('type') === 'combined';
@@ -103,7 +104,7 @@ function switchDuplexFloor(nextFloor) {
   document.title = 'Floor ' + floor + ' plan · Mayfair';
   renderPlan();
   const visual = document.querySelector('#plan-image');
-  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+  if (!mobilePlanLayout.matches && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
     visual.getAnimations().forEach(animation => animation.cancel());
     visual.animate([{ opacity: .72 }, { opacity: 1 }], { duration: 240, easing: 'ease-out' });
   }
@@ -116,7 +117,7 @@ panelToggle.addEventListener('click', () => {
   panelToggle.setAttribute('aria-label', collapsed ? 'Expand plan details' : 'Collapse plan details');
 });
 
-function addSvg(parent, tag, attributes) {
+function addSvg(parent, tag, attributes = {}) {
   const element = document.createElementNS(svgNamespace, tag);
   for (const [name, value] of Object.entries(attributes)) {
     element.setAttribute(name, value);
@@ -125,10 +126,40 @@ function addSvg(parent, tag, attributes) {
   return element;
 }
 
+function addUnitLabel(parent, area, points, unitNumber) {
+  const vertices = points.split(' ').map(point => point.split(',').map(Number));
+  const xs = vertices.map(point => point[0]);
+  const ys = vertices.map(point => point[1]);
+  const left = Math.min(...xs), right = Math.max(...xs);
+  const top = Math.min(...ys), bottom = Math.max(...ys);
+  const direction = getPlanUnitDirection(area);
+  // Fixed outer rails keep every badge outside the complete floor outline,
+  // including the split west residences and the taller furnished images.
+  const mobile = mobilePlanLayout.matches;
+  const x = direction === 'North' || direction === 'South' ? (left + right) / 2
+    : direction === 'West' ? (mobile ? 680 : 510) : (mobile ? 3130 : 3270);
+  const y = direction === 'North' ? (mobile ? 295 : 230)
+    : direction === 'South' ? (mobile ? 2400 : 2460) : (top + bottom) / 2;
+  const label = addSvg(parent, 'g', {
+    class: 'plan-unit-label', 'aria-hidden': 'true', transform: `translate(${x} ${y})`
+  });
+  const connector = direction === 'North' ? `M0 50 V${top - y}`
+    : direction === 'South' ? `M0 -50 V${bottom - y}`
+    : direction === 'West' ? `M180 0 H${left - x}` : `M-180 0 H${right - x}`;
+  if (!mobile) {
+    addSvg(label, 'path', { d: connector, class: 'plan-unit-leader' });
+    addSvg(label, 'rect', { x: -180, y: -50, width: 360, height: 100, rx: 24 });
+  }
+  const text = addSvg(label, 'text', { x: 0, y: 0, dy: '.35em' });
+  if (mobile && ['West', 'East'].includes(direction)) text.setAttribute('transform', 'rotate(-90)');
+  addSvg(text, 'tspan', { class: 'plan-unit-prefix' }).textContent = 'Unit ';
+  addSvg(text, 'tspan').textContent = String(unitNumber);
+}
+
 function updateAreaRows() {
   const area = hoveredArea ?? focusedArea ?? selectedArea;
   const selectedUnit = getPlanUnitNumber(floor, selectedArea);
-  exploreButton.hidden = selectedArea === null || !unitDrawings[selectedUnit];
+  exploreButton.hidden = selectedArea === null || (!unitDrawings[selectedUnit] && !mobilePlanLayout.matches);
   for (const [name, {row, value, hotspot, group, carpet}] of areaRows) {
     const selected = name === selectedArea;
     row.classList.toggle('on', name === area);
@@ -144,15 +175,40 @@ function updateAreaRows() {
 
 exploreButton.addEventListener('click', () => {
   if (selectedArea === null) return;
+  if (!unitDrawings[getPlanUnitNumber(floor, selectedArea)]) {
+    if (!mobilePlanLayout.matches) return;
+    const points = areaRows.get(selectedArea).points;
+    const vertices = points.split(' ').map(point => point.split(',').map(Number));
+    const xs = vertices.map(point => point[0]), ys = vertices.map(point => point[1]);
+    const left = Math.min(...xs) - 30, top = Math.min(...ys) - 30;
+    const svg = document.createElementNS(svgNamespace, 'svg');
+    svg.setAttribute('viewBox', `${left} ${top} ${Math.max(...xs) - left + 30} ${Math.max(...ys) - top + 30}`);
+    const clipId = 'mobile-residence-clip';
+    const clip = addSvg(addSvg(svg, 'defs'), 'clipPath', { id: clipId });
+    addSvg(clip, 'polygon', { points });
+    const image = addSvg(svg, 'image', { 'clip-path': `url(#${clipId})` });
+    placePlanImage(image, floor, plans[floor][1]);
+    openMobileImageView({ svg, alt: `Unit ${getPlanUnitNumber(floor, selectedArea)} furnished plan` });
+    return;
+  }
   const next = new URLSearchParams(returnParams);
   next.set('area', selectedArea);
   if (unit === 'm') next.set('unit', unit);
   location.href = 'gallery?' + next;
 });
+mobilePlanLayout.addEventListener('change', () => {
+  hoveredArea = null;
+  focusedArea = null;
+  renderPlan();
+});
 
 for (const button of unitButtons) {
   button.addEventListener('click', () => {
     unit = button.dataset.unit;
+    const next = new URLSearchParams(location.search);
+    if (unit === 'm') next.set('unit', 'm');
+    else next.delete('unit');
+    history.replaceState(null, '', location.pathname + '?' + next);
     updateAreaRows();
   });
 }
@@ -160,7 +216,7 @@ for (const button of unitButtons) {
 function renderPlan() {
   const usesReference = !plans[floor];
   const [outline, furnished, areas] = plans[floor] ?? [plans[referencePlanFloor][0], null, []];
-  planImage.setAttribute('viewBox', defaultPlanViewBox);
+  planImage.setAttribute('viewBox', mobilePlanLayout.matches ? '600 160 2600 2320' : defaultPlanViewBox);
   planTitle.textContent = 'Floor ' + floor + (usesReference ? ' reference plan' : ' plan');
   placePlanImage(planOutline, usesReference ? referencePlanFloor : floor, outline);
   if (furnished) placePlanImage(furnishedPlan, floor, furnished);
@@ -261,6 +317,7 @@ function renderPlan() {
       hotspot.dispatchEvent(new MouseEvent('click'));
     });
     group.append(hotspot);
+    addUnitLabel(group, area, points, unitNumber);
     planReveals.append(group);
 
     if (isEastDuplex) {
@@ -286,7 +343,7 @@ function renderPlan() {
     const carpet = !areaMeasurement ? null : isCombinedWest
       ? [(Number(metres) * 2).toFixed(2), (Number(feet.replaceAll(',', '')) * 2).toLocaleString('en-US')]
       : [metres, feet];
-    areaRows.set(area, {row, value, hotspot, group, carpet});
+    areaRows.set(area, {row, value, hotspot, group, carpet, points});
   }
   updateAreaRows();
 }
