@@ -250,8 +250,11 @@ function update() {
   planButton.querySelector('span').textContent = usesReference ? 'View reference plan' : 'Explore floor plan';
   const thumbnail = plan && (planThumbnails[previewFloor] ?? plan[0]);
   if (plan && previewOutline.getAttribute('href') !== 'assets/plans/' + thumbnail) {
-    placePlanImage(previewOutline, previewFloor, thumbnail);
+    preparePlanImage('assets/plans/' + thumbnail).then(() => {
+      if (selectedFloor === previewFloor) placePlanImage(previewOutline, previewFloor, thumbnail);
+    }).catch(() => {});
   }
+  if (canExplore) prepareFloorPlan(selectedFloor).catch(() => {});
 }
 
 function selectFloor(floor) {
@@ -362,14 +365,30 @@ homeTypeButtons.forEach(button => button.addEventListener('click', () => {
   update();
 }));
 
-function openPlan() {
+let planNavigationRequest = 0;
+async function openPlan() {
   if (planButton.disabled) return;
-  const params = new URLSearchParams({ floor: selectedFloor });
-  if (stage.dataset.light !== 'day') params.set('light', stage.dataset.light);
-  if (homeType !== 'standard') params.set('type', homeType);
-  history.replaceState(null, '', '?' + params);
-  if (homeType === 'combined') params.set('area', 'West');
-  location.href = 'floor-plan?' + params;
+  const request = ++planNavigationRequest;
+  const targetFloor = selectedFloor, targetType = homeType;
+  planButton.setAttribute('aria-busy', 'true');
+  planButton.querySelector('span').textContent = 'Loading floor plan…';
+  try {
+    await prepareFloorPlan(targetFloor);
+    if (request !== planNavigationRequest || selectedFloor !== targetFloor || homeType !== targetType) return;
+    const params = new URLSearchParams({ floor: selectedFloor });
+    if (stage.dataset.light !== 'day') params.set('light', stage.dataset.light);
+    if (homeType !== 'standard') params.set('type', homeType);
+    history.replaceState(null, '', '?' + params);
+    if (homeType === 'combined') params.set('area', 'West');
+    location.href = 'floor-plan?' + params;
+  } catch {
+    viewStatus.textContent = 'The floor plan could not load. Please try again.';
+  } finally {
+    if (request === planNavigationRequest) {
+      planButton.removeAttribute('aria-busy');
+      update();
+    }
+  }
 }
 
 range.addEventListener('input', () => selectFloor(Number(range.value)));
@@ -389,6 +408,7 @@ const introVideo = intro.querySelector('video');
 const navigation = performance.getEntriesByType('navigation')[0];
 if (navigation?.type === 'reload' || !towerParams.has('floor')) {
   intro.showModal();
+  warmFloorPlans(selectedFloor);
   const finishIntro = () => { if (intro.open) intro.close(); };
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
   let introTimeout = setTimeout(finishIntro, reducedMotion ? 1800 : 7000);

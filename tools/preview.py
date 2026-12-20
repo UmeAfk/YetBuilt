@@ -25,7 +25,9 @@ class Preview(BaseHTTPRequestHandler):
             # HSTS applies to the HTTPS deployment, not this HTTP preview.
             if header['key'] != 'Strict-Transport-Security':
                 self.send_header(header['key'], header['value'])
-        self.send_header('Cache-Control', 'no-store')
+        # Match the browser cache used by the public plan images on Vercel.
+        plan_asset = urlsplit(self.path).path.startswith('/assets/plans/optimized/')
+        self.send_header('Cache-Control', 'public, max-age=3600' if plan_asset else 'no-store')
         super().end_headers()
 
     def do_GET(self):

@@ -235,6 +235,11 @@
   padding: clamp(8px, 2vw, 24px);
   box-shadow: none;
 }
+.plan-paper:not(.has-ready-plan) #plan-image { visibility: hidden; }
+.plan-loading { position: absolute; z-index: 4; inset: 64px 12px auto; padding: 14px; border-radius: 12px; background: #17343bf2; text-align: center; color: #eff9f3; font-size: 14px; }
+.plan-loading[hidden] { display: none; }
+.plan-loading button { margin-top: 10px; padding: 10px 20px; border: 1px solid #e9fffa72; border-radius: 24px; }
+.plan-loading button[hidden] { display: none; }
 .plan-page.stage[data-view="plan"] .plan-console {
   grid-area: 1 / 2;
   position: relative;

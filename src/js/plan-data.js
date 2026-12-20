@@ -236,3 +236,72 @@ function placePlanImage(image, floor, filename) {
   image.setAttribute('href', 'assets/plans/' + filename);
   placePlanEntrances(image, floor);
 }
+
+// Keep the browser's image cache warm without retaining every decoded floor
+// in JavaScript memory. Foreground requests reuse and promote pending work.
+const planMediaCache = new Map();
+function preparePlanImage(source, priority = 'high') {
+  const cached = planMediaCache.get(source);
+  if (cached) {
+    if (cached.image && priority === 'high') cached.image.fetchPriority = 'high';
+    return cached.promise;
+  }
+  const image = new Image();
+  image.decoding = 'async';
+  image.fetchPriority = priority;
+  const entry = { image, promise: null };
+  entry.promise = new Promise((resolve, reject) => {
+    let settled = false;
+    const timeout = setTimeout(() => finish(new Error('Plan image loading timed out')), 20000);
+    const finish = error => {
+      if (settled) return;
+      settled = true;
+      clearTimeout(timeout);
+      image.onload = image.onerror = null;
+      entry.image = null;
+      if (error) {
+        planMediaCache.delete(source);
+        reject(error);
+      } else resolve();
+    };
+    image.onerror = () => finish(new Error('Plan image could not load'));
+    if (typeof image.decode !== 'function') image.onload = () => finish();
+    image.src = source;
+    if (typeof image.decode === 'function') image.decode().then(() => finish(), finish);
+  });
+  planMediaCache.set(source, entry);
+  return entry.promise;
+}
+
+function prepareFloorPlan(level, priority = 'high') {
+  if (!isPlanUnlocked(level)) return Promise.reject(new Error('Unknown floor'));
+  return Promise.all(plans[level].slice(0, 2).map(file => preparePlanImage('assets/plans/' + file, priority)));
+}
+
+let planWarmQueue = [];
+let planWarmWorkers = 0;
+const queuedPlanMedia = new Set();
+function warmFloorPlans(firstFloor = defaultPlanFloor) {
+  // Start the selected floor first, followed by nearby floors. Two background
+  // downloads leave capacity for the intro, tower and a user's next action.
+  const levels = [...unlockedPlanFloors].sort((a, b) => Math.abs(a - firstFloor) - Math.abs(b - firstFloor));
+  const sources = levels.flatMap(level => [...plans[level].slice(0, 2), planThumbnails[level]])
+    .map(file => 'assets/plans/' + file);
+  for (const source of sources) {
+    if (!queuedPlanMedia.has(source)) {
+      queuedPlanMedia.add(source);
+      planWarmQueue.push(source);
+    }
+  }
+  function drain() {
+    while (planWarmWorkers < 2 && planWarmQueue.length && document?.body?.isConnected) {
+      const source = planWarmQueue.shift();
+      planWarmWorkers++;
+      preparePlanImage(source, 'low').catch(() => {}).finally(() => {
+        planWarmWorkers--;
+        drain();
+      });
+    }
+  }
+  drain();
+}

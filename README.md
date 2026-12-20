@@ -67,3 +67,9 @@ Responsive browser checks cover 320×568, 390×844, 412×915, 768×1024, 1024×7
 Floors 9–23 are unlocked. `unlockedPlanFloors` in `src/js/plan-data.js` controls tower selection, floor pickers, residence modes, and direct plan/gallery navigation. This is a viewer navigation setting; the site still serves static assets.
 
 All plan outlines and thumbnails use white linework on a transparent background. The plan has no frame and the white compass sits at the bottom left. `planEntranceBounds` locates the original entrance triangles on each floor so a red SVG overlay recolors only those shapes. Edit `.plan-entrances feFlood` in `src/css/mayfair.css` to change the marker color, or the shared `.plan-page .plan-paper, .mayfair .floor-preview` background rule to change both backgrounds. Furnished images retain their original colors.
+
+## Plan image loading
+
+The intro warms the floor outlines, furnished plans and thumbnails in the browser cache, starting with the selected floor and using two background requests at a time. Selecting a floor promotes its images to high priority. Plans become visible after both images have decoded; floor and duplex changes retain the previous drawing while loading. Failed loads show a retry control. Opening a plan from the tower waits for its images without extending the intro.
+
+Optimized plan assets are cached by browsers for one hour on Vercel and the local preview. Use new filenames when replacing architectural image exports so previous visitors receive the updated artwork immediately. Page HTML and JavaScript retain their existing cache behavior.

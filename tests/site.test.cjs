@@ -11,7 +11,7 @@ const root = path.resolve(__dirname, '..');
 const pages = { tower: 'index', plan: 'floor-plan', gallery: 'gallery' };
 const scripts = { tower: 'viewer', plan: 'floor-plan', gallery: 'gallery' };
 
-function load(page, query = '', { mobile = false } = {}) {
+function load(page, query = '', { mobile = false, decodeImage } = {}) {
   const errors = [];
   const navigationAttempts = [];
   const console = new VirtualConsole();
@@ -32,7 +32,7 @@ function load(page, query = '', { mobile = false } = {}) {
   w.HTMLDialogElement.prototype.close = function () { this.open = false; this.dispatchEvent(new w.Event('close')); };
   w.HTMLMediaElement.prototype.pause = () => {};
   w.HTMLMediaElement.prototype.play = () => Promise.resolve();
-  w.Image.prototype.decode = () => Promise.resolve();
+  w.Image.prototype.decode = function () { return decodeImage ? decodeImage(this) : Promise.resolve(); };
   for (const script of ['plan-data', scripts[page], 'site-ui']) {
     vm.runInContext(fs.readFileSync(path.join(root, 'src/js/' + script + '.js'), 'utf8'), dom.getInternalVMContext());
   }
@@ -239,16 +239,89 @@ test('tour is unloaded on close and can be reopened', () => {
   w.close();
 });
 
-test('duplex level switching updates unit labels without reloading', () => {
+test('duplex level switching updates unit labels without reloading', async () => {
   const result = load('plan', '?floor=22&type=duplex');
   result.w.document.querySelector('.unit-option').click();
+  await new Promise(setImmediate);
   assert.equal(result.w.document.querySelector('.plan-unit-label text').textContent, 'Unit 2303');
   result.w.document.querySelector('.unit-option').click();
+  await new Promise(setImmediate);
   assert.equal(result.w.document.querySelector('.plan-unit-label text').textContent, 'Unit 2203');
   result.w.close();
 });
 
-test('every residence opens directly on mobile and through Explore on desktop', () => {
+test('plans stay covered until both images decode and failed loads can be retried', async () => {
+  const pending = new Map();
+  const result = load('plan', '?floor=16', { decodeImage(image) {
+    return new Promise((resolve, reject) => pending.set(image.getAttribute('src'), { resolve, reject }));
+  } });
+  const doc = result.w.document, paper = doc.querySelector('.plan-paper');
+  const sources = result.get('plans[16].slice(0, 2)').map(file => 'assets/plans/' + file);
+  assert.equal(paper.getAttribute('aria-busy'), 'true');
+  assert.equal(paper.classList.contains('has-ready-plan'), false);
+  pending.get(sources[0]).resolve();
+  await new Promise(setImmediate);
+  assert.equal(paper.classList.contains('has-ready-plan'), false);
+  pending.get(sources[1]).reject(new Error('Offline'));
+  await new Promise(setImmediate);
+  assert.equal(doc.querySelector('#plan-loading-retry').hidden, false);
+  doc.querySelector('#plan-loading-retry').click();
+  pending.get(sources[1]).resolve();
+  await new Promise(setImmediate);
+  assert.equal(paper.classList.contains('has-ready-plan'), true);
+  assert.equal(doc.querySelector('#plan-loading').hidden, true);
+  assert.equal(paper.getAttribute('aria-busy'), 'false');
+  result.w.close();
+});
+
+test('intro warms every floor with two background workers and reuses foreground requests', async () => {
+  const pending = [];
+  const result = load('tower', '', { decodeImage(image) {
+    return new Promise(resolve => pending.push({ image, resolve }));
+  } });
+  assert.equal(result.w.document.querySelector('#mayfair-intro').open, true);
+  assert.equal(result.get('planWarmWorkers'), 2);
+  const target = 'assets/plans/optimized/23_2D.webp';
+  const count = pending.length;
+  const first = result.get(`preparePlanImage('${target}')`);
+  const second = result.get(`preparePlanImage('${target}')`);
+  assert.equal(first, second);
+  assert.equal(pending.length, count);
+  while (pending.length) {
+    pending.splice(0).forEach(({ resolve }) => resolve());
+    await new Promise(setImmediate);
+  }
+  await first;
+  assert.equal(result.get('planWarmWorkers'), 0);
+  for (const plan of Object.values(result.get('plans'))) {
+    for (const file of plan.slice(0, 2)) assert.equal(result.get(`planMediaCache.has(${JSON.stringify('assets/plans/' + file)})`), true);
+  }
+  result.w.close();
+});
+
+test('pending duplex switches retain the old drawing and ignore superseded requests', async () => {
+  const pending = new Map();
+  const result = load('plan', '?floor=22&type=duplex', { decodeImage(image) {
+    return new Promise(resolve => pending.set(image.getAttribute('src'), resolve));
+  } });
+  const finish = async floor => {
+    for (const file of result.get(`plans[${floor}].slice(0, 2)`)) pending.get('assets/plans/' + file)();
+    await new Promise(setImmediate);
+  };
+  await finish(22);
+  const transition = result.get('switchDuplexFloor(23)');
+  assert.equal(result.w.document.querySelector('#plan-outline').dataset.floor, '22');
+  const cancelled = result.get('switchDuplexFloor(22)');
+  await cancelled;
+  await finish(23);
+  await transition;
+  assert.equal(result.w.document.querySelector('#plan-outline').dataset.floor, '22');
+  await result.get('switchDuplexFloor(23)');
+  assert.equal(result.w.document.querySelector('#plan-outline').dataset.floor, '23');
+  result.w.close();
+});
+
+test('every residence opens directly on mobile and through Explore on desktop', async () => {
   const data = load('plan', '?floor=23');
   const plans = data.get('plans'), drawings = data.get('unitDrawings');
   for (const mobile of [false, true]) {
@@ -269,6 +342,7 @@ test('every residence opens directly on mobile and through Explore on desktop', 
           assert.equal(button.hidden, mobile, `Unit ${unit}`);
           assert.equal(result.get('selectedArea'), area);
           if (!mobile) button.click();
+          await new Promise(setImmediate);
           if (!drawings[unit]) {
             const dialog = result.w.document.querySelector('#mobile-image-viewer');
             assert.equal(dialog.open, true);
@@ -410,6 +484,10 @@ test('preview serves clean URLs with security headers, blocks private paths and 
       assert.equal(response.headers.get('access-control-allow-origin'), null);
       await response.arrayBuffer();
     }
+    const planAsset = await fetch(base + '/assets/plans/optimized/23_2D.webp');
+    assert.equal(planAsset.status, 200);
+    assert.equal(planAsset.headers.get('cache-control'), 'public, max-age=3600');
+    await planAsset.arrayBuffer();
     for (const route of ['/.env', '/.git/config', '/tools/preview.py', '/source/hero-reference.tif', '/assets/', '/%2e%2e%5c.env']) {
       const response = await fetch(base + route);
       assert.equal(response.status, 404, route); await response.text();
