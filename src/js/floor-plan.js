@@ -158,7 +158,7 @@ function addUnitLabel(parent, area, points, unitNumber) {
 
 function updateAreaRows() {
   const area = hoveredArea ?? focusedArea ?? selectedArea;
-  exploreButton.hidden = selectedArea === null;
+  exploreButton.hidden = mobilePlanLayout.matches || selectedArea === null;
   for (const [name, {row, value, hotspot, group, carpet}] of areaRows) {
     const selected = name === selectedArea;
     row.classList.toggle('on', name === area);
@@ -172,7 +172,7 @@ function updateAreaRows() {
   }
 }
 
-exploreButton.addEventListener('click', () => {
+function openSelectedResidence() {
   if (selectedArea === null) return;
   if (!unitDrawings[getPlanUnitNumber(floor, selectedArea)]) {
     const points = areaRows.get(selectedArea).points;
@@ -193,7 +193,8 @@ exploreButton.addEventListener('click', () => {
   next.set('area', selectedArea);
   if (unit === 'm') next.set('unit', unit);
   location.href = 'gallery?' + next;
-});
+}
+exploreButton.addEventListener('click', openSelectedResidence);
 mobilePlanLayout.addEventListener('change', () => {
   hoveredArea = null;
   focusedArea = null;
@@ -267,20 +268,22 @@ function renderPlan() {
     hotspot.setAttribute('points', points);
     hotspot.setAttribute('role', 'button');
     hotspot.setAttribute('tabindex', '0');
-    hotspot.setAttribute('aria-label', isEastDuplex
+    hotspot.setAttribute('aria-label', isEastDuplex && !mobilePlanLayout.matches
       ? unitName + ' duplex, ' + (floor === 22 ? 'lower' : 'upper') + ' level. Double click to switch levels'
       : isCombinedWest ? unitName + ', combined flat, two 3 BHK units' : unitName);
     hotspot.setAttribute('aria-pressed', 'false');
     hotspot.addEventListener('pointerenter', event => {
-      if (event.pointerType === 'touch') return;
+      if (mobilePlanLayout.matches || event.pointerType === 'touch') return;
       hoveredArea = area;
       updateAreaRows();
     });
     hotspot.addEventListener('pointerleave', () => {
+      if (mobilePlanLayout.matches) return;
       if (hoveredArea === area) hoveredArea = null;
       updateAreaRows();
     });
     hotspot.addEventListener('focus', () => {
+      if (mobilePlanLayout.matches) return;
       if (!hotspot.matches(':focus-visible')) return;
       focusedArea = area;
       updateAreaRows();
@@ -293,6 +296,14 @@ function renderPlan() {
     let lastTouch = 0;
     hotspot.addEventListener('pointerdown', event => { pointerType = event.pointerType; });
     hotspot.addEventListener('click', event => {
+      // Phones and tablets open on the first tap; desktop keeps selection
+      // previews and its separate Explore action, including duplex switching.
+      if (mobilePlanLayout.matches) {
+        selectedArea = area;
+        updateAreaRows();
+        openSelectedResidence();
+        return;
+      }
       if (hasEastDuplex && area === 'East') {
         const now = performance.now();
         const switchLevel = event.detail >= 2 || event.detail === 0 && selectedArea === 'East'
@@ -329,7 +340,7 @@ function renderPlan() {
       row.append(name, value);
     }
     row.addEventListener('click', () => {
-      if (hasEastDuplex && area === 'East' && selectedArea === 'East') {
+      if (!mobilePlanLayout.matches && hasEastDuplex && area === 'East' && selectedArea === 'East') {
         switchDuplexFloor(floor === 22 ? 23 : 22);
       } else {
         hotspot.dispatchEvent(new MouseEvent('click'));

@@ -13,9 +13,11 @@ const scripts = { tower: 'viewer', plan: 'floor-plan', gallery: 'gallery' };
 
 function load(page, query = '', { mobile = false } = {}) {
   const errors = [];
+  const navigationAttempts = [];
   const console = new VirtualConsole();
   console.on('jsdomError', error => {
-    if (!error.message.includes('navigation')) errors.push(error);
+    if (error.message.includes('navigation')) navigationAttempts.push(error);
+    else errors.push(error);
   });
   const dom = new JSDOM(fs.readFileSync(path.join(root, pages[page] + '.html'), 'utf8'), {
     url: 'https://example.test/' + pages[page] + query,
@@ -34,7 +36,7 @@ function load(page, query = '', { mobile = false } = {}) {
   for (const script of ['plan-data', scripts[page], 'site-ui']) {
     vm.runInContext(fs.readFileSync(path.join(root, 'src/js/' + script + '.js'), 'utf8'), dom.getInternalVMContext());
   }
-  return { w, dom, errors, get: expression => vm.runInContext(expression, dom.getInternalVMContext()) };
+  return { w, dom, errors, navigationAttempts, get: expression => vm.runInContext(expression, dom.getInternalVMContext()) };
 }
 
 test('all floors, residence modes, unit links and invalid URLs initialize safely', () => {
@@ -246,7 +248,7 @@ test('duplex level switching updates unit labels without reloading', () => {
   result.w.close();
 });
 
-test('every residence shows Explore after a list or drawing selection on mobile and desktop', () => {
+test('every residence opens directly on mobile and through Explore on desktop', () => {
   const data = load('plan', '?floor=23');
   const plans = data.get('plans'), drawings = data.get('unitDrawings');
   for (const mobile of [false, true]) {
@@ -264,9 +266,10 @@ test('every residence shows Explore after a list or drawing selection on mobile 
             const hotspot = result.w.document.querySelector(`.plan-area[aria-label^="Unit ${unit}"]`);
             hotspot.dispatchEvent(new result.w.MouseEvent('click', { bubbles: true, detail: 1 }));
           }
-          assert.equal(button.hidden, false, `Unit ${unit}`);
+          assert.equal(button.hidden, mobile, `Unit ${unit}`);
+          assert.equal(result.get('selectedArea'), area);
+          if (!mobile) button.click();
           if (!drawings[unit]) {
-            button.click();
             const dialog = result.w.document.querySelector('#mobile-image-viewer');
             assert.equal(dialog.open, true);
             assert.equal(dialog.getAttribute('aria-label'), `Unit ${unit} furnished plan`);
@@ -275,13 +278,41 @@ test('every residence shows Explore after a list or drawing selection on mobile 
             dialog.querySelector('button').click();
             assert.equal(dialog.open, false);
             assert.equal(result.w.document.documentElement.classList.contains('mobile-image-open'), false);
+          } else {
+            assert.equal(result.navigationAttempts.length, 1, `Unit ${unit} opens its gallery`);
           }
+          assert.deepEqual(result.errors, []);
           result.w.close();
         }
       }
     }
   }
   data.w.close();
+});
+
+test('mobile hover never reveals a residence or changes the drawing DOM', () => {
+  for (const floor of [9, 16, 22, 23]) {
+    const { w } = load('plan', `?floor=${floor}`, { mobile: true });
+    const observer = new w.MutationObserver(() => {});
+    observer.observe(w.document.querySelector('.stage'), { attributes: true, childList: true, subtree: true });
+    for (const hotspot of w.document.querySelectorAll('.plan-area')) {
+      for (const pointerType of ['mouse', 'pen', 'touch']) {
+        for (const type of ['pointerenter', 'pointerleave']) {
+          const event = new w.Event(type);
+          Object.assign(event, { pointerType });
+          hotspot.dispatchEvent(event);
+        }
+      }
+    }
+    assert.equal(w.document.querySelectorAll('.plan-reveal.is-active').length, 0);
+    assert.equal(observer.takeRecords().length, 0);
+    observer.disconnect();
+    w.close();
+  }
+  const { w } = load('plan', '?floor=23');
+  w.document.querySelector('.plan-area').dispatchEvent(new w.Event('pointerenter'));
+  assert.equal(w.document.querySelectorAll('.plan-reveal.is-active').length, 1);
+  w.close();
 });
 
 test('mobile unit numbers use compact vertical side labels without callout lines', () => {

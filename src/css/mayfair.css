@@ -775,12 +775,18 @@
   .plan-page .plan-console .unit-option > strong, .plan-page .plan-console .area-label-group { grid-row: 1; line-height: 18px; }
   .plan-page .plan-console .area-label-group small { display: none; }
   .plan-page .plan-console .unit-option .home-area { grid-row: 2; justify-self: start; margin: 0; text-align: left; line-height: 16px; font-variant-numeric: tabular-nums; }
-  /* Reserve the action's space before selection so revealing a residence
-     never moves the drawing beneath the pointer or finger. */
-  .plan-page .plan-console #explore-floor-render { height: 44px; min-height: 44px; }
-  .plan-page .plan-console #explore-floor-render[hidden] { display: flex; visibility: hidden; pointer-events: none; }
-  :root:not(.site-focus-mode) .plan-page.stage .plan-paper { padding-bottom: 0; }
-  .plan-page .plan-compass { top: 8px; left: 8px; bottom: auto; width: 40px; }
+  .plan-page .plan-console #explore-floor-render,
+  .plan-page .plan-console #explore-floor-render[hidden] { display: none; }
+  /* Keep the drawing in one fixed grid cell. Its controls have their own
+     top gutter, and hover never changes the mobile reveal or stroke width. */
+  :root:not(.site-focus-mode) .plan-page.stage .plan-paper { align-self: stretch; display: grid; padding: 56px 0 0; }
+  :root:not(.site-focus-mode) #plan-image { height: 100%; min-height: 300px; aspect-ratio: 2600 / 2320; }
+  .plan-page .plan-compass { position: fixed; z-index: 3; top: calc(max(12px, env(safe-area-inset-top)) - 4px); left: max(8px, env(safe-area-inset-left)); bottom: auto; width: 52px; height: 52px; }
+  .site-focus-mode .site-fullscreen[data-view="plan"] { top: max(12px, env(safe-area-inset-top)); bottom: auto; }
+  .plan-page .plan-furnishing, .plan-page .plan-tint { transition: none; }
+  .plan-page .plan-area, .plan-page .plan-reveal.is-active .plan-area,
+  .plan-page .plan-reveal.is-duplex .plan-area,
+  .plan-page .plan-reveal.is-duplex.is-active .plan-area { stroke-width: 2.5px; }
   .plan-page .plan-unit-label text { font-size: 90px; font-weight: 600; paint-order: stroke; stroke: #17343b; stroke-width: 8px; stroke-linejoin: round; }
   .plan-page .plan-unit-prefix { display: none; }
 }
