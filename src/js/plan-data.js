@@ -91,9 +91,6 @@ function getPlanUnitDirection(area) {
 
 const towerFloorLevels = Array.from({ length: 15 }, (_, index) => 23 - index);
 const referencePlanFloor = 19;
-const unit2006Measurements = [
-  ['199.86', '2,151'], ['17.67', '190'], ['2.46', '26'], ['219.99', '2,368']
-];
 
 const unitDrawings = {
   1901: ['19 NC.png', '3.5 BHK'],
@@ -102,34 +99,69 @@ const unitDrawings = {
   2001: ['20NC.png', '1.5 BHK'],
   2003: ['20EC.png', '5.5 BHK'],
   2101: ['21 NC.png', '3.5 BHK'],
-  2207: ['22 WC.png', '3 BHK', 'Combined 3 BHK + 3 BHK'],
+  2207: ['22 WC.png', '3 BHK', '4 BHK West'],
   2201: ['22 NC.png', '3.5 BHK'],
   2203: ['22EC.png', '6 BHK Lower Dublex', '6 BHK duplex · lower level'],
   2205: ['22SC.png', '4.5 BHK'],
   // Use existing shared cutsections where Floor 23 has no separate export.
-  2307: ['20WC.png', '3 BHK', null, true],
+  2307: ['20WC.png', '3 BHK', '4 BHK West', true],
   2301: ['22 NC.png', '3.5 BHK', null, true],
   2303: ['23EC.png', '6 BHK Upper Dublex', '6 BHK duplex · upper level'],
   2305: ['22SC.png', '4.5 BHK', null, true]
 };
 
-const duplexMeasurements = [
-  ['352.14', '3,790'], ['26.77', '288'], ['3.29', '35'], ['382.20', '4,114']
-];
-// Midpoints of the 3.5 and 5.5 BHK areas, rounded before summing.
-const estimatedFourHalfMeasurements = [
-  ['159.87', '1,721'], ['17.22', '185'], ['2.98', '32'], ['180.07', '1,938']
-];
-const measurements = {
-  '1.5 BHK.png': [['63.57', '684'], ['10.98', '118'], ['4.60', '50'], ['79.15', '852']],
-  '3 BHK.png': [['85.81', '924'], ['15.73', '169'], ['2.33', '25'], ['103.87', '1,118']],
-  '3.5 BHK.png': [['123.35', '1,328'], ['15.72', '169'], ['3.18', '34'], ['142.25', '1,531']],
-  '4.5 BHK.png': estimatedFourHalfMeasurements,
-  '4.5 BHK 20th floor transparent.png': unit2006Measurements,
-  '5.5 BHK.png': [['196.39', '2,114'], ['18.71', '201'], ['2.77', '30'], ['217.87', '2,345']],
-  '6 BHK Lower Dublex.png': duplexMeasurements,
-  '6 BHK Upper Dublex.png': duplexMeasurements
-};
+// Latest annotated area schedules, keyed by the primary residence number.
+// Each row contains the supplied square metres and square feet in the order
+// carpet area, balcony, dry balcony and total carpet area.
+const unitMeasurements = Object.fromEntries([
+  // 1.5 BHK on floors 12, 16 and 20
+  [[1201, 1601, 2001],
+    [['63.57', '684'], ['10.98', '118'], ['4.60', '50'], ['79.15', '852']]],
+  // 5.5 BHK East
+  [[903, 1003, 1103, 1303, 1403, 1503, 1703, 1903, 2003],
+    [['196.39', '2,114'], ['18.71', '201'], ['2.77', '30'], ['217.87', '2,345']]],
+  // 3.5 BHK North
+  [[901, 1001, 1101, 1301, 1701, 1901, 2101, 2201, 2301],
+    [['123.35', '1,328'], ['15.72', '169'], ['3.18', '34'], ['142.25', '1,531']]],
+  // 3 BHK on floors 14, 15 and 18
+  [[1401, 1501, 1801],
+    [['85.81', '924'], ['15.73', '169'], ['2.33', '25'], ['103.87', '1,118']]],
+  // 3 BHK refuge
+  [[1207],
+    [['106.25', '1,144'], ['11.11', '120'], ['2.74', '29'], ['120.10', '1,293']]],
+  // 3 BHK on floor 10
+  [[1006, 1007],
+    [['89.94', '968'], ['6.38', '69'], ['2.75', '30'], ['99.07', '1,066']]],
+  // 4.5 BHK refuge on floor 20
+  [[2006],
+    [['199.86', '2,151'], ['17.67', '190'], ['2.46', '26'], ['219.99', '2,368']]],
+  // 4.5 BHK South
+  [[2205, 2305],
+    [['169.38', '1,823'], ['26.14', '281'], ['2.76', '30'], ['198.28', '2,134']]],
+  // 4 BHK West
+  [[2207, 2307],
+    [['182.93', '1,969'], ['12.93', '139'], ['3.07', '33'], ['198.93', '2,141']]],
+  // Duplex East (2203/2204/2303), one residence across both levels
+  [[2203, 2303],
+    [['352.14', '3,790'], ['26.77', '288'], ['3.29', '35'], ['382.20', '4,114']]]
+].flatMap(([numbers, values]) => numbers.map(number => [number, values])));
+
+const measurementLabels = ['Carpet area', 'Balcony', 'Dry balcony', 'Total carpet area'];
+
+function formatAreaMeasurement([metres, feet], unit) {
+  return unit === 'm' ? metres + ' m²' : feet + ' ft²';
+}
+
+function renderAreaMeasurements(list, values, unit) {
+  list.replaceChildren();
+  values?.forEach((measurement, index) => {
+    const label = document.createElement('dt');
+    const value = document.createElement('dd');
+    label.textContent = measurementLabels[index];
+    value.textContent = formatAreaMeasurement(measurement, unit);
+    list.append(label, value);
+  });
+}
 // Optimized copies of the supplied {floor}_Floorplan.png and {floor}_2D.png pairs.
 const plans = {
   9: ['optimized/9_Floorplan.webp', 'optimized/9_2D.webp', ['North', 'East']],

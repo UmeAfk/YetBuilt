@@ -2,7 +2,7 @@
 
 // Shared image viewer. All content is trusted local media or DOM built
 // from the supplied plan geometry; no HTML strings are injected.
-function openImageView({ src, alt, svg, mobileOnly = false }) {
+function openImageView({ src, alt, svg, mobileOnly = false, details }) {
   let dialog = document.querySelector('#mobile-image-viewer');
   if (!dialog) {
     dialog = document.createElement('dialog');
@@ -32,7 +32,10 @@ function openImageView({ src, alt, svg, mobileOnly = false }) {
   const media = svg || new Image();
   if (!svg) { media.src = src; media.alt = alt; }
   else { media.setAttribute('role', 'img'); media.setAttribute('aria-label', alt); }
-  dialog.querySelector('.mobile-image-content').replaceChildren(media);
+  const content = dialog.querySelector('.mobile-image-content');
+  content.classList.toggle('has-details', Boolean(details));
+  content.replaceChildren(media);
+  if (details) content.append(details);
   document.documentElement.classList.add('mobile-image-open');
   if (!dialog.open) dialog.showModal();
   dialog.querySelector('button').focus();

@@ -247,6 +247,67 @@ test('measurement preference survives navigation in both directions', () => {
   }
 });
 
+test('only the latest annotated unit areas appear in plans, galleries and furnished views', async () => {
+  const expected = new Map();
+  for (const [numbers, values] of [
+    [[1201, 1601, 2001], ['63.57/684', '10.98/118', '4.60/50', '79.15/852']],
+    [[903, 1003, 1103, 1303, 1403, 1503, 1703, 1903, 2003], ['196.39/2,114', '18.71/201', '2.77/30', '217.87/2,345']],
+    [[901, 1001, 1101, 1301, 1701, 1901, 2101, 2201, 2301], ['123.35/1,328', '15.72/169', '3.18/34', '142.25/1,531']],
+    [[1401, 1501, 1801], ['85.81/924', '15.73/169', '2.33/25', '103.87/1,118']],
+    [[1207], ['106.25/1,144', '11.11/120', '2.74/29', '120.10/1,293']],
+    [[1006, 1007], ['89.94/968', '6.38/69', '2.75/30', '99.07/1,066']],
+    [[2006], ['199.86/2,151', '17.67/190', '2.46/26', '219.99/2,368']],
+    [[2205, 2305], ['169.38/1,823', '26.14/281', '2.76/30', '198.28/2,134']],
+    [[2207, 2307], ['182.93/1,969', '12.93/139', '3.07/33', '198.93/2,141']],
+    [[2203, 2303], ['352.14/3,790', '26.77/288', '3.29/35', '382.20/4,114']]
+  ]) {
+    for (const number of numbers) expected.set(number, values.map(value => value.split('/')));
+  }
+  const data = load('plan', '?floor=23');
+  const plans = data.get('plans'), drawings = data.get('unitDrawings');
+  assert.equal(Object.keys(data.get('unitMeasurements')).length, expected.size);
+  for (const [floor, plan] of Object.entries(plans)) {
+    for (const area of plan[2]) {
+      const number = data.get(`getPlanUnitNumber(${floor}, ${JSON.stringify(area)})`);
+      const label = data.get(`getPlanUnitLabel(${floor}, ${JSON.stringify(area)})`);
+      const values = expected.get(number);
+      for (const [unit, index, suffix] of [['ft', 1, ' ft²'], ['m', 0, ' m²']]) {
+        const query = `?floor=${floor}&area=${area}&unit=${unit}`;
+        const result = load('plan', query);
+        const row = [...result.w.document.querySelectorAll('.unit-option')]
+          .find(option => option.querySelector('strong').textContent === 'Unit ' + label);
+        const formatted = values?.map(value => value[index] + suffix) ?? [];
+        assert.equal(row.querySelector('.home-area').textContent, formatted[0] ?? '—', label);
+        if (drawings[number]) {
+          const gallery = load('gallery', query);
+          const panel = gallery.w.document.querySelector('#gallery-dimensions');
+          assert.equal(panel.hidden, !values, label);
+          assert.deepEqual([...panel.querySelectorAll('dd')].map(node => node.textContent), formatted, label);
+          if ([2203, 2303].includes(number)) {
+            assert.equal(panel.querySelector('h2').textContent, 'Combined duplex area');
+            assert.equal(row.querySelector('.home-area').title, 'Combined duplex carpet area for both levels');
+          }
+          if ([2207, 2307].includes(number)) {
+            assert.match(gallery.w.document.querySelector('#gallery-title').textContent, /^4 BHK West/);
+            gallery.w.document.querySelector('[data-step="1"]').click();
+            assert.equal(gallery.w.document.querySelector('#gallery-title').textContent, '3 BHK · Reference dimensions');
+          }
+          gallery.w.close();
+        } else {
+          result.w.document.querySelector('#explore-floor-render').click();
+          await new Promise(setImmediate);
+          const dialog = result.w.document.querySelector('#mobile-image-viewer');
+          assert.ok(dialog?.open, label);
+          assert.equal(Boolean(dialog.querySelector('.residence-measurements')), Boolean(values), label);
+          assert.deepEqual([...dialog.querySelectorAll('dd')].map(node => node.textContent), formatted, label);
+        }
+        result.w.close();
+      }
+    }
+  }
+  data.w.close();
+});
+
 test('tour is unloaded on close and can be reopened', () => {
   const { w } = load('gallery', '?floor=19&area=East');
   const doc = w.document;

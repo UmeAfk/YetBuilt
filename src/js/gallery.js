@@ -11,8 +11,6 @@ const interiors = [
   ['07', 'Children’s room']
 ];
 
-const measurementLabels = ['RERA carpet', 'Balcony', 'Dry balcony', 'Total carpet area'];
-
 const params = new URLSearchParams(location.search);
 normalizePlanRequest(params);
 const requestedFloor = Number(params.get('floor'));
@@ -29,14 +27,14 @@ if (!unitDrawings[unitNumber]) {
   location.replace('floor-plan?' + planParams);
   return;
 }
-const isCombinedWest = floor === 22 && area === 'West';
+const isWestReference = [2207, 2307].includes(unitNumber);
 const [cutsectionFile, dimensionName, customLabel, sharedCutsection] = unitDrawings[unitNumber];
 const dimensionFile = dimensionName + '.png';
 const residenceLabel = customLabel ?? dimensionName;
 const collections = {
   cutsection: [
     ['assets/cutsection/' + cutsectionFile, residenceLabel + (sharedCutsection ? ' · Shared cutsection' : ' · Cutsection')],
-    ['assets/dimensions/' + dimensionFile, isCombinedWest ? '3 BHK · Dimensions per flat' : residenceLabel + ' · Dimensions']
+    ['assets/dimensions/' + dimensionFile, isWestReference ? '3 BHK · Reference dimensions' : residenceLabel + ' · Dimensions']
   ],
   interiors
 };
@@ -61,7 +59,10 @@ const tourDialog = document.querySelector('#gallery-tour-dialog');
 const tourFrame = document.querySelector('#gallery-tour-frame');
 const tourLoading = document.querySelector('#gallery-tour-loading');
 const dimensionPanel = document.querySelector('#gallery-dimensions');
-const dimensionScope = document.querySelector('#dimension-scope');
+if ([2203, 2303].includes(unitNumber)) {
+  dimensionPanel.querySelector('h2').textContent = 'Combined duplex area';
+  dimensionPanel.setAttribute('aria-label', 'Combined duplex area measurements');
+}
 const dimensionValues = document.querySelector('#dimension-values');
 const dimensionUnitButtons = dimensionPanel.querySelectorAll('[data-dimension-unit]');
 const motionHint = document.querySelector('#cutsection-motion-hint');
@@ -273,24 +274,12 @@ function photoSource(id, thumbnail = false) {
 }
 
 function updateMeasurements() {
-  const values = category === 'cutsection' ? measurements[dimensionFile] : null;
+  const values = category === 'cutsection' ? unitMeasurements[unitNumber] : null;
   dimensionPanel.hidden = !values;
-  const scope = values && isCombinedWest ? 'Per 3 BHK flat'
-    : values === duplexMeasurements ? 'Combined duplex measurements'
-    : values === estimatedFourHalfMeasurements ? 'Estimated areas' : '';
-  dimensionScope.textContent = scope;
-  dimensionScope.hidden = !scope;
-  dimensionValues.replaceChildren();
+  renderAreaMeasurements(dimensionValues, values, dimensionUnit);
   if (!values) return;
   dimensionUnitButtons.forEach(button => {
     button.setAttribute('aria-pressed', String(button.dataset.dimensionUnit === dimensionUnit));
-  });
-  values.forEach(([metres, feet], index) => {
-    const label = document.createElement('dt');
-    const value = document.createElement('dd');
-    label.textContent = measurementLabels[index];
-    value.textContent = dimensionUnit === 'm' ? metres + ' m²' : feet + ' ft²';
-    dimensionValues.append(label, value);
   });
 }
 

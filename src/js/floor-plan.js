@@ -202,7 +202,7 @@ function updateAreaRows() {
     group.classList.toggle('is-active', name === area);
     row.setAttribute('aria-pressed', String(selected));
     hotspot.setAttribute('aria-pressed', String(selected));
-    value.textContent = carpet ? (unit === 'm' ? carpet[0] + ' m²' : carpet[1] + ' ft²') : '—';
+    value.textContent = carpet ? formatAreaMeasurement(carpet, unit) : '—';
   }
   for (const button of unitButtons) {
     button.setAttribute('aria-pressed', String(button.dataset.unit === unit));
@@ -226,7 +226,19 @@ async function openSelectedResidence() {
     addSvg(clip, 'polygon', { points });
     const image = addSvg(svg, 'image', { 'clip-path': `url(#${clipId})` });
     placePlanImage(image, floor, plans[floor][1]);
-    openImageView({ svg, alt: `Unit ${getPlanUnitLabel(floor, selectedArea)} furnished plan` });
+    const unitLabel = getPlanUnitLabel(floor, selectedArea);
+    const measurements = unitMeasurements[getPlanUnitNumber(floor, selectedArea)];
+    let details;
+    if (measurements) {
+      details = document.createElement('section');
+      details.className = 'residence-measurements';
+      const heading = document.createElement('h2');
+      heading.textContent = 'Unit ' + unitLabel + ' · Area';
+      const list = document.createElement('dl');
+      renderAreaMeasurements(list, measurements, unit);
+      details.append(heading, list);
+    }
+    openImageView({ svg, alt: `Unit ${unitLabel} furnished plan`, details });
     return;
   }
   const next = new URLSearchParams(returnParams);
@@ -293,7 +305,7 @@ function renderPlan() {
     }
     const value = document.createElement('span');
     value.className = 'home-area';
-    if (isCombinedWest) value.title = 'Carpet area calculated from two 3 BHK flats';
+    if (isEastDuplex) value.title = 'Combined duplex carpet area for both levels';
     areaList.append(row);
 
     const points = planAreaOverrides[floor]?.[area] ?? ((floor === 20 && floor20Areas[area]) || planAreas[area]);
@@ -319,7 +331,7 @@ function renderPlan() {
     hotspot.setAttribute('tabindex', '0');
     hotspot.setAttribute('aria-label', isEastDuplex && !mobilePlanLayout.matches
       ? unitName + ' duplex, ' + (floor === 22 ? 'lower' : 'upper') + ' level. Double click to switch levels'
-      : isCombinedWest ? unitName + ', combined flat, two 3 BHK units' : unitName);
+      : isCombinedWest ? unitName + ', combined residence, 4 BHK West' : unitName);
     hotspot.setAttribute('aria-pressed', 'false');
     hotspot.addEventListener('pointerenter', event => {
       if (mobilePlanLayout.matches || event.pointerType === 'touch') return;
@@ -395,12 +407,7 @@ function renderPlan() {
         hotspot.dispatchEvent(new MouseEvent('click'));
       }
     });
-    const drawing = unitDrawings[unitNumber];
-    const areaMeasurement = drawing && measurements[drawing[1] + '.png']?.[0];
-    const [metres, feet] = areaMeasurement ?? [];
-    const carpet = !areaMeasurement ? null : isCombinedWest
-      ? [(Number(metres) * 2).toFixed(2), (Number(feet.replaceAll(',', '')) * 2).toLocaleString('en-US')]
-      : [metres, feet];
+    const carpet = unitMeasurements[unitNumber]?.[0];
     areaRows.set(area, {row, value, hotspot, group, carpet, points});
   }
   if (!combinedMode && !duplexMode) {
