@@ -407,6 +407,9 @@
 .plan-unit-label rect { fill: #17343b; fill-opacity: .94; stroke: var(--unit-color); stroke-width: 2; }
 .plan-unit-label text { fill: #fff; font-family: var(--font); font-size: 44px; font-weight: 650; text-anchor: middle; }
 .plan-unit-leader { fill: none; stroke: var(--unit-color); stroke-width: 1.5; vector-effect: non-scaling-stroke; }
+.plan-owner-label { --unit-color: #acb8ba; }
+.plan-owner-label text, .plan-long-label text { font-size: 36px; }
+.plan-long-label .plan-unit-prefix { display: none; }
 @media (max-width: 600px) {
   .plan-unit-label text { font-size: 92px; }
   .plan-unit-label rect { y: -72px; height: 144px; }
@@ -779,6 +782,7 @@
   .plan-page .plan-console .unit-option::before { grid-row: 1; align-self: center; }
   .plan-page .plan-console .unit-option > strong, .plan-page .plan-console .area-label-group { grid-row: 1; line-height: 18px; }
   .plan-page .plan-console .area-label-group small { display: none; }
+  .plan-page .plan-console .plan-long-unit-name { font-size: clamp(11px, 3vw, 14px); white-space: nowrap; }
   .plan-page .plan-console .unit-option .home-area { grid-row: 2; justify-self: start; margin: 0; text-align: left; line-height: 16px; font-variant-numeric: tabular-nums; }
   .plan-page .plan-console #explore-floor-render,
   .plan-page .plan-console #explore-floor-render[hidden] { display: none; }
@@ -793,5 +797,6 @@
   .plan-page .plan-reveal.is-duplex .plan-area,
   .plan-page .plan-reveal.is-duplex.is-active .plan-area { stroke-width: 2.5px; }
   .plan-page .plan-unit-label text { font-size: 90px; font-weight: 600; paint-order: stroke; stroke: #17343b; stroke-width: 8px; stroke-linejoin: round; }
+  .plan-page .plan-owner-label text, .plan-page .plan-long-label text { font-size: 70px; }
   .plan-page .plan-unit-prefix { display: none; }
 }

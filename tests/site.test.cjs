@@ -52,11 +52,11 @@ test('all floors, residence modes, unit links and invalid URLs initialize safely
       if (file?.startsWith('assets/')) assert.ok(fs.existsSync(path.join(root, file)), file);
     }
     if (page === 'plan') {
-      const labels = [...result.w.document.querySelectorAll('.plan-unit-label text')].map(node => node.textContent);
+      const labels = [...result.w.document.querySelectorAll('.plan-reveal .plan-unit-label text')].map(node => node.textContent);
       const rows = [...result.w.document.querySelectorAll('.unit-option strong')].map(node => node.textContent);
       assert.deepEqual(labels, rows);
       assert.ok(labels.length > 0);
-      assert.ok(labels.every(label => /^Unit \d+$/.test(label)));
+      assert.ok(labels.every(label => /^Unit \d+(?:\/\d+)*$/.test(label)));
     }
     result.w.close(); count++;
   };
@@ -77,14 +77,28 @@ test('all floors, residence modes, unit links and invalid URLs initialize safely
 
 test('architectural unit numbers, including split west residences, stay visible', () => {
   const expected = {
-    9: [901, 903], 10: [1001, 1003, 1006, 1007], 11: [1101, 1103], 12: [1201, 1207],
-    13: [1301, 1303], 14: [1401, 1403], 15: [1501, 1503], 16: [1601], 17: [1701, 1703],
-    18: [1801], 19: [1901, 1903], 20: [2001, 2003, 2006], 21: [2101],
-    22: [2201, 2203, 2205, 2207], 23: [2301, 2303, 2305, 2307]
+    9: ['901/02', '903/04'], 10: ['1001/02', '1003/04', '1006', '1007'],
+    11: ['1101/02', '1103/04'], 12: ['1201', '1207'],
+    13: ['1301/02', '1303/04'], 14: ['1401/02', '1403/04'],
+    15: ['1501/02', '1503/04'], 16: ['1601'], 17: ['1701/02', '1703/04'],
+    18: ['1801/02'], 19: ['1901/02', '1903/04'], 20: ['2001', '2003/04', '2006/07'],
+    21: ['2101/02'], 22: ['2201/02', '2203/04/2303', '2205/06', '2207/08'],
+    23: ['2301/02', '2303', '2305', '2307']
+  };
+  const owners = {
+    9: [905, 907, 906], 10: [1005], 11: [1105, 1107, 1106],
+    12: [1205, 1206, 1203, 1204], 13: [1305, 1307, 1306],
+    14: [1405, 1407, 1406], 15: [1505, 1507, 1506],
+    16: [1604, 1606, 1605, 1603], 17: [1705, 1707, 1706],
+    18: [1805, 1807, 1806, 1803, 1804], 19: [1905, 1906],
+    20: [2005], 21: [2105, 2106, 2103, 2104], 22: [], 23: []
   };
   for (const [floor, numbers] of Object.entries(expected)) {
     const result = load('plan', '?floor=' + floor);
-    assert.deepEqual([...result.w.document.querySelectorAll('.plan-unit-label text')].map(node => Number(node.textContent.replace('Unit ', ''))), numbers);
+    assert.deepEqual([...result.w.document.querySelectorAll('.plan-reveal .plan-unit-label text')].map(node => node.textContent), numbers.map(number => 'Unit ' + number));
+    assert.deepEqual([...result.w.document.querySelectorAll('.plan-owner-label text')].map(node => node.textContent), owners[floor].map(number => number + ' (Owner)'));
+    assert.equal(result.w.document.querySelectorAll('.plan-area').length, numbers.length);
+    assert.equal(result.w.document.querySelectorAll('.unit-option').length, numbers.length);
     const image = result.w.document.querySelector('#plan-outline');
     const left = Number(image.getAttribute('x'));
     const right = left + Number(image.getAttribute('width'));
@@ -92,7 +106,7 @@ test('architectural unit numbers, including split west residences, stay visible'
     const bottom = top + Number(image.getAttribute('height'));
     for (const label of result.w.document.querySelectorAll('.plan-unit-label')) {
       const [x, y] = label.getAttribute('transform').match(/[\d.]+/g).map(Number);
-      const direction = label.parentElement.dataset.area;
+      const direction = label.dataset.area;
       if (direction === 'west') assert.ok(x + 180 < left);
       if (direction === 'east') assert.ok(x - 180 > right);
       if (direction === 'north') assert.ok(y + 72 < top);
@@ -102,6 +116,17 @@ test('architectural unit numbers, including split west residences, stay visible'
       assert.ok(y - 72 >= 80 && y + 72 <= 2600);
     }
     result.w.close();
+  }
+  for (const [query, name] of [
+    ['?floor=19&area=North', '1901/02'],
+    ['?floor=20&area=West', '2006/07'],
+    ['?floor=22&type=combined', '2207/08'],
+    ['?floor=22&type=duplex', '2203/04/2303'],
+    ['?floor=23&type=duplex', '2303']
+  ]) {
+    const { w } = load('gallery', query);
+    assert.equal(w.document.querySelector('#gallery-floor').textContent, 'Unit ' + name);
+    w.close();
   }
 });
 
@@ -281,7 +306,7 @@ test('duplex level switching updates unit labels without reloading', async () =>
   assert.equal(result.w.document.querySelector('.plan-unit-label text').textContent, 'Unit 2303');
   result.w.document.querySelector('.unit-option').click();
   await new Promise(setImmediate);
-  assert.equal(result.w.document.querySelector('.plan-unit-label text').textContent, 'Unit 2203');
+  assert.equal(result.w.document.querySelector('.plan-unit-label text').textContent, 'Unit 2203/04/2303');
   result.w.close();
 });
 
@@ -365,13 +390,14 @@ test('every residence opens directly on mobile and through Explore on desktop', 
         for (const area of plan[2]) {
           const result = load('plan', `?floor=${floor}`, { mobile });
           const unit = result.get(`getPlanUnitNumber(${floor}, ${JSON.stringify(area)})`);
+          const label = result.get(`getPlanUnitLabel(${floor}, ${JSON.stringify(area)})`);
           const button = result.w.document.querySelector('#explore-floor-render');
           assert.equal(button.hidden, true);
           if (selection === 'list') {
-            const row = [...result.w.document.querySelectorAll('.unit-option')].find(row => row.querySelector('strong').textContent === `Unit ${unit}`);
+            const row = [...result.w.document.querySelectorAll('.unit-option')].find(row => row.querySelector('strong').textContent === `Unit ${label}`);
             row.click();
           } else {
-            const hotspot = result.w.document.querySelector(`.plan-area[aria-label^="Unit ${unit}"]`);
+            const hotspot = result.w.document.querySelector(`.plan-area[aria-label^="Unit ${label}"]`);
             hotspot.dispatchEvent(new result.w.MouseEvent('click', { bubbles: true, detail: 1 }));
           }
           assert.equal(button.hidden, mobile, `Unit ${unit}`);
@@ -381,7 +407,7 @@ test('every residence opens directly on mobile and through Explore on desktop', 
           if (!drawings[unit]) {
             const dialog = result.w.document.querySelector('#mobile-image-viewer');
             assert.equal(dialog.open, true);
-            assert.equal(dialog.getAttribute('aria-label'), `Unit ${unit} furnished plan`);
+            assert.equal(dialog.getAttribute('aria-label'), `Unit ${label} furnished plan`);
             assert.equal(dialog.querySelector('image').getAttribute('href'), 'assets/plans/' + plan[1]);
             assert.equal(dialog.querySelectorAll('button').length, 1);
             dialog.querySelector('button').click();
@@ -429,11 +455,11 @@ test('mobile unit numbers use compact vertical side labels without callout lines
     const { w } = load('plan', '?floor=' + floor, { mobile: true });
     assert.equal(w.document.querySelector('#plan-image').getAttribute('viewBox'), '600 160 2600 2320');
     for (const label of w.document.querySelectorAll('.plan-unit-label')) {
-      const side = label.parentElement.dataset.area;
+      const side = label.dataset.area;
       assert.equal(label.querySelector('path'), null);
       assert.equal(label.querySelector('rect'), null);
       assert.equal(label.querySelector('text').getAttribute('transform'), ['west', 'east'].includes(side) ? 'rotate(-90)' : null);
-      assert.match(label.textContent, /^Unit \d+$/);
+      assert.match(label.textContent, label.classList.contains('plan-owner-label') ? /^\d+ \(Owner\)$/ : /^Unit \d+(?:\/\d+)*$/);
     }
     w.close();
   }

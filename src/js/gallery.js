@@ -46,7 +46,7 @@ if (params.get('unit') === 'm') backParams.set('unit', 'm');
 if (['combined', 'duplex'].includes(params.get('type'))) backParams.set('type', params.get('type'));
 document.querySelector('#gallery-back').href = 'floor-plan?' + backParams;
 const floorLabel = document.querySelector('#gallery-floor');
-floorLabel.textContent = 'Unit ' + unitNumber;
+floorLabel.textContent = 'Unit ' + getPlanUnitLabel(floor, area);
 document.title = 'Unit ' + unitNumber + ' · Cutsections and interiors · Mayfair';
 
 const hero = document.querySelector('#gallery-hero');

@@ -37,29 +37,56 @@ function normalizePlanRequest(params) {
 const planUnitLocations = ['West', 'North', 'East', 'South'];
 // Unit IDs come from the architectural schedules, independently of direction.
 const planUnitNumbers = {
-  9: { North: 901, East: 903 },
-  10: { North: 1001, East: 1003, WestUpper: 1007, WestLower: 1006 },
-  11: { North: 1101, East: 1103 },
-  12: { North: 1201, West: 1207 },
-  13: { North: 1301, East: 1303 },
-  14: { North: 1401, East: 1403 },
-  15: { North: 1501, East: 1503 },
-  16: { North: 1601 },
-  17: { North: 1701, East: 1703 },
-  18: { North: 1801 },
-  19: { North: 1901, East: 1903 },
-  20: { North: 2001, East: 2003, West: 2006 },
-  21: { North: 2101 },
-  22: { North: 2201, East: 2203, South: 2205, West: 2207 },
-  23: { North: 2301, East: 2303, South: 2305, West: 2307 }
+  9: { North: [901, 902], East: [903, 904] },
+  10: { North: [1001, 1002], East: [1003, 1004], WestUpper: [1007], WestLower: [1006] },
+  11: { North: [1101, 1102], East: [1103, 1104] },
+  12: { North: [1201], West: [1207] },
+  13: { North: [1301, 1302], East: [1303, 1304] },
+  14: { North: [1401, 1402], East: [1403, 1404] },
+  15: { North: [1501, 1502], East: [1503, 1504] },
+  16: { North: [1601] },
+  17: { North: [1701, 1702], East: [1703, 1704] },
+  18: { North: [1801, 1802] },
+  19: { North: [1901, 1902], East: [1903, 1904] },
+  20: { North: [2001], East: [2003, 2004], West: [2006, 2007] },
+  21: { North: [2101, 2102] },
+  22: { North: [2201, 2202], East: [2203, 2204, 2303], South: [2205, 2206], West: [2207, 2208] },
+  23: { North: [2301, 2302], East: [2303], South: [2305], West: [2307] }
+};
+
+// Owner residences are labeled on the drawing without interactive hotspots.
+const planOwnerUnits = {
+  9: { South: 905, WestUpper: 907, WestLower: 906 },
+  10: { South: 1005 },
+  11: { South: 1105, WestUpper: 1107, WestLower: 1106 },
+  12: { South: 1205, WestLower: 1206, EastUpper: 1203, EastLower: 1204 },
+  13: { South: 1305, WestUpper: 1307, WestLower: 1306 },
+  14: { South: 1405, WestUpper: 1407, WestLower: 1406 },
+  15: { South: 1505, WestUpper: 1507, WestLower: 1506 },
+  16: { South: 1604, WestUpper: 1606, WestLower: 1605, East: 1603 },
+  17: { South: 1705, WestUpper: 1707, WestLower: 1706 },
+  18: { South: 1805, WestUpper: 1807, WestLower: 1806, EastUpper: 1803, EastLower: 1804 },
+  19: { South: 1905, West: 1906 },
+  20: { South: 2005 },
+  21: { South: 2105, West: 2106, EastUpper: 2103, EastLower: 2104 },
+  22: {},
+  23: {}
 };
 
 function getPlanUnitNumber(floor, area) {
-  return planUnitNumbers[floor]?.[area] ?? null;
+  return planUnitNumbers[floor]?.[area]?.[0] ?? null;
+}
+
+function getPlanUnitLabel(floor, area) {
+  const numbers = planUnitNumbers[floor]?.[area];
+  return numbers?.map((number, index) => index && Math.floor(number / 100) === floor
+    ? String(number).slice(-2) : String(number)).join('/') ?? '';
 }
 
 function getPlanUnitDirection(area) {
-  return area.startsWith('West') ? 'West' : area;
+  if (area.startsWith('West')) return 'West';
+  if (area.startsWith('East')) return 'East';
+  return area;
 }
 
 const towerFloorLevels = Array.from({ length: 15 }, (_, index) => 23 - index);

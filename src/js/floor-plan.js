@@ -153,7 +153,7 @@ function addSvg(parent, tag, attributes = {}) {
   return element;
 }
 
-function addUnitLabel(parent, area, points, unitNumber) {
+function addUnitLabel(parent, area, points, unitLabel, owner = false) {
   const vertices = points.split(' ').map(point => point.split(',').map(Number));
   const xs = vertices.map(point => point[0]);
   const ys = vertices.map(point => point[1]);
@@ -165,11 +165,21 @@ function addUnitLabel(parent, area, points, unitNumber) {
   const mobile = mobilePlanLayout.matches;
   const x = direction === 'North' || direction === 'South' ? (left + right) / 2
     : direction === 'West' ? (mobile ? 680 : 510) : (mobile ? 3130 : 3270);
+  const splitPosition = owner && area.endsWith('Upper') ? .25
+    : owner && area.endsWith('Lower') ? .75 : .5;
   const y = direction === 'North' ? (mobile ? 295 : 230)
-    : direction === 'South' ? (mobile ? 2400 : 2460) : (top + bottom) / 2;
+    : direction === 'South' ? (mobile ? 2400 : 2460) : top + (bottom - top) * splitPosition;
   const label = addSvg(parent, 'g', {
-    class: 'plan-unit-label', 'aria-hidden': 'true', transform: `translate(${x} ${y})`
+    class: 'plan-unit-label', 'data-area': direction.toLowerCase(), transform: `translate(${x} ${y})`
   });
+  if (owner) {
+    label.classList.add('plan-owner-label');
+    label.setAttribute('role', 'img');
+    label.setAttribute('aria-label', unitLabel + ' (Owner)');
+  } else {
+    label.setAttribute('aria-hidden', 'true');
+    if (unitLabel.length > 8) label.classList.add('plan-long-label');
+  }
   const connector = direction === 'North' ? `M0 50 V${top - y}`
     : direction === 'South' ? `M0 -50 V${bottom - y}`
     : direction === 'West' ? `M180 0 H${left - x}` : `M-180 0 H${right - x}`;
@@ -179,8 +189,8 @@ function addUnitLabel(parent, area, points, unitNumber) {
   }
   const text = addSvg(label, 'text', { x: 0, y: 0, dy: '.35em' });
   if (mobile && ['West', 'East'].includes(direction)) text.setAttribute('transform', 'rotate(-90)');
-  addSvg(text, 'tspan', { class: 'plan-unit-prefix' }).textContent = 'Unit ';
-  addSvg(text, 'tspan').textContent = String(unitNumber);
+  if (!owner) addSvg(text, 'tspan', { class: 'plan-unit-prefix' }).textContent = 'Unit ';
+  addSvg(text, 'tspan').textContent = owner ? unitLabel + ' (Owner)' : unitLabel;
 }
 
 function updateAreaRows() {
@@ -216,7 +226,7 @@ async function openSelectedResidence() {
     addSvg(clip, 'polygon', { points });
     const image = addSvg(svg, 'image', { 'clip-path': `url(#${clipId})` });
     placePlanImage(image, floor, plans[floor][1]);
-    openImageView({ svg, alt: `Unit ${getPlanUnitNumber(floor, selectedArea)} furnished plan` });
+    openImageView({ svg, alt: `Unit ${getPlanUnitLabel(floor, selectedArea)} furnished plan` });
     return;
   }
   const next = new URLSearchParams(returnParams);
@@ -263,7 +273,8 @@ function renderPlan() {
     const direction = getPlanUnitDirection(area);
     const unitPosition = planUnitLocations.indexOf(direction) + 1;
     const unitNumber = getPlanUnitNumber(floor, area);
-    const unitName = 'Unit ' + unitNumber;
+    const unitLabel = getPlanUnitLabel(floor, area);
+    const unitName = 'Unit ' + unitLabel;
     const isCombinedWest = floor === 22 && area === 'West';
     const isEastDuplex = hasEastDuplex && area === 'East';
     const row = document.createElement('button');
@@ -271,7 +282,15 @@ function renderPlan() {
     row.className = 'unit-option';
     row.dataset.area = direction.toLowerCase();
     const name = document.createElement('strong');
-    name.textContent = unitName;
+    if (unitLabel.length > 8) {
+      name.className = 'plan-long-unit-name';
+      const prefix = document.createElement('span');
+      prefix.className = 'plan-unit-prefix';
+      prefix.textContent = 'Unit ';
+      name.append(prefix, unitLabel);
+    } else {
+      name.textContent = unitName;
+    }
     const value = document.createElement('span');
     value.className = 'home-area';
     if (isCombinedWest) value.title = 'Carpet area calculated from two 3 BHK flats';
@@ -356,7 +375,7 @@ function renderPlan() {
       hotspot.dispatchEvent(new MouseEvent('click'));
     });
     group.append(hotspot);
-    addUnitLabel(group, area, points, unitNumber);
+    addUnitLabel(group, area, points, unitLabel);
     planReveals.append(group);
 
     if (isEastDuplex) {
@@ -383,6 +402,11 @@ function renderPlan() {
       ? [(Number(metres) * 2).toFixed(2), (Number(feet.replaceAll(',', '')) * 2).toLocaleString('en-US')]
       : [metres, feet];
     areaRows.set(area, {row, value, hotspot, group, carpet, points});
+  }
+  if (!combinedMode && !duplexMode) {
+    for (const [area, number] of Object.entries(planOwnerUnits[floor] ?? {})) {
+      addUnitLabel(planReveals, area, planAreas[getPlanUnitDirection(area)], String(number), true);
+    }
   }
   updateAreaRows();
 }

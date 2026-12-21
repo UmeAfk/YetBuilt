@@ -311,7 +311,7 @@ for (let index = 0; index < slabEdges.length - 1; index++) {
 const combinedRegion = addSvg(map, 'path', {
   d: 'M377 212 L461 204 L461 229 L377 236 Z',
   class: 'combined-hit', role: 'button', tabindex: '-1',
-  'aria-label': 'Unit 2207, combined residence on Floor 22', 'aria-pressed': 'false'
+  'aria-label': 'Unit ' + getPlanUnitLabel(22, 'West') + ', combined residence on Floor 22', 'aria-pressed': 'false'
 });
 combinedRegion.addEventListener('pointerenter', event => {
   if (event.pointerType !== 'touch' && homeType === 'combined') selectFloor(combinedFloor);
@@ -329,7 +329,7 @@ combinedRegion.addEventListener('keydown', event => {
 const duplexRegion = addSvg(map, 'path', {
   d: 'M520 173 L590 166 Q601 168 609 171 L685 190 L685 239 L609 220 Q600 217 590 217 L520 223 Z',
   class: 'duplex-hit', role: 'button', tabindex: '-1',
-  'aria-label': 'Duplex across floors 22 and 23', 'aria-pressed': 'false'
+  'aria-label': 'Unit ' + getPlanUnitLabel(22, 'East') + ', duplex across floors 22 and 23', 'aria-pressed': 'false'
 });
 
 const frontCombinedPath = combinedRegion.getAttribute('d');
