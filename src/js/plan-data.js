@@ -92,23 +92,69 @@ function getPlanUnitDirection(area) {
 const towerFloorLevels = Array.from({ length: 15 }, (_, index) => 23 - index);
 const referencePlanFloor = 19;
 
-const unitDrawings = {
-  1901: ['19 NC.png', '3.5 BHK'],
-  1903: ['19EC.png', '5.5 BHK'],
-  2006: ['20WC.png', '4.5 BHK 20th floor transparent', '4.5 BHK'],
-  2001: ['20NC.png', '1.5 BHK'],
-  2003: ['20EC.png', '5.5 BHK'],
-  2101: ['21 NC.png', '3.5 BHK'],
-  2207: ['22 WC.png', '3 BHK', '4 BHK West'],
-  2201: ['22 NC.png', '3.5 BHK'],
-  2203: ['22EC.png', '6 BHK Lower Dublex', '6 BHK duplex · lower level'],
-  2205: ['22SC.png', '4.5 BHK'],
-  // Use existing shared cutsections where Floor 23 has no separate export.
-  2307: ['20WC.png', '3 BHK', '4 BHK West', true],
-  2301: ['22 NC.png', '3.5 BHK', null, true],
-  2303: ['23EC.png', '6 BHK Upper Dublex', '6 BHK duplex · upper level'],
-  2305: ['22SC.png', '4.5 BHK', null, true]
-};
+// Replacement media grouped by the unit schedule supplied with the exports.
+const unitDrawings = Object.fromEntries([
+  [[1201, 1601, 2001], {
+    label: '1.5 BHK',
+    cutsections: ['1.5 BHK.png', '1.5 BHK Var-1.png', '1.5 BHK Var-2.png'],
+    dimensions: ['1.5 BHK.png', '1.5 BHK Var-1.png', '1.5 BHK Var-2.png']
+  }],
+  [[1401, 1501], {
+    label: '3 BHK',
+    cutsections: ['3 BHK 1401-02, 1501-02.jpg'],
+    dimensions: ['3BHK 1401-02, 1501-02.png']
+  }],
+  [[1801], {
+    label: '3 BHK',
+    cutsections: ['3 BHK 1801.png'],
+    dimensions: ['3 BHK 1801-02.png']
+  }],
+  [[1006, 1007], {
+    label: '3 BHK',
+    cutsections: ['3 BHK 1006-07.png'],
+    dimensions: ['3 BHK West Floor 1006-07.png']
+  }],
+  [[1207], {
+    label: '3 BHK refuge',
+    cutsections: ['3.5 BHK 1207.png', '3.5 BHK 1207 Var-1.png', '3.5 BHK 1207 Var-2.png'],
+    dimensions: ['3.5 BHK West Refuge.png', '3.5 BHK West Refuge Var-1.png', '3.5 BHK West Refuge Var-2.png']
+  }],
+  [[901, 1001, 1101, 1301, 1701, 1901, 2101, 2201, 2301], {
+    label: '3.5 BHK North',
+    cutsections: ['3.5 BHK North.png'],
+    dimensions: ['3.5 BHK North.png']
+  }],
+  [[2207, 2307], {
+    label: '4 BHK West',
+    cutsections: [],
+    dimensions: ['4 BHK West.png']
+  }],
+  [[2006], {
+    label: '4.5 BHK refuge',
+    cutsections: ['4 BHK Refuge.jpg'],
+    dimensions: ['4.5 BHK Refuge 2006-07.png']
+  }],
+  [[2205, 2305], {
+    label: '4.5 BHK South',
+    cutsections: ['4.5 BHK South.png'],
+    dimensions: ['4.5 BHK South.png']
+  }],
+  [[903, 1003, 1103, 1303, 1403, 1503, 1703, 1903, 2003], {
+    label: '5.5 BHK East',
+    cutsections: ['5.5 BHK East.png'],
+    dimensions: ['5.5 BHK East.png']
+  }],
+  [[2203], {
+    label: 'Duplex East · lower level',
+    cutsections: ['East Duplex 2203-04,2303.png'],
+    dimensions: ['East Duplex Lower.png']
+  }],
+  [[2303], {
+    label: 'Duplex East · upper level',
+    cutsections: ['East Duplex 2303.png'],
+    dimensions: ['East Duplex Upper.png']
+  }]
+].flatMap(([numbers, drawing]) => numbers.map(number => [number, drawing])));
 
 // Latest annotated area schedules, keyed by the primary residence number.
 // Each row contains the supplied square metres and square feet in the order

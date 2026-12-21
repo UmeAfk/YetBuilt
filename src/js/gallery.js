@@ -27,17 +27,24 @@ if (!unitDrawings[unitNumber]) {
   location.replace('floor-plan?' + planParams);
   return;
 }
-const isWestReference = [2207, 2307].includes(unitNumber);
-const [cutsectionFile, dimensionName, customLabel, sharedCutsection] = unitDrawings[unitNumber];
-const dimensionFile = dimensionName + '.png';
-const residenceLabel = customLabel ?? dimensionName;
+const drawing = unitDrawings[unitNumber];
+const mediaViews = [];
+for (const [folder, files, label] of [
+  ['cutsection', drawing.cutsections, 'Cutsection'],
+  ['dimensions', drawing.dimensions, 'Dimensions']
+]) {
+  files.forEach((file, index) => {
+    const variant = index ? ' · Variant ' + index : '';
+    mediaViews.push(['assets/' + folder + '/' + file, drawing.label + ' · ' + label + variant]);
+  });
+}
 const collections = {
-  cutsection: [
-    ['assets/cutsection/' + cutsectionFile, residenceLabel + (sharedCutsection ? ' · Shared cutsection' : ' · Cutsection')],
-    ['assets/dimensions/' + dimensionFile, isWestReference ? '3 BHK · Reference dimensions' : residenceLabel + ' · Dimensions']
-  ],
+  cutsection: mediaViews,
   interiors
 };
+if (!drawing.cutsections.length) {
+  document.querySelector('[data-category="cutsection"]').textContent = 'Dimensions';
+}
 const backParams = new URLSearchParams({ floor, area });
 if (['golden', 'night'].includes(params.get('light'))) backParams.set('light', params.get('light'));
 if (params.get('unit') === 'm') backParams.set('unit', 'm');
@@ -85,7 +92,8 @@ const supportsDeviceTilt = 'RelativeOrientationSensor' in window
 let pointerInside = false;
 
 function canTilt() {
-  return category === 'cutsection' && activeIndex === 0 && !mobileGalleryLayout.matches;
+  return category === 'cutsection' && collections.cutsection[activeIndex][0].startsWith('assets/cutsection/')
+    && !mobileGalleryLayout.matches;
 }
 
 function setTilt(yaw = 0, pitch = 0) {
