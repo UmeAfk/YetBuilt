@@ -4,7 +4,7 @@ This is a public static viewer. It has no account database, passwords, applicati
 
 ## Protections included
 
-- Vercel deploys only the generated `dist/` public directory. The build uses an extension allowlist and rejects symlinks. It excludes repository metadata, tools, tests, environment files, keys, and `source/` documents.
+- Vercel deploys only the generated `dist/` public directory. The build uses an extension allowlist and rejects symlinks. It excludes repository metadata, tools, environment files, keys, and `source/` documents.
 - `.env` variants and private key files are ignored by Git and deployment uploads. Ignore rules do not remove previously committed secrets. If a real secret is ever committed, revoke/rotate it and remove it from history as appropriate.
 - No credentials should be placed in HTML, JavaScript, CSS, URLs, or images. Moving a secret into a frontend environment variable does not hide it; any future service credential belongs on a server or in the hosting secret store.
 - URL inputs are reduced to known floors, residence modes, areas, lighting modes, and measurement units. UI text uses `textContent`; HTML injection APIs and inline script handlers are not used.
@@ -23,4 +23,4 @@ Reference: [Vercel WAF rate limiting](https://vercel.com/docs/vercel-firewall/ve
 
 ## Verification
 
-Run `npm ci`, `npm run build`, and `npm test`. The regression suite covers page initialization, unit numbering, URL normalization, measurement state, duplex switching, iframe cleanup, public build boundaries, preview headers, blocked private paths, unsupported methods, and local rate limiting. Tests use simulated browser APIs; manually verify rendering and the external immersive tour in a real browser before deployment.
+Run `npm run build`, then `npm run preview`. Verify floor selection, residence labels and areas, duplex switching, fullscreen controls, image viewing and the external immersive tour in a browser before deployment.

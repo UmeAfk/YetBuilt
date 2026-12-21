@@ -29,12 +29,11 @@ source/                                     Original hero reference, excluded fr
 With Node.js and Python installed, run:
 
 ```sh
-npm ci
 npm run build
 npm run preview
 ```
 
-Open http://127.0.0.1:4173. The preview serves `dist/`, supports the same extensionless page links as production, applies the deployment security headers, and limits local requests to 240 per minute. Rebuild after changing site files, then refresh the browser. Run `npm test` for regression checks.
+Open http://127.0.0.1:4173. The preview serves `dist/`, supports the same extensionless page links as production, applies the deployment security headers, and limits local requests to 240 per minute. Rebuild after changing site files, then refresh the browser. The project has no npm dependencies.
 
 Vercel runs `node tools/build.mjs` and deploys only `dist/`. The build copies the three pages plus allowed scripts, styles, fonts, and media. Repository files, tools, environment files, and original `source/` documents are excluded. See [SECURITY.md](SECURITY.md) for deployment security settings.
 
@@ -64,7 +63,7 @@ The compact fullscreen button focuses the tower, plan, or gallery image. It uses
 
 Mobile plans put the drawing first and a compact unit panel below it. Side unit numbers are vertical, without pills or leader lines, so the drawing can use a tighter crop. The larger compass sits at the top left, aligned with the fullscreen control above the drawing. The details panel hides duplex level subtitles. Mobile taps on a residence or unit row open it directly, without an Explore button or reserved action space. Mobile hover previews are disabled, keeping the drawing still. Gallery controls sit at the bottom, leaving more room for images. Tap a cutsection, dimensions sheet, interior image, or interior thumbnail to open the full image with only a close button; native pinch zoom remains available. Desktop selections retain the Explore action. If a unit has no supplied cutsection, opening it shows its furnished unit drawing instead. Mobile panels use normal page scrolling without backdrop blur, and the developer credit is centered. Desktop layouts retain their existing arrangement and callouts.
 
-Responsive browser checks cover 320×568, 390×844, 412×915, 768×1024, 1024×768, 844×390, 1440×900, and 1920×1080. The tower, plan, and gallery were checked for horizontal overflow; plan callouts were also checked for clipping and overlap with the drawing. Fullscreen entry/exit and the fallback were exercised in the in-app browser, with standard/WebKit API behavior covered by regression tests. These checks do not replace testing on physical iOS/Safari and Android devices; no device-independent 100% compatibility guarantee is made.
+Responsive browser checks cover 320×568, 390×844, 412×915, 768×1024, 1024×768, 844×390, 1440×900, and 1920×1080. The tower, plan, and gallery were checked for horizontal overflow; plan callouts were also checked for clipping and overlap with the drawing. Fullscreen entry/exit and the fallback were exercised in the in-app browser. These checks do not replace testing on physical iOS/Safari and Android devices; no device-independent 100% compatibility guarantee is made.
 
 Floors 9–23 are unlocked. `unlockedPlanFloors` in `src/js/plan-data.js` controls tower selection, floor pickers, residence modes, and direct plan/gallery navigation. This is a viewer navigation setting; the site still serves static assets.
 

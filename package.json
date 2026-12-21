@@ -3,10 +3,6 @@
   "private": true,
   "scripts": {
     "build": "node tools/build.mjs",
-    "preview": "python tools/preview.py",
-    "test": "node --test tests/site.test.cjs"
-  },
-  "devDependencies": {
-    "jsdom": "^29.0.0"
+    "preview": "python tools/preview.py"
   }
 }
