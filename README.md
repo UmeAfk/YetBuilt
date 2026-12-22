@@ -47,7 +47,7 @@ The project uses local images and fonts. Immersive 360 views are embedded from P
 
 Floors 9–23 use their own supplied outline and furnished image pairs:
 
-- `assets/plans/19_Floorplan.webp` — Floor 19 outline.
+- `assets/plans/19_Floorplan.webp` — Floor 19 white outline with its original transparency.
 - `assets/plans/19_2D.webp` — Floor 19 furnished plan.
 - `assets/plans/19_Thumbnail.webp` — smaller tower preview.
 

@@ -40,7 +40,7 @@ foreach ($floor in $Floors) {
             if ($index -eq 0) { $outline = $legacy } else { $furnished = $legacy }
         }
     }
-    & ffmpeg -y -v error -i $outline -c:v libwebp -lossless 1 -compression_level 6 (Join-Path $outputRoot "${floor}_Floorplan.webp")
+    & ffmpeg -y -v error -i $outline -vf 'lutrgb=r=255:g=255:b=255' -pix_fmt bgra -c:v libwebp -lossless 1 -compression_level 6 (Join-Path $outputRoot "${floor}_Floorplan.webp")
     if ($LASTEXITCODE -ne 0) { throw "Floor $floor outline export failed" }
     & ffmpeg -y -v error -i $furnished -c:v libwebp -quality 94 -compression_level 6 -preset picture (Join-Path $outputRoot "${floor}_2D.webp")
     if ($LASTEXITCODE -ne 0) { throw "Floor $floor furnished export failed" }
