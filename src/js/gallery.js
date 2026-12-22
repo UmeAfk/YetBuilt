@@ -86,10 +86,9 @@ let orientationListening = false;
 let motionPermissionRequested = false;
 let motionPermission = typeof window.DeviceOrientationEvent?.requestPermission === 'function' ? 'prompt' : 'granted';
 // Firefox exposes the legacy event even where orientation sensors are
-// deprecated. Pointer, drag and keyboard tilt remain available there.
+// deprecated. Touch dragging and keyboard tilt remain available there.
 const supportsDeviceTilt = 'RelativeOrientationSensor' in window
   || typeof window.DeviceOrientationEvent?.requestPermission === 'function';
-let pointerInside = false;
 
 function canTilt() {
   return category === 'cutsection' && collections.cutsection[activeIndex][0].startsWith('assets/cutsection/')
@@ -115,7 +114,7 @@ function queueTilt(yaw, pitch) {
 }
 
 function handleOrientation(event) {
-  if (!canTilt() || reducedMotion.matches || document.hidden || pointerInside || swipeStart?.tilting) return;
+  if (!canTilt() || reducedMotion.matches || document.hidden || swipeStart?.tilting) return;
   if (!Number.isFinite(event.beta) || !Number.isFinite(event.gamma)) return;
   if (!orientationOrigin) orientationOrigin = { beta: event.beta, gamma: event.gamma };
   const beta = (event.beta - orientationOrigin.beta + 540) % 360 - 180;
@@ -165,15 +164,8 @@ galleryVisual.addEventListener('pointermove', event => {
     if (Math.abs(dx) > 8) queueTilt(dx / Math.max(1, hero.offsetWidth) * 36, -dy / Math.max(1, hero.offsetHeight) * 24);
     return;
   }
-  if (event.pointerType !== 'mouse' || reducedMotion.matches || event.buttons) return;
-  pointerInside = true;
-  const bounds = galleryVisual.getBoundingClientRect();
-  const x = (event.clientX - bounds.left - hero.offsetLeft) / hero.offsetWidth;
-  const y = (event.clientY - bounds.top - hero.offsetTop) / hero.offsetHeight;
-  if (x < 0 || x > 1 || y < 0 || y > 1) return resetTilt();
-  queueTilt((x - .5) * 16, (.5 - y) * 10);
 });
-galleryVisual.addEventListener('pointerleave', () => { pointerInside = false; resetTilt(); });
+galleryVisual.addEventListener('pointerleave', resetTilt);
 reducedMotion.addEventListener('change', syncOrientation);
 document.addEventListener('visibilitychange', syncOrientation);
 if (screen.orientation?.addEventListener) screen.orientation.addEventListener('change', resetTilt);
@@ -246,7 +238,6 @@ function showPhoto(index) {
   hero.tabIndex = canTilt() || mobileGalleryLayout.matches ? 0 : -1;
   if (canTilt()) hero.setAttribute('aria-describedby', 'cutsection-motion-hint');
   else hero.removeAttribute('aria-describedby');
-  pointerInside = false;
   swipeStart = null;
   syncOrientation();
   const [id, label] = collections[category][index];
