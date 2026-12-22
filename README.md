@@ -39,7 +39,7 @@ Vercel runs `node tools/build.mjs` and deploys only `dist/`. The build copies th
 
 ## Duplex plan
 
-In duplex mode, floors 22 and 23 keep the complete floor outline visible. Only the East unit is interactive; other areas have no hover or highlight. Double-click the East unit on desktop, double-tap it on touch screens, or activate its detail row to switch levels without reloading the page.
+Duplex opens from the tower on floor 22, its lower level. In duplex mode, the floor arrows and picker stay within floors 22 and 23, with smooth transitions between levels. Both levels keep the complete floor outline visible. Only the East unit is interactive; other areas have no hover or highlight. Double-click the East unit on desktop, double-tap it on touch screens, or activate its detail row to switch levels without reloading the page. Combined mode stays on floor 22, with both floor arrows disabled. Standard mode allows floors 9–23. The tower defaults to day view; an explicit time-of-day selection is preserved when following page links.
 
 The project uses local images and fonts. Immersive 360 views are embedded from Panoee and require a network connection.
 

@@ -9,6 +9,11 @@ function isPlanUnlocked(floor) {
   return unlockedPlanFloors.includes(floor);
 }
 
+function getHomeTypeFloors(type) {
+  const levels = type === 'combined' ? [22] : type === 'duplex' ? [22, 23] : unlockedPlanFloors;
+  return levels.filter(isPlanUnlocked);
+}
+
 function isHomeTypeUnlocked(type) {
   if (type === 'combined') return isPlanUnlocked(22);
   if (type === 'duplex') return isPlanUnlocked(22) && isPlanUnlocked(23);
@@ -22,7 +27,7 @@ function normalizePlanRequest(params) {
   let floor = isPlanUnlocked(requested) ? requested : defaultPlanFloor;
   const type = params.get('type');
   if (type === 'combined' && isHomeTypeUnlocked(type)) floor = 22;
-  if (type === 'duplex' && isHomeTypeUnlocked(type) && ![22, 23].includes(floor)) floor = 23;
+  if (type === 'duplex' && isHomeTypeUnlocked(type) && ![22, 23].includes(requested)) floor = 22;
   values.set('floor', floor);
   if (['combined', 'duplex'].includes(type) && isHomeTypeUnlocked(type)) values.set('type', type);
   const area = type === 'combined' ? 'West' : type === 'duplex' ? 'East' : params.get('area');

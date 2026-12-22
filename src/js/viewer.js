@@ -49,7 +49,6 @@ function rearWingPath(firstEdge, lastEdge, start, end) {
 
 const topFloor = 23;
 const combinedFloor = 22;
-const bottomFloor = topFloor - slabEdges.length + 2;
 const svgNamespace = 'http://www.w3.org/2000/svg';
 const map = document.querySelector('#floor-outlines');
 const controls = document.querySelector('#floor-keys');
@@ -68,7 +67,7 @@ if (!isHomeTypeUnlocked(homeType)) homeType = 'standard';
 let selectedFloor = isPlanUnlocked(requestedFloor)
   ? requestedFloor
   : defaultPlanFloor;
-if (homeType === 'duplex' && selectedFloor !== 22 && selectedFloor !== 23) selectedFloor = 23;
+if (homeType === 'duplex') selectedFloor = 22;
 if (homeType === 'combined') selectedFloor = combinedFloor;
 const homeTypeButtons = [...document.querySelectorAll('[data-home-type]')];
 
@@ -207,6 +206,7 @@ visual.addEventListener('click', event => {
 function update() {
   stage.dataset.homeType = homeType;
   const isCombined = homeType === 'combined';
+  const availableFloors = getHomeTypeFloors(homeType);
   const standardRegionsEnabled = homeType === 'standard';
   for (const {floor, region, button} of floors) {
     const selected = floor === selectedFloor;
@@ -216,7 +216,7 @@ function update() {
     const enabled = standardRegionsEnabled && isPlanUnlocked(floor);
     region.setAttribute('tabindex', enabled ? '0' : '-1');
     region.setAttribute('aria-disabled', String(!enabled));
-    button.disabled = !isPlanUnlocked(floor) || isCombined && floor !== combinedFloor;
+    button.disabled = !availableFloors.includes(floor);
     button.classList.toggle('active', highlighted);
     button.setAttribute('aria-pressed', String(highlighted));
   }
@@ -228,7 +228,11 @@ function update() {
   combinedRegion.setAttribute('aria-pressed', String(isCombined && selectedFloor === combinedFloor));
   combinedRegion.setAttribute('tabindex', isCombined ? '0' : '-1');
   combinedRegion.setAttribute('aria-disabled', String(!isHomeTypeUnlocked('combined')));
-  range.disabled = isCombined || unlockedPlanFloors.length === 1;
+  range.min = Math.min(...availableFloors);
+  range.max = Math.max(...availableFloors);
+  range.previousElementSibling.textContent = range.min.padStart(2, '0');
+  range.nextElementSibling.textContent = range.max.padStart(2, '0');
+  range.disabled = availableFloors.length === 1;
   range.title = unlockedPlanFloors.length === 1 ? 'Only Floor ' + defaultPlanFloor + ' is unlocked' : '';
   heading.textContent = homeType === 'duplex' ? 'Floors 22–23' : selectedFloor === null ? 'Choose floor' : 'Floor ' + selectedFloor;
   homeTypeButtons.forEach(button => {
@@ -238,7 +242,8 @@ function update() {
   });
   range.value = selectedFloor ?? defaultPlanFloor;
   range.setAttribute('aria-valuetext', homeType === 'duplex' ? 'Duplex floors 22 to 23' : 'Floor ' + range.value);
-  range.style.setProperty('--fill', (Number(range.value) - bottomFloor) / (topFloor - bottomFloor) * 100 + '%');
+  range.style.setProperty('--fill', (Number(range.value) - Number(range.min))
+    / (Number(range.max) - Number(range.min) || 1) * 100 + '%');
   const usesReference = selectedFloor !== null && !plans[selectedFloor];
   const previewFloor = usesReference ? referencePlanFloor : selectedFloor;
   const plan = plans[previewFloor];
@@ -259,8 +264,7 @@ function update() {
 
 function selectFloor(floor) {
   if (floor !== null && !isPlanUnlocked(floor)) return;
-  if (homeType === 'combined' && floor !== null && floor !== combinedFloor) return;
-  if (homeType === 'duplex' && floor !== 22 && floor !== 23) homeType = 'standard';
+  if (floor !== null && !getHomeTypeFloors(homeType).includes(floor)) return;
   selectedFloor = floor;
   update();
 }
@@ -343,24 +347,24 @@ function updateTowerBoundaries() {
     ? rearWingPath(edges[0], edges[2], .67, 2) : frontDuplexPath);
 }
 duplexRegion.addEventListener('pointerenter', event => {
-  if (event.pointerType !== 'touch' && homeType === 'duplex') selectFloor(23);
+  if (event.pointerType !== 'touch' && homeType === 'duplex') selectFloor(22);
 });
 duplexRegion.addEventListener('click', () => {
   if (!isHomeTypeUnlocked('duplex')) return;
   homeType = 'duplex';
-  selectFloor(23);
+  selectFloor(22);
 });
 duplexRegion.addEventListener('keydown', event => {
   if (!isHomeTypeUnlocked('duplex')) return;
   if (event.key !== 'Enter' && event.key !== ' ') return;
   event.preventDefault();
   homeType = 'duplex';
-  selectFloor(23);
+  selectFloor(22);
 });
 
 homeTypeButtons.forEach(button => button.addEventListener('click', () => {
   homeType = button.dataset.homeType;
-  if (homeType === 'duplex') selectedFloor = 23;
+  if (homeType === 'duplex') selectedFloor = 22;
   if (homeType === 'combined') selectedFloor = combinedFloor;
   update();
 }));
@@ -369,13 +373,14 @@ let planNavigationRequest = 0;
 async function openPlan() {
   if (planButton.disabled) return;
   const request = ++planNavigationRequest;
-  const targetFloor = selectedFloor, targetType = homeType;
+  const targetFloor = homeType === 'duplex' ? 22 : selectedFloor, targetType = homeType;
   planButton.setAttribute('aria-busy', 'true');
   planButton.querySelector('span').textContent = 'Loading floor plan…';
   try {
     await prepareFloorPlan(targetFloor);
-    if (request !== planNavigationRequest || selectedFloor !== targetFloor || homeType !== targetType) return;
-    const params = new URLSearchParams({ floor: selectedFloor });
+    if (request !== planNavigationRequest || homeType !== targetType
+      || (homeType !== 'duplex' && selectedFloor !== targetFloor)) return;
+    const params = new URLSearchParams({ floor: targetFloor });
     if (stage.dataset.light !== 'day') params.set('light', stage.dataset.light);
     if (homeType !== 'standard') params.set('type', homeType);
     history.replaceState(null, '', '?' + params);

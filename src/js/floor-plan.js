@@ -102,15 +102,23 @@ document.title = 'Floor ' + floor + ' plan · Mayfair';
 const floorSelect = document.querySelector('#plan-floor-select');
 const previousFloor = document.querySelector('#previous-floor');
 const nextFloor = document.querySelector('#next-floor');
+function isFloorAvailable(level, useDuplex = duplexMode) {
+  return getHomeTypeFloors(combinedMode ? 'combined' : useDuplex ? 'duplex' : 'standard').includes(level);
+}
+
+function updateFloorNavigation(useDuplex = duplexMode) {
+  previousFloor.disabled = !isFloorAvailable(requestedPlanFloor - 1, useDuplex);
+  nextFloor.disabled = !isFloorAvailable(requestedPlanFloor + 1, useDuplex);
+}
+
 function populateFloorOptions() {
-  previousFloor.disabled = !isPlanUnlocked(requestedPlanFloor - 1);
-  nextFloor.disabled = !isPlanUnlocked(requestedPlanFloor + 1);
+  updateFloorNavigation();
   floorSelect.replaceChildren();
   floorSelect.parentElement.classList.toggle('is-duplex', duplexMode);
   floorSelect.parentElement.querySelector('.duplex-floor-label').hidden = !duplexMode;
   floorSelect.setAttribute('aria-label', duplexMode ? 'Choose duplex level, floors 22 and 23' : 'Choose floor');
   floorSelect.disabled = combinedMode;
-  const levels = combinedMode ? [22] : duplexMode ? [23, 22] : towerFloorLevels;
+  const levels = getHomeTypeFloors(combinedMode ? 'combined' : duplexMode ? 'duplex' : 'standard');
   for (const level of levels) {
     const unlocked = isPlanUnlocked(level);
     const option = new Option('Floor ' + level + (unlocked ? '' : ' · Locked'), level, false, level === floor);
@@ -119,21 +127,20 @@ function populateFloorOptions() {
   }
 }
 populateFloorOptions();
-function navigateToFloor(level, useDuplex = duplexMode && [22, 23].includes(level)) {
-  if (!isPlanUnlocked(level)) { floorSelect.value = String(floor); return; }
+function navigateToFloor(level, useDuplex = duplexMode) {
+  if (!isFloorAvailable(level, useDuplex)) { floorSelect.value = String(floor); return; }
   requestedPlanFloor = level;
-  previousFloor.disabled = !isPlanUnlocked(level - 1);
-  nextFloor.disabled = !isPlanUnlocked(level + 1);
+  updateFloorNavigation(useDuplex);
   return loadPlanBefore(level, () => {
     floor = level;
     requestedPlanFloor = level;
-    combinedMode = false;
     duplexMode = useDuplex;
-    selectedArea = duplexMode ? 'East' : null;
+    selectedArea = combinedMode ? 'West' : duplexMode ? 'East' : null;
     hoveredArea = null;
     focusedArea = null;
     returnParams.set('floor', String(floor));
-    if (duplexMode) returnParams.set('type', 'duplex');
+    if (combinedMode) returnParams.set('type', 'combined');
+    else if (duplexMode) returnParams.set('type', 'duplex');
     else returnParams.delete('type');
     backToTower.href = './?' + returnParams;
     const next = new URLSearchParams(returnParams);
