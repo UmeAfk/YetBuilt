@@ -137,13 +137,13 @@ const unitDrawings = Object.fromEntries([
   }],
   [[2207, 2307], {
     label: '4 BHK West',
-    north: null,
+    north: 'right',
     cutsections: [],
     dimensions: ['4 BHK West.png']
   }],
   [[2006], {
     label: '4.5 BHK refuge',
-    north: null,
+    north: 'right',
     cutsections: ['4.5 BHK Refuge 2006-07.png'],
     dimensions: ['4.5 BHK Refuge 2006-07.png']
   }],

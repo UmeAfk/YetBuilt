@@ -57,7 +57,7 @@ The latest annotated schedules are stored in `unitMeasurements` by primary unit 
 
 Plan directions share the same colors in the outline and unit list: west/left brown, north/top gold, east/right orange, and south/bottom tan. Fills use 20% opacity and disappear on reveal so furnished images retain their original colors.
 
-Cutsection and dimensions galleries show each residence's north direction from `unitDrawings.north`, including every variation and enlarged mobile image. Interior images hide the marker. Units 2006/07, 2207/08 and 2307 await their north directions and remain unmarked.
+Cutsection and dimensions galleries show each residence's north direction from `unitDrawings.north`, including every variation and enlarged mobile image. Interior images hide the marker. Every supplied unit gallery has an assigned north direction.
 
 Unit numbers follow the supplied annotated architectural drawings via `planUnitNumbers` and `planOwnerUnits`. Joined residences use slash notation, such as `1001/02` and `2006/07`. The duplex is labeled `2203/04/2303` on Floor 22 and `2303` on its upper level. Owner residences have individual `(Owner)` labels on the drawing without interactive hotspots. Unit labels appear outside the drawing with desktop leader lines. The details panel and galleries use the same names for available residences.
 
