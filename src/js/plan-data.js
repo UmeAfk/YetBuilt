@@ -106,8 +106,8 @@ const unitDrawings = Object.fromEntries([
   }],
   [[1801], {
     label: '3 BHK',
-    cutsections: ['3 BHK 1801-02.png'],
-    dimensions: ['3 BHK 1801-02.png']
+    cutsections: ['3 BHK 1401-02, 150-02.png', '3 BHK 1801-02.png'],
+    dimensions: ['3 BHK 1401-02, 1501-02.png', '3 BHK 1801-02.png']
   }],
   [[1006, 1007], {
     label: '3 BHK',
