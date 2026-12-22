@@ -101,22 +101,22 @@ const unitDrawings = Object.fromEntries([
   }],
   [[1401, 1501], {
     label: '3 BHK',
-    cutsections: ['3 BHK 1401-02, 1501-02.jpg'],
-    dimensions: ['3BHK 1401-02, 1501-02.png']
+    cutsections: ['3 BHK 1401-02, 150-02.png'],
+    dimensions: ['3 BHK 1401-02, 1501-02.png']
   }],
   [[1801], {
     label: '3 BHK',
-    cutsections: ['3 BHK 1801.png'],
+    cutsections: ['3 BHK 1801-02.png'],
     dimensions: ['3 BHK 1801-02.png']
   }],
   [[1006, 1007], {
     label: '3 BHK',
-    cutsections: ['3 BHK 1006-07.png'],
+    cutsections: ['3 BHK West Floor 1006-07.png'],
     dimensions: ['3 BHK West Floor 1006-07.png']
   }],
   [[1207], {
     label: '3 BHK refuge',
-    cutsections: ['3.5 BHK 1207.png', '3.5 BHK 1207 Var-1.png', '3.5 BHK 1207 Var-2.png'],
+    cutsections: ['3.5 BHK West Refuge.png', '3.5 BHK West Refuge Var-1.png', '3.5 BHK West Refuge Var-2.png'],
     dimensions: ['3.5 BHK West Refuge.png', '3.5 BHK West Refuge Var-1.png', '3.5 BHK West Refuge Var-2.png']
   }],
   [[901, 1001, 1101, 1301, 1701, 1901, 2101, 2201, 2301], {
@@ -131,7 +131,7 @@ const unitDrawings = Object.fromEntries([
   }],
   [[2006], {
     label: '4.5 BHK refuge',
-    cutsections: ['4 BHK Refuge.jpg'],
+    cutsections: ['4.5 BHK Refuge 2006-07.png'],
     dimensions: ['4.5 BHK Refuge 2006-07.png']
   }],
   [[2205, 2305], {
@@ -146,12 +146,12 @@ const unitDrawings = Object.fromEntries([
   }],
   [[2203], {
     label: 'Duplex East · lower level',
-    cutsections: ['East Duplex 2203-04,2303.png'],
+    cutsections: ['East Duplex Lower.png'],
     dimensions: ['East Duplex Lower.png']
   }],
   [[2303], {
     label: 'Duplex East · upper level',
-    cutsections: ['East Duplex 2303.png'],
+    cutsections: ['East Duplex Upper.png'],
     dimensions: ['East Duplex Upper.png']
   }]
 ].flatMap(([numbers, drawing]) => numbers.map(number => [number, drawing])));
