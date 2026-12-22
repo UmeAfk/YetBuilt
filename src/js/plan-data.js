@@ -269,18 +269,30 @@ const planThumbnails = {
   23: 'optimized/23_Thumbnail.webp'
 };
 
+// Joined north residences end at the bathroom walls above the adjacent void.
+const joinedNorthOutline = '1214,402 1402,402 1402,506 1505,506 1505,402 1867,402 1867,428 2069,428 2069,521 2145,521 2145,462 2365,462 2365,747 2269,747 2269,841 1998,841 1998,999 1443,999 1443,841 1214,841';
+
 const planAreaOverrides = {
   10: {
+    North: joinedNorthOutline,
     WestUpper: '777,459 1214,459 1214,1028 1313,1028 1313,1225 1214,1225 1214,1313 777,1313',
     WestLower: '777,1313 1214,1313 1214,1410 1313,1410 1313,1606 1214,1606 1214,2175 777,2175'
   },
+  11: { North: joinedNorthOutline },
   12: {
     North: '1420,512 1505,512 1505,402 1867,402 1867,428 2069,428 2069,521 2145,521 2145,462 2365,462 2365,747 2269,747 2269,879 2067,879 2067,999 1443,999 1443,841 1420,841',
     West: '777,459 1214,459 1214,402 1403,402 1403,512 1420,512 1420,841 1214,841 1214,1028 1313,1028 1313,1225 1214,1225 1214,1313 777,1313'
   },
+  13: { North: joinedNorthOutline },
   16: {
     North: '1420,512 1505,512 1505,402 1867,402 1867,428 2069,428 2069,521 2145,521 2145,462 2365,462 2365,747 2269,747 2269,879 2067,879 2067,999 1443,999 1443,841 1420,841'
-  }
+  },
+  17: { North: joinedNorthOutline },
+  18: { North: joinedNorthOutline },
+  19: { North: joinedNorthOutline },
+  21: { North: joinedNorthOutline },
+  22: { North: joinedNorthOutline },
+  23: { North: joinedNorthOutline }
 };
 
 // Entrance marker bounds measured in each cropped outline's original pixels.
