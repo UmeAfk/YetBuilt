@@ -15,10 +15,10 @@ const params = new URLSearchParams(location.search);
 const mobilePlanLayout = matchMedia(mobileLayoutQuery);
 normalizePlanRequest(params);
 const requestedFloor = Number(params.get('floor'));
-const combinedMode = params.get('type') === 'combined';
+let combinedMode = params.get('type') === 'combined';
 let floor = combinedMode ? 22 : towerFloorLevels.includes(requestedFloor) ? requestedFloor : 23;
-const hasEastDuplex = floor === 22 || floor === 23;
-let duplexMode = hasEastDuplex && params.get('type') === 'duplex';
+let requestedPlanFloor = floor;
+let duplexMode = [22, 23].includes(floor) && params.get('type') === 'duplex';
 const returnParams = new URLSearchParams({ floor });
 if (['golden', 'night'].includes(params.get('light'))) returnParams.set('light', params.get('light'));
 if (['combined', 'duplex'].includes(params.get('type'))) returnParams.set('type', params.get('type'));
@@ -31,26 +31,48 @@ const planLoadingMessage = document.querySelector('#plan-loading-message');
 const planLoadingRetry = document.querySelector('#plan-loading-retry');
 let planLoadRequest = 0;
 let retryPlanLoad;
+let floorAnimation;
 
-async function loadPlanBefore(nextFloor, commit = () => {}) {
+async function loadPlanBefore(nextFloor, commit = () => {}, transition = false) {
   const request = ++planLoadRequest;
+  floorAnimation?.cancel();
   planPaper.setAttribute('aria-busy', 'true');
-  planLoading.hidden = false;
+  planLoading.hidden = planPaper.classList.contains('has-ready-plan');
   planLoadingMessage.textContent = 'Loading floor plan…';
   planLoadingRetry.hidden = true;
-  retryPlanLoad = () => loadPlanBefore(nextFloor, commit);
+  const loadingDelay = setTimeout(() => {
+    if (request === planLoadRequest) planLoading.hidden = false;
+  }, 300);
+  retryPlanLoad = () => loadPlanBefore(nextFloor, commit, transition);
   try {
     await prepareFloorPlan(nextFloor);
     if (request !== planLoadRequest) return;
+    const animate = transition && planPaper.classList.contains('has-ready-plan')
+      && !matchMedia('(prefers-reduced-motion: reduce)').matches && !document.hidden;
+    if (animate) {
+      floorAnimation = planImage.animate([{ opacity: 1 }, { opacity: 0 }],
+        { duration: 90, easing: 'ease-in', fill: 'forwards' });
+      await floorAnimation.finished;
+      if (request !== planLoadRequest) return;
+    }
     commit();
     planPaper.classList.add('has-ready-plan');
     planLoading.hidden = true;
+    floorAnimation?.cancel();
+    if (animate) {
+      floorAnimation = planImage.animate([{ opacity: 0 }, { opacity: 1 }],
+        { duration: 160, easing: 'ease-out' });
+    }
   } catch {
     if (request !== planLoadRequest) return;
-    floorSelect.value = String(floor);
+    requestedPlanFloor = floor;
+    floorAnimation?.cancel();
+    populateFloorOptions();
+    planLoading.hidden = false;
     planLoadingMessage.textContent = 'The floor plan could not load.';
     planLoadingRetry.hidden = false;
   } finally {
+    clearTimeout(loadingDelay);
     if (request === planLoadRequest) planPaper.setAttribute('aria-busy', 'false');
   }
 }
@@ -81,8 +103,8 @@ const floorSelect = document.querySelector('#plan-floor-select');
 const previousFloor = document.querySelector('#previous-floor');
 const nextFloor = document.querySelector('#next-floor');
 function populateFloorOptions() {
-  previousFloor.disabled = !isPlanUnlocked(floor - 1);
-  nextFloor.disabled = !isPlanUnlocked(floor + 1);
+  previousFloor.disabled = !isPlanUnlocked(requestedPlanFloor - 1);
+  nextFloor.disabled = !isPlanUnlocked(requestedPlanFloor + 1);
   floorSelect.replaceChildren();
   floorSelect.parentElement.classList.toggle('is-duplex', duplexMode);
   floorSelect.parentElement.querySelector('.duplex-floor-label').hidden = !duplexMode;
@@ -97,51 +119,43 @@ function populateFloorOptions() {
   }
 }
 populateFloorOptions();
-function navigateToFloor(level) {
-  if (level === floor || !isPlanUnlocked(level)) { floorSelect.value = String(floor); return; }
-  if (duplexMode && [22, 23].includes(level)) {
-    switchDuplexFloor(level);
-    return;
-  }
-  const next = new URLSearchParams(returnParams);
-  next.set('floor', String(level));
-  next.delete('type');
-  if (unit === 'm') next.set('unit', unit);
-  loadPlanBefore(level, () => { location.search = next.toString(); });
+function navigateToFloor(level, useDuplex = duplexMode && [22, 23].includes(level)) {
+  if (!isPlanUnlocked(level)) { floorSelect.value = String(floor); return; }
+  requestedPlanFloor = level;
+  previousFloor.disabled = !isPlanUnlocked(level - 1);
+  nextFloor.disabled = !isPlanUnlocked(level + 1);
+  return loadPlanBefore(level, () => {
+    floor = level;
+    requestedPlanFloor = level;
+    combinedMode = false;
+    duplexMode = useDuplex;
+    selectedArea = duplexMode ? 'East' : null;
+    hoveredArea = null;
+    focusedArea = null;
+    returnParams.set('floor', String(floor));
+    if (duplexMode) returnParams.set('type', 'duplex');
+    else returnParams.delete('type');
+    backToTower.href = './?' + returnParams;
+    const next = new URLSearchParams(returnParams);
+    if (duplexMode) next.set('area', 'East');
+    if (unit === 'm') next.set('unit', unit);
+    history.replaceState(null, '', location.pathname + '?' + next);
+    document.title = 'Floor ' + floor + ' plan · Mayfair';
+    populateFloorOptions();
+    renderPlan();
+  }, true);
 }
 floorSelect.addEventListener('change', () => navigateToFloor(Number(floorSelect.value)));
-previousFloor.addEventListener('click', () => navigateToFloor(floor - 1));
-nextFloor.addEventListener('click', () => navigateToFloor(floor + 1));
+previousFloor.addEventListener('click', () => navigateToFloor(requestedPlanFloor - 1));
+nextFloor.addEventListener('click', () => navigateToFloor(requestedPlanFloor + 1));
 
-if (hasEastDuplex) {
+if ([22, 23].includes(floor)) {
   prepareFloorPlan(floor === 22 ? 23 : 22, 'low').catch(() => {});
 }
 
 function switchDuplexFloor(nextFloor) {
-  if (!isPlanUnlocked(nextFloor) || combinedMode || !hasEastDuplex) return;
-  if (nextFloor === floor) return loadPlanBefore(floor);
-  return loadPlanBefore(nextFloor, () => {
-    floor = nextFloor;
-    duplexMode = true;
-    selectedArea = 'East';
-    hoveredArea = null;
-    focusedArea = null;
-    populateFloorOptions();
-    returnParams.set('floor', String(floor));
-    returnParams.set('type', 'duplex');
-    backToTower.href = './?' + returnParams;
-    const next = new URLSearchParams(returnParams);
-    next.set('area', 'East');
-    if (unit === 'm') next.set('unit', unit);
-    history.replaceState(null, '', location.pathname + '?' + next);
-    document.title = 'Floor ' + floor + ' plan · Mayfair';
-    renderPlan();
-    const visual = document.querySelector('#plan-image');
-    if (!mobilePlanLayout.matches && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      visual.getAnimations().forEach(animation => animation.cancel());
-      visual.animate([{ opacity: .72 }, { opacity: 1 }], { duration: 240, easing: 'ease-out' });
-    }
-  });
+  if (combinedMode || ![22, 23].includes(floor) || ![22, 23].includes(nextFloor)) return;
+  return navigateToFloor(nextFloor, true);
 }
 
 const panelToggle = document.querySelector('#plan-panel-toggle');
@@ -273,6 +287,7 @@ for (const button of unitButtons) {
 }
 
 function renderPlan() {
+  const hasEastDuplex = [22, 23].includes(floor);
   const usesReference = !plans[floor];
   const [outline, furnished, areas] = plans[floor] ?? [plans[referencePlanFloor][0], null, []];
   planImage.setAttribute('viewBox', mobilePlanLayout.matches ? '600 160 2600 2320' : defaultPlanViewBox);

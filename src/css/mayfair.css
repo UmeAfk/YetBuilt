@@ -798,7 +798,7 @@
      top gutter, and hover never changes the mobile reveal or stroke width. */
   :root:not(.site-focus-mode) .plan-page.stage .plan-paper { align-self: stretch; display: grid; padding: 56px 0 0; }
   :root:not(.site-focus-mode) #plan-image { height: 100%; min-height: 300px; aspect-ratio: 2600 / 2320; }
-  .plan-page .plan-compass { position: fixed; z-index: 3; top: calc(max(12px, env(safe-area-inset-top)) - 4px); left: calc(max(12px, env(safe-area-inset-left)) + 52px); bottom: auto; width: 52px; height: 52px; }
+  .plan-page .plan-compass { position: fixed; z-index: 3; top: max(6px, env(safe-area-inset-top)); left: 50%; transform: translateX(-50%); bottom: auto; width: 68px; height: 68px; }
   .site-focus-mode .site-fullscreen[data-view="plan"] { top: max(12px, env(safe-area-inset-top)); bottom: auto; }
   .plan-page .plan-furnishing, .plan-page .plan-tint { transition: none; }
   .plan-page .plan-area, .plan-page .plan-reveal.is-active .plan-area,

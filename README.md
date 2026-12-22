@@ -71,6 +71,6 @@ All plan outlines and thumbnails use white linework on a transparent background.
 
 ## Plan image loading
 
-The intro warms the floor outlines, furnished plans and thumbnails in the browser cache, starting with the selected floor and using two background requests at a time. Selecting a floor promotes its images to high priority. Plans become visible after both images have decoded; floor and duplex changes retain the previous drawing while loading. Failed loads show a retry control. Opening a plan from the tower waits for its images without extending the intro.
+The intro warms the floor outlines, furnished plans and thumbnails in the browser cache, starting with the selected floor and using two background requests at a time. Selecting a floor promotes its images to high priority. Plans become visible after both images have decoded; floor and duplex changes retain the previous drawing while loading. The floor arrows and picker update the drawing in place with a short fade, preserving the measurement preference and lighting state. Failed loads show a retry control. Opening a plan from the tower waits for its images without extending the intro.
 
 Optimized plan assets are cached by browsers for one hour on Vercel and the local preview. Use new filenames when replacing architectural image exports so previous visitors receive the updated artwork immediately. Page HTML and JavaScript retain their existing cache behavior.
