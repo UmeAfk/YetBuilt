@@ -164,7 +164,7 @@ function addUnitLabel(parent, area, points, unitLabel, owner = false) {
   // including the split west residences and the taller furnished images.
   const mobile = mobilePlanLayout.matches;
   const x = direction === 'North' || direction === 'South' ? (left + right) / 2
-    : direction === 'West' ? (mobile ? 680 : 510) : (mobile ? 3130 : 3270);
+    : direction === 'West' ? (mobile ? 680 : 510) : (mobile ? 3100 : 3270);
   const splitPosition = owner && area.endsWith('Upper') ? .25
     : owner && area.endsWith('Lower') ? .75 : .5;
   const y = direction === 'North' ? (mobile ? 295 : 230)
@@ -175,22 +175,23 @@ function addUnitLabel(parent, area, points, unitLabel, owner = false) {
   if (owner) {
     label.classList.add('plan-owner-label');
     label.setAttribute('role', 'img');
-    label.setAttribute('aria-label', unitLabel + ' (Owner)');
+    label.setAttribute('aria-label', 'Unit ' + unitLabel + ' (Owner)');
   } else {
     label.setAttribute('aria-hidden', 'true');
-    if (unitLabel.length > 8) label.classList.add('plan-long-label');
   }
-  const connector = direction === 'North' ? `M0 50 V${top - y}`
-    : direction === 'South' ? `M0 -50 V${bottom - y}`
+  const connector = direction === 'North' ? `M0 72 V${top - y}`
+    : direction === 'South' ? `M0 -72 V${bottom - y}`
     : direction === 'West' ? `M180 0 H${left - x}` : `M-180 0 H${right - x}`;
   if (!mobile) {
     addSvg(label, 'path', { d: connector, class: 'plan-unit-leader' });
-    addSvg(label, 'rect', { x: -180, y: -50, width: 360, height: 100, rx: 24 });
+    addSvg(label, 'rect', { x: -180, y: -72, width: 360, height: 144, rx: 24 });
   }
-  const text = addSvg(label, 'text', { x: 0, y: 0, dy: '.35em' });
+  const multiline = owner || unitLabel.length > 8;
+  const text = addSvg(label, 'text', { x: 0, y: multiline ? '-.55em' : 0, dy: '.35em' });
   if (mobile && ['West', 'East'].includes(direction)) text.setAttribute('transform', 'rotate(-90)');
-  if (!owner) addSvg(text, 'tspan', { class: 'plan-unit-prefix' }).textContent = 'Unit ';
-  addSvg(text, 'tspan').textContent = owner ? unitLabel + ' (Owner)' : unitLabel;
+  addSvg(text, 'tspan').textContent = 'Unit ';
+  addSvg(text, 'tspan', !owner && multiline ? { x: 0, dy: '1.1em' } : {}).textContent = unitLabel;
+  if (owner) addSvg(text, 'tspan', { x: 0, dy: '1.1em' }).textContent = ' (Owner)';
 }
 
 function updateAreaRows() {
