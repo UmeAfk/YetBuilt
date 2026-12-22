@@ -9,6 +9,8 @@ from pathlib import Path
 from threading import Lock
 from urllib.parse import unquote, urlsplit
 
+mimetypes.add_type('image/webp', '.webp')
+
 ROOT = Path(__file__).resolve().parent.parent
 PUBLIC = (ROOT / 'dist').resolve()
 HEADERS = json.loads((ROOT / 'vercel.json').read_text())['headers'][0]['headers']
@@ -26,7 +28,7 @@ class Preview(BaseHTTPRequestHandler):
             if header['key'] != 'Strict-Transport-Security':
                 self.send_header(header['key'], header['value'])
         # Match the browser cache used by the public plan images on Vercel.
-        plan_asset = urlsplit(self.path).path.startswith('/assets/plans/optimized/')
+        plan_asset = urlsplit(self.path).path.startswith('/assets/plans/')
         self.send_header('Cache-Control', 'public, max-age=3600' if plan_asset else 'no-store')
         super().end_headers()
 

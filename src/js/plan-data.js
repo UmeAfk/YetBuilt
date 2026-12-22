@@ -102,74 +102,74 @@ const unitDrawings = Object.fromEntries([
   [[1201, 1601, 2001], {
     label: '1.5 BHK',
     north: 'up',
-    cutsections: ['1.5 BHK.png', '1.5 BHK Var-1.png', '1.5 BHK Var-2.png'],
-    dimensions: ['1.5 BHK.png', '1.5 BHK Var-1.png', '1.5 BHK Var-2.png']
+    cutsections: ['1.5 BHK.webp', '1.5 BHK Var-1.webp', '1.5 BHK Var-2.webp'],
+    dimensions: ['1.5 BHK.webp', '1.5 BHK Var-1.webp', '1.5 BHK Var-2.webp']
   }],
   [[1401, 1501], {
     label: '3 BHK',
     north: 'up',
-    cutsections: ['3 BHK 1401-02, 150-02.png'],
-    dimensions: ['3 BHK 1401-02, 1501-02.png']
+    cutsections: ['3 BHK 1401-02, 150-02.webp'],
+    dimensions: ['3 BHK 1401-02, 1501-02.webp']
   }],
   [[1801], {
     label: '3 BHK',
     north: 'up',
-    cutsections: ['3 BHK 1401-02, 150-02.png', '3 BHK 1801-02.png'],
-    dimensions: ['3 BHK 1401-02, 1501-02.png', '3 BHK 1801-02.png']
+    cutsections: ['3 BHK 1401-02, 150-02.webp', '3 BHK 1801-02.webp'],
+    dimensions: ['3 BHK 1401-02, 1501-02.webp', '3 BHK 1801-02.webp']
   }],
   [[1006, 1007], {
     label: '3 BHK',
     north: 'right',
-    cutsections: ['3 BHK West Floor 1006-07.png'],
-    dimensions: ['3 BHK West Floor 1006-07.png']
+    cutsections: ['3 BHK West Floor 1006-07.webp'],
+    dimensions: ['3 BHK West Floor 1006-07.webp']
   }],
   [[1207], {
     label: '3 BHK refuge',
     north: 'right',
-    cutsections: ['3.5 BHK West Refuge.png', '3.5 BHK West Refuge Var-1.png', '3.5 BHK West Refuge Var-2.png'],
-    dimensions: ['3.5 BHK West Refuge.png', '3.5 BHK West Refuge Var-1.png', '3.5 BHK West Refuge Var-2.png']
+    cutsections: ['3.5 BHK West Refuge.webp', '3.5 BHK West Refuge Var-1.webp', '3.5 BHK West Refuge Var-2.webp'],
+    dimensions: ['3.5 BHK West Refuge.webp', '3.5 BHK West Refuge Var-1.webp', '3.5 BHK West Refuge Var-2.webp']
   }],
   [[901, 1001, 1101, 1301, 1701, 1901, 2101, 2201, 2301], {
     label: '3.5 BHK North',
     north: 'left',
-    cutsections: ['3.5 BHK North.png'],
-    dimensions: ['3.5 BHK North.png']
+    cutsections: ['3.5 BHK North.webp'],
+    dimensions: ['3.5 BHK North.webp']
   }],
   [[2207, 2307], {
     label: '4 BHK West',
     north: 'right',
     cutsections: [],
-    dimensions: ['4 BHK West.png']
+    dimensions: ['4 BHK West.webp']
   }],
   [[2006], {
     label: '4.5 BHK refuge',
     north: 'right',
-    cutsections: ['4.5 BHK Refuge 2006-07.png'],
-    dimensions: ['4.5 BHK Refuge 2006-07.png']
+    cutsections: ['4.5 BHK Refuge 2006-07.webp'],
+    dimensions: ['4.5 BHK Refuge 2006-07.webp']
   }],
   [[2205, 2305], {
     label: '4.5 BHK South',
     north: 'up',
-    cutsections: ['4.5 BHK South.png'],
-    dimensions: ['4.5 BHK South.png']
+    cutsections: ['4.5 BHK South.webp'],
+    dimensions: ['4.5 BHK South.webp']
   }],
   [[903, 1003, 1103, 1303, 1403, 1503, 1703, 1903, 2003], {
     label: '5.5 BHK East',
     north: 'left',
-    cutsections: ['5.5 BHK East.png'],
-    dimensions: ['5.5 BHK East.png']
+    cutsections: ['5.5 BHK East.webp'],
+    dimensions: ['5.5 BHK East.webp']
   }],
   [[2203], {
     label: 'Duplex East · lower level',
     north: 'left',
-    cutsections: ['East Duplex Lower.png'],
-    dimensions: ['East Duplex Lower.png']
+    cutsections: ['East Duplex Lower.webp'],
+    dimensions: ['East Duplex Lower.webp']
   }],
   [[2303], {
     label: 'Duplex East · upper level',
     north: 'left',
-    cutsections: ['East Duplex Upper.png'],
-    dimensions: ['East Duplex Upper.png']
+    cutsections: ['East Duplex Upper.webp'],
+    dimensions: ['East Duplex Upper.webp']
   }]
 ].flatMap(([numbers, drawing]) => numbers.map(number => [number, drawing])));
 
@@ -225,23 +225,23 @@ function renderAreaMeasurements(list, values, unit) {
     list.append(label, value);
   });
 }
-// Optimized copies of the supplied {floor}_Floorplan.png and {floor}_2D.png pairs.
+// Viewer images are stored directly in assets/plans.
 const plans = {
-  9: ['optimized/9_Floorplan.webp', 'optimized/9_2D.webp', ['North', 'East']],
-  10: ['optimized/10_Floorplan.webp', 'optimized/10_2D.webp', ['North', 'East', 'WestUpper', 'WestLower']],
-  11: ['optimized/11_Floorplan.webp', 'optimized/11_2D.webp', ['North', 'East']],
-  12: ['optimized/12_Floorplan.webp', 'optimized/12_2D.webp', ['North', 'West']],
-  13: ['optimized/13_Floorplan.webp', 'optimized/13_2D.webp', ['North', 'East']],
-  14: ['optimized/14_Floorplan.webp', 'optimized/14_2D.webp', ['North', 'East']],
-  15: ['optimized/15_Floorplan.webp', 'optimized/15_2D.webp', ['North', 'East']],
-  16: ['optimized/16_Floorplan.webp', 'optimized/16_2D.webp', ['North']],
-  17: ['optimized/17_Floorplan.webp', 'optimized/17_2D.webp', ['North', 'East']],
-  18: ['optimized/18_Floorplan.webp', 'optimized/18_2D.webp', ['North']],
-  19: ['optimized/19_Floorplan.webp', 'optimized/19_2D.webp', ['North', 'East']],
-  20: ['optimized/20_Floorplan.webp', 'optimized/20_2D.webp', ['North', 'East', 'West']],
-  21: ['optimized/21_Floorplan.webp', 'optimized/21_2D.webp', ['North']],
-  22: ['optimized/22_Floorplan.webp', 'optimized/22_2D.webp', ['North', 'East', 'South', 'West']],
-  23: ['optimized/23_Floorplan.webp', 'optimized/23_2D.webp', ['North', 'East', 'South', 'West']]
+  9: ['9_Floorplan.webp', '9_2D.webp', ['North', 'East']],
+  10: ['10_Floorplan.webp', '10_2D.webp', ['North', 'East', 'WestUpper', 'WestLower']],
+  11: ['11_Floorplan.webp', '11_2D.webp', ['North', 'East']],
+  12: ['12_Floorplan.webp', '12_2D.webp', ['North', 'West']],
+  13: ['13_Floorplan.webp', '13_2D.webp', ['North', 'East']],
+  14: ['14_Floorplan.webp', '14_2D.webp', ['North', 'East']],
+  15: ['15_Floorplan.webp', '15_2D.webp', ['North', 'East']],
+  16: ['16_Floorplan.webp', '16_2D.webp', ['North']],
+  17: ['17_Floorplan.webp', '17_2D.webp', ['North', 'East']],
+  18: ['18_Floorplan.webp', '18_2D.webp', ['North']],
+  19: ['19_Floorplan.webp', '19_2D.webp', ['North', 'East']],
+  20: ['20_Floorplan.webp', '20_2D.webp', ['North', 'East', 'West']],
+  21: ['21_Floorplan.webp', '21_2D.webp', ['North']],
+  22: ['22_Floorplan.webp', '22_2D.webp', ['North', 'East', 'South', 'West']],
+  23: ['23_Floorplan.webp', '23_2D.webp', ['North', 'East', 'South', 'West']]
 };
 
 // Original sheet coordinates of each crop, followed by the cropped image size.
@@ -264,21 +264,21 @@ const planCrops = {
 };
 
 const planThumbnails = {
-  9: 'optimized/9_Thumbnail.webp',
-  10: 'optimized/10_Thumbnail.webp',
-  11: 'optimized/11_Thumbnail.webp',
-  12: 'optimized/12_Thumbnail.webp',
-  13: 'optimized/13_Thumbnail.webp',
-  14: 'optimized/14_Thumbnail.webp',
-  15: 'optimized/15_Thumbnail.webp',
-  16: 'optimized/16_Thumbnail.webp',
-  17: 'optimized/17_Thumbnail.webp',
-  18: 'optimized/18_Thumbnail.webp',
-  19: 'optimized/19_Thumbnail.webp',
-  20: 'optimized/20_Thumbnail.webp',
-  21: 'optimized/21_Thumbnail.webp',
-  22: 'optimized/22_Thumbnail.webp',
-  23: 'optimized/23_Thumbnail.webp'
+  9: '9_Thumbnail.webp',
+  10: '10_Thumbnail.webp',
+  11: '11_Thumbnail.webp',
+  12: '12_Thumbnail.webp',
+  13: '13_Thumbnail.webp',
+  14: '14_Thumbnail.webp',
+  15: '15_Thumbnail.webp',
+  16: '16_Thumbnail.webp',
+  17: '17_Thumbnail.webp',
+  18: '18_Thumbnail.webp',
+  19: '19_Thumbnail.webp',
+  20: '20_Thumbnail.webp',
+  21: '21_Thumbnail.webp',
+  22: '22_Thumbnail.webp',
+  23: '23_Thumbnail.webp'
 };
 
 // Joined north residences end at the bathroom walls above the adjacent void.

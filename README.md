@@ -47,11 +47,13 @@ The project uses local images and fonts. Immersive 360 views are embedded from P
 
 Floors 9–23 use their own supplied outline and furnished image pairs:
 
-- `assets/plans/19_Floorplan.png` — original Floor 19 outline.
-- `assets/plans/19_2D.png` — original Floor 19 furnished plan.
-- `assets/plans/optimized/19_Floorplan.webp`, `19_2D.webp`, and `19_Thumbnail.webp` — viewer images and the smaller tower preview.
+- `assets/plans/19_Floorplan.webp` — Floor 19 outline.
+- `assets/plans/19_2D.webp` — Floor 19 furnished plan.
+- `assets/plans/19_Thumbnail.webp` — smaller tower preview.
 
-Use the same names for each floor. Run `./tools/prepare-plans.ps1 -Floors 19,20` with FFmpeg installed to regenerate a pair of floors. Geometry and available units are defined in `src/js/plan-data.js` and `src/js/floor-plan.js`. Unit measurements and galleries appear only where confirmed data has been supplied.
+All active plan images live directly in `assets/plans`. Keep future original PNG exports in a separate source folder. Run `./tools/prepare-plans.ps1 -Floors 19,20 -SourceDirectory "C:/path/to/source-plans"` with FFmpeg installed to regenerate a pair of floors. The tool reads the originals in place and writes WebP files directly into the plan folder. Geometry and available units are defined in `src/js/plan-data.js` and `src/js/floor-plan.js`. Unit measurements and galleries appear only where confirmed data has been supplied.
+
+Cutsections in `assets/cutsection` and dimension sheets in `assets/dimensions` use lossless WebP at their original resolution. Their decoded RGBA pixels and embedded color profiles were verified against the PNG exports before those PNGs were removed.
 
 The latest annotated schedules are stored in `unitMeasurements` by primary unit number, including the supplied carpet, balcony, dry balcony and total areas in both measurement units. The plan list shows total carpet area, and the residence gallery or furnished plan shows all four values. Residences awaiting an updated schedule display a dash in the list.
 

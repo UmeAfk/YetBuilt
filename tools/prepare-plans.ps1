@@ -1,8 +1,14 @@
-param([Parameter(Mandatory)][int[]]$Floors)
+param(
+    [Parameter(Mandatory)][int[]]$Floors,
+    [Parameter(Mandatory)][string]$SourceDirectory
+)
 
 $ErrorActionPreference = 'Stop'
 $planRoot = Join-Path $PSScriptRoot '../assets/plans'
-$outputRoot = Join-Path $planRoot 'optimized'
+$outputRoot = [IO.Path]::GetFullPath($planRoot)
+$sourceRoot = (Resolve-Path -LiteralPath $SourceDirectory).Path
+if (-not (Test-Path -LiteralPath $sourceRoot -PathType Container)) { throw 'SourceDirectory must be a folder' }
+if ($sourceRoot.TrimEnd('\', '/') -ieq $outputRoot -or $sourceRoot.StartsWith($outputRoot + [IO.Path]::DirectorySeparatorChar, [StringComparison]::OrdinalIgnoreCase)) { throw 'Keep original source PNGs outside assets/plans' }
 $sourcePlans = @{
     9 = @('9 TH NORTH - 2.png', '9 TH NORTH - 2_2D.png')
     10 = @('10 TH NORTH - 2.png', '10 TH NORTH - 2_2D.png')
@@ -24,14 +30,14 @@ $sourcePlans = @{
 New-Item -ItemType Directory -Path $outputRoot -Force | Out-Null
 foreach ($floor in $Floors) {
     if (-not $sourcePlans.ContainsKey($floor)) { throw "No supplied source pair for Floor $floor" }
-    $outline = Join-Path $planRoot "${floor}_Floorplan.png"
-    $furnished = Join-Path $planRoot "${floor}_2D.png"
+    $outline = Join-Path $sourceRoot "${floor}_Floorplan.png"
+    $furnished = Join-Path $sourceRoot "${floor}_2D.png"
     foreach ($index in 0, 1) {
         $canonical = @($outline, $furnished)[$index]
-        $legacy = Join-Path $planRoot $sourcePlans[$floor][$index]
+        $legacy = Join-Path $sourceRoot $sourcePlans[$floor][$index]
         if (-not (Test-Path -LiteralPath $canonical)) {
             if (-not (Test-Path -LiteralPath $legacy)) { throw "Missing source image: $canonical" }
-            Rename-Item -LiteralPath $legacy -NewName ([IO.Path]::GetFileName($canonical))
+            if ($index -eq 0) { $outline = $legacy } else { $furnished = $legacy }
         }
     }
     & ffmpeg -y -v error -i $outline -c:v libwebp -lossless 1 -compression_level 6 (Join-Path $outputRoot "${floor}_Floorplan.webp")
@@ -40,10 +46,5 @@ foreach ($floor in $Floors) {
     if ($LASTEXITCODE -ne 0) { throw "Floor $floor furnished export failed" }
     & ffmpeg -y -v error -i $outline -vf 'scale=720:-1' -c:v libwebp -lossless 1 -compression_level 6 (Join-Path $outputRoot "${floor}_Thumbnail.webp")
     if ($LASTEXITCODE -ne 0) { throw "Floor $floor thumbnail export failed" }
-    $legacyStem = 'floor-{0:D2}' -f $floor
-    foreach ($suffix in 'outline', 'furnished', 'thumb') {
-        $legacyOutput = Join-Path $outputRoot "$legacyStem-$suffix.webp"
-        if (Test-Path -LiteralPath $legacyOutput) { Remove-Item -LiteralPath $legacyOutput }
-    }
     Write-Output "Prepared Floor $floor viewer images and thumbnail"
 }
