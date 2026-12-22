@@ -53,7 +53,7 @@ Floors 9–23 use their own supplied outline and furnished image pairs:
 
 Use the same names for each floor. Run `./tools/prepare-plans.ps1 -Floors 19,20` with FFmpeg installed to regenerate a pair of floors. Geometry and available units are defined in `src/js/plan-data.js` and `src/js/floor-plan.js`. Unit measurements and galleries appear only where confirmed data has been supplied.
 
-The latest annotated schedules are stored in `unitMeasurements` by primary unit number, including the supplied carpet, balcony, dry balcony and total areas in both measurement units. The plan list shows carpet area, and the residence gallery or furnished plan shows all four values. Residences awaiting an updated schedule display a dash in the list.
+The latest annotated schedules are stored in `unitMeasurements` by primary unit number, including the supplied carpet, balcony, dry balcony and total areas in both measurement units. The plan list shows total carpet area, and the residence gallery or furnished plan shows all four values. Residences awaiting an updated schedule display a dash in the list.
 
 Plan directions share the same colors in the outline and unit list: west/left brown, north/top gold, east/right orange, and south/bottom tan. Fills use 20% opacity and disappear on reveal so furnished images retain their original colors.
 

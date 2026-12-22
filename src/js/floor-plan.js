@@ -197,13 +197,13 @@ function addUnitLabel(parent, area, points, unitLabel, owner = false) {
 function updateAreaRows() {
   const area = hoveredArea ?? focusedArea ?? selectedArea;
   exploreButton.hidden = mobilePlanLayout.matches || selectedArea === null;
-  for (const [name, {row, value, hotspot, group, carpet}] of areaRows) {
+  for (const [name, {row, value, hotspot, group, totalArea}] of areaRows) {
     const selected = name === selectedArea;
     row.classList.toggle('on', name === area);
     group.classList.toggle('is-active', name === area);
     row.setAttribute('aria-pressed', String(selected));
     hotspot.setAttribute('aria-pressed', String(selected));
-    value.textContent = carpet ? formatAreaMeasurement(carpet, unit) : '—';
+    value.textContent = totalArea ? formatAreaMeasurement(totalArea, unit) : '—';
   }
   for (const button of unitButtons) {
     button.setAttribute('aria-pressed', String(button.dataset.unit === unit));
@@ -295,18 +295,11 @@ function renderPlan() {
     row.className = 'unit-option';
     row.dataset.area = direction.toLowerCase();
     const name = document.createElement('strong');
-    if (unitLabel.length > 8) {
-      name.className = 'plan-long-unit-name';
-      const prefix = document.createElement('span');
-      prefix.className = 'plan-unit-prefix';
-      prefix.textContent = 'Unit ';
-      name.append(prefix, unitLabel);
-    } else {
-      name.textContent = unitName;
-    }
+    name.textContent = unitLabel;
+    if (unitLabel.length > 8) name.className = 'plan-long-unit-name';
     const value = document.createElement('span');
     value.className = 'home-area';
-    if (isEastDuplex) value.title = 'Combined duplex carpet area for both levels';
+    value.title = isEastDuplex ? 'Combined duplex total area for both levels' : 'Total carpet area';
     areaList.append(row);
 
     const points = planAreaOverrides[floor]?.[area] ?? ((floor === 20 && floor20Areas[area]) || planAreas[area]);
@@ -408,8 +401,8 @@ function renderPlan() {
         hotspot.dispatchEvent(new MouseEvent('click'));
       }
     });
-    const carpet = unitMeasurements[unitNumber]?.[0];
-    areaRows.set(area, {row, value, hotspot, group, carpet, points});
+    const totalArea = unitMeasurements[unitNumber]?.[3];
+    areaRows.set(area, {row, value, hotspot, group, totalArea, points});
   }
   if (!combinedMode && !duplexMode) {
     for (const [area, number] of Object.entries(planOwnerUnits[floor] ?? {})) {
