@@ -2,7 +2,7 @@
 
 // Shared image viewer. All content is trusted local media or DOM built
 // from the supplied plan geometry; no HTML strings are injected.
-function openImageView({ src, alt, svg, mobileOnly = false, details }) {
+function openImageView({ src, alt, svg, mobileOnly = false, details, overlay }) {
   let dialog = document.querySelector('#mobile-image-viewer');
   if (!dialog) {
     dialog = document.createElement('dialog');
@@ -20,6 +20,7 @@ function openImageView({ src, alt, svg, mobileOnly = false, details }) {
     dialog.addEventListener('close', () => {
       document.documentElement.classList.remove('mobile-image-open');
       content.replaceChildren();
+      dialog.querySelector('.image-view-overlay')?.remove();
     });
     const layout = matchMedia(mobileLayoutQuery);
     layout.addEventListener('change', () => {
@@ -36,6 +37,11 @@ function openImageView({ src, alt, svg, mobileOnly = false, details }) {
   content.classList.toggle('has-details', Boolean(details));
   content.replaceChildren(media);
   if (details) content.append(details);
+  dialog.querySelector('.image-view-overlay')?.remove();
+  if (overlay) {
+    overlay.classList.add('image-view-overlay');
+    dialog.append(overlay);
+  }
   document.documentElement.classList.add('mobile-image-open');
   if (!dialog.open) dialog.showModal();
   dialog.querySelector('button').focus();

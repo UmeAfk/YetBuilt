@@ -493,6 +493,19 @@
 
 .gallery-page { background: #1b3339; }
 .gallery-page .gallery-visual { background: #172e34; touch-action: pan-y pinch-zoom; }
+.unit-north {
+  position: absolute;
+  z-index: 2;
+  top: max(12px, env(safe-area-inset-top));
+  left: max(12px, env(safe-area-inset-left));
+  width: 64px;
+  height: 64px;
+  color: #eff9f3;
+  background: #172e34d9;
+  border-radius: 50%;
+  pointer-events: none;
+}
+.unit-north[hidden] { display: none; }
 .gallery-page .photo { user-select: none; -webkit-user-drag: none; }
 .gallery-page .is-cutsection .photo { object-fit: contain; padding: 20px 20px clamp(74px, 12vh, 118px); }
 .gallery-page .is-cutsection::after { display: none; }

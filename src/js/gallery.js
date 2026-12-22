@@ -56,6 +56,17 @@ document.title = 'Unit ' + unitNumber + ' · Cutsections and interiors · Mayfai
 
 const hero = document.querySelector('#gallery-hero');
 const galleryVisual = document.querySelector('.gallery-visual');
+const northIndicator = document.querySelector('#gallery-north');
+const northBearings = { up: [0, 32, 11], right: [90, 57, 36], left: [-90, 7, 36] };
+const northBearing = northBearings[drawing.north];
+if (northBearing) {
+  const [angle, x, y] = northBearing;
+  northIndicator.dataset.direction = drawing.north;
+  northIndicator.setAttribute('aria-label', `Unit ${getPlanUnitLabel(floor, area)}: north faces ${drawing.north}`);
+  northIndicator.querySelector('.north-needle').setAttribute('transform', `rotate(${angle} 32 32)`);
+  northIndicator.querySelector('.north-label').setAttribute('x', x);
+  northIndicator.querySelector('.north-label').setAttribute('y', y);
+}
 const title = document.querySelector('#gallery-title');
 const count = document.querySelector('#gallery-count');
 const strip = document.querySelector('#gallery-strip');
@@ -148,7 +159,9 @@ async function enableDeviceTilt() {
 
 function openCurrentImage() {
   if (performance.now() < suppressImageClickUntil) return;
-  openMobileImageView({ src: hero.src, alt: hero.alt });
+  const overlay = northIndicator.hasAttribute('hidden') ? null : northIndicator.cloneNode(true);
+  overlay?.removeAttribute('id');
+  openMobileImageView({ src: hero.src, alt: hero.alt, overlay });
 }
 galleryVisual.addEventListener('click', () => {
   if (mobileGalleryLayout.matches) openCurrentImage();
@@ -233,6 +246,7 @@ panelToggle.addEventListener('click', () => {
 
 function showPhoto(index) {
   activeIndex = index;
+  northIndicator.toggleAttribute('hidden', category !== 'cutsection' || !northBearing);
   hero.classList.toggle('is-tiltable', canTilt());
   motionHint.hidden = !canTilt();
   hero.tabIndex = canTilt() || mobileGalleryLayout.matches ? 0 : -1;

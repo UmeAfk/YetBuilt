@@ -101,61 +101,73 @@ const referencePlanFloor = 19;
 const unitDrawings = Object.fromEntries([
   [[1201, 1601, 2001], {
     label: '1.5 BHK',
+    north: 'up',
     cutsections: ['1.5 BHK.png', '1.5 BHK Var-1.png', '1.5 BHK Var-2.png'],
     dimensions: ['1.5 BHK.png', '1.5 BHK Var-1.png', '1.5 BHK Var-2.png']
   }],
   [[1401, 1501], {
     label: '3 BHK',
+    north: 'up',
     cutsections: ['3 BHK 1401-02, 150-02.png'],
     dimensions: ['3 BHK 1401-02, 1501-02.png']
   }],
   [[1801], {
     label: '3 BHK',
+    north: 'up',
     cutsections: ['3 BHK 1401-02, 150-02.png', '3 BHK 1801-02.png'],
     dimensions: ['3 BHK 1401-02, 1501-02.png', '3 BHK 1801-02.png']
   }],
   [[1006, 1007], {
     label: '3 BHK',
+    north: 'right',
     cutsections: ['3 BHK West Floor 1006-07.png'],
     dimensions: ['3 BHK West Floor 1006-07.png']
   }],
   [[1207], {
     label: '3 BHK refuge',
+    north: 'right',
     cutsections: ['3.5 BHK West Refuge.png', '3.5 BHK West Refuge Var-1.png', '3.5 BHK West Refuge Var-2.png'],
     dimensions: ['3.5 BHK West Refuge.png', '3.5 BHK West Refuge Var-1.png', '3.5 BHK West Refuge Var-2.png']
   }],
   [[901, 1001, 1101, 1301, 1701, 1901, 2101, 2201, 2301], {
     label: '3.5 BHK North',
+    north: 'left',
     cutsections: ['3.5 BHK North.png'],
     dimensions: ['3.5 BHK North.png']
   }],
   [[2207, 2307], {
     label: '4 BHK West',
+    north: null,
     cutsections: [],
     dimensions: ['4 BHK West.png']
   }],
   [[2006], {
     label: '4.5 BHK refuge',
+    north: null,
     cutsections: ['4.5 BHK Refuge 2006-07.png'],
     dimensions: ['4.5 BHK Refuge 2006-07.png']
   }],
   [[2205, 2305], {
     label: '4.5 BHK South',
+    north: 'up',
     cutsections: ['4.5 BHK South.png'],
     dimensions: ['4.5 BHK South.png']
   }],
   [[903, 1003, 1103, 1303, 1403, 1503, 1703, 1903, 2003], {
     label: '5.5 BHK East',
+    north: 'left',
     cutsections: ['5.5 BHK East.png'],
     dimensions: ['5.5 BHK East.png']
   }],
   [[2203], {
     label: 'Duplex East · lower level',
+    north: 'left',
     cutsections: ['East Duplex Lower.png'],
     dimensions: ['East Duplex Lower.png']
   }],
   [[2303], {
     label: 'Duplex East · upper level',
+    north: 'left',
     cutsections: ['East Duplex Upper.png'],
     dimensions: ['East Duplex Upper.png']
   }]
