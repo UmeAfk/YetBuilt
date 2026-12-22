@@ -252,12 +252,16 @@
   transition: none;
 }
 .plan-console .floor-back { width: 44px; height: 44px; }
+.plan-console .floor-back:disabled { opacity: .35; cursor: default; }
+.plan-page .plan-console:not(.is-collapsed) .floor-heading-row { display: grid; grid-template-columns: 44px minmax(0, 1fr) 44px; gap: 6px; }
+.plan-home { position: fixed; z-index: 12; top: max(12px, env(safe-area-inset-top)); left: max(12px, env(safe-area-inset-left)); display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; color: #eff9f3; }
+.plan-home svg { width: 22px; height: 22px; }
 .plan-floor-picker { position: relative; }
-.plan-floor-picker select { width: 150px; }
+.plan-floor-picker select { width: 100%; min-width: 0; }
 .plan-console .floor-select { appearance: none; padding: 0 38px 0 15px; cursor: pointer; }
 .plan-console .floor-select:disabled { padding-right: 15px; cursor: default; }
 .plan-floor-picker .floor-select:disabled ~ svg { display: none; }
-.plan-floor-picker.is-duplex .floor-select { min-width: 156px; color: transparent; }
+.plan-floor-picker.is-duplex .floor-select { color: transparent; }
 .duplex-floor-label {
   position: absolute;
   top: 50%;
@@ -265,6 +269,7 @@
   transform: translateY(-50%);
   pointer-events: none;
   font-weight: 550;
+  font-size: 12px;
   white-space: nowrap;
 }
 .duplex-floor-label[hidden] { display: none; }
@@ -792,7 +797,7 @@
      top gutter, and hover never changes the mobile reveal or stroke width. */
   :root:not(.site-focus-mode) .plan-page.stage .plan-paper { align-self: stretch; display: grid; padding: 56px 0 0; }
   :root:not(.site-focus-mode) #plan-image { height: 100%; min-height: 300px; aspect-ratio: 2600 / 2320; }
-  .plan-page .plan-compass { position: fixed; z-index: 3; top: calc(max(12px, env(safe-area-inset-top)) - 4px); left: max(8px, env(safe-area-inset-left)); bottom: auto; width: 52px; height: 52px; }
+  .plan-page .plan-compass { position: fixed; z-index: 3; top: calc(max(12px, env(safe-area-inset-top)) - 4px); left: calc(max(12px, env(safe-area-inset-left)) + 52px); bottom: auto; width: 52px; height: 52px; }
   .site-focus-mode .site-fullscreen[data-view="plan"] { top: max(12px, env(safe-area-inset-top)); bottom: auto; }
   .plan-page .plan-furnishing, .plan-page .plan-tint { transition: none; }
   .plan-page .plan-area, .plan-page .plan-reveal.is-active .plan-area,

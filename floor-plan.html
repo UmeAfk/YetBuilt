@@ -14,6 +14,9 @@
 </head>
 <body>
   <main class="stage plan-page" data-view="plan">
+    <a class="plan-home glass" id="back-to-tower" href="./" aria-label="Home" title="Home">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1Z"/></svg>
+    </a>
     <div class="visual" aria-hidden="true"></div>
     <aside class="console glass plan-console" aria-labelledby="plan-title">
       <h1 id="plan-title" class="sr-only">Floor plan</h1>
@@ -22,14 +25,17 @@
       </button>
       <div id="inspector">
         <div class="floor-heading-row">
-          <a class="floor-back" id="back-to-tower" href="./" aria-label="Back to tower">
+          <button class="floor-back" id="previous-floor" type="button" aria-label="Previous floor">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg>
-          </a>
+          </button>
           <div class="plan-floor-picker">
             <select class="floor-select" id="plan-floor-select" aria-label="Choose floor"></select>
             <span class="duplex-floor-label" aria-hidden="true" hidden>Floors 22–23</span>
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
           </div>
+          <button class="floor-back" id="next-floor" type="button" aria-label="Next floor">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
+          </button>
         </div>
         <p class="plan-reference-note" id="plan-reference-note" hidden></p>
         <div class="home-list-label" id="plan-unit-heading">

@@ -78,7 +78,11 @@ backToTower.href = './?' + returnParams;
 document.title = 'Floor ' + floor + ' plan · Mayfair';
 
 const floorSelect = document.querySelector('#plan-floor-select');
+const previousFloor = document.querySelector('#previous-floor');
+const nextFloor = document.querySelector('#next-floor');
 function populateFloorOptions() {
+  previousFloor.disabled = !isPlanUnlocked(floor - 1);
+  nextFloor.disabled = !isPlanUnlocked(floor + 1);
   floorSelect.replaceChildren();
   floorSelect.parentElement.classList.toggle('is-duplex', duplexMode);
   floorSelect.parentElement.querySelector('.duplex-floor-label').hidden = !duplexMode;
@@ -93,18 +97,21 @@ function populateFloorOptions() {
   }
 }
 populateFloorOptions();
-floorSelect.addEventListener('change', () => {
-  const nextFloor = Number(floorSelect.value);
-  if (!isPlanUnlocked(nextFloor)) { floorSelect.value = String(floor); return; }
-  if (duplexMode && [22, 23].includes(nextFloor)) {
-    switchDuplexFloor(nextFloor);
+function navigateToFloor(level) {
+  if (level === floor || !isPlanUnlocked(level)) { floorSelect.value = String(floor); return; }
+  if (duplexMode && [22, 23].includes(level)) {
+    switchDuplexFloor(level);
     return;
   }
   const next = new URLSearchParams(returnParams);
-  next.set('floor', floorSelect.value);
+  next.set('floor', String(level));
+  next.delete('type');
   if (unit === 'm') next.set('unit', unit);
-  loadPlanBefore(nextFloor, () => { location.search = next.toString(); });
-});
+  loadPlanBefore(level, () => { location.search = next.toString(); });
+}
+floorSelect.addEventListener('change', () => navigateToFloor(Number(floorSelect.value)));
+previousFloor.addEventListener('click', () => navigateToFloor(floor - 1));
+nextFloor.addEventListener('click', () => navigateToFloor(floor + 1));
 
 if (hasEastDuplex) {
   prepareFloorPlan(floor === 22 ? 23 : 22, 'low').catch(() => {});

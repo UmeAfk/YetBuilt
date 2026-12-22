@@ -395,7 +395,6 @@ range.addEventListener('input', () => selectFloor(Number(range.value)));
 previewButton.addEventListener('click', openPlan);
 planButton.addEventListener('click', openPlan);
 document.querySelector('#choose-floor').addEventListener('click', () => picker.showModal());
-document.querySelector('#floor-back').addEventListener('click', () => selectFloor(null));
 document.querySelector('#panel-toggle').addEventListener('click', event => {
   const collapsed = document.querySelector('#floor-console').classList.toggle('is-collapsed');
   event.currentTarget.setAttribute('aria-expanded', String(!collapsed));
