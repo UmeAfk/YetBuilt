@@ -159,8 +159,15 @@
   font-size: 14px;
   text-shadow: 0 1px 5px #000;
 }
-.tower-credit a,
-.mayfair-intro p a { text-decoration: underline; text-underline-offset: .2em; }
+.developer-credit {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  line-height: 1.4;
+}
+.developer-credit img { display: block; width: 160px; height: auto; }
 .mayfair-intro {
   position: fixed;
   inset: 0;
@@ -177,9 +184,9 @@
 .mayfair-intro[open] { display: grid; place-items: center; }
 .mayfair-intro video { width: min(100%, 960px); max-height: 80%; }
 .mayfair-intro form,
-.mayfair-intro p { position: absolute; right: max(20px, env(safe-area-inset-right)); }
+.mayfair-intro .developer-credit { position: absolute; right: max(20px, env(safe-area-inset-right)); }
 .mayfair-intro form { top: max(20px, env(safe-area-inset-top)); }
-.mayfair-intro p { bottom: max(20px, env(safe-area-inset-bottom)); font-size: 14px; }
+.mayfair-intro .developer-credit { bottom: max(20px, env(safe-area-inset-bottom)); }
 .mayfair-intro button {
   min-height: 44px;
   padding: 0 16px;
