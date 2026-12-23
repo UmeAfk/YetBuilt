@@ -51,7 +51,7 @@ Floors 9–23 use their own supplied outline and furnished image pairs:
 - `assets/plans/19_2D.webp` — Floor 19 furnished plan.
 - `assets/plans/19_Thumbnail.webp` — smaller tower preview.
 
-All active plan images live directly in `assets/plans`. Keep future original PNG exports in a separate source folder. Run `./tools/prepare-plans.ps1 -Floors 19,20 -SourceDirectory "C:/path/to/source-plans"` with FFmpeg installed to regenerate a pair of floors. The tool reads the originals in place and writes WebP files directly into the plan folder. Geometry and available units are defined in `src/js/plan-data.js` and `src/js/floor-plan.js`. Unit measurements and galleries appear only where confirmed data has been supplied.
+All active plan images live directly in `assets/plans`. Full-size outlines and furnished plans use lossless WebP at their supplied resolution; thumbnails are smaller previews. Keep future original PNG exports in a separate source folder. Run `./tools/prepare-plans.ps1 -Floors 19,20 -SourceDirectory "C:/path/to/source-plans"` with FFmpeg installed to regenerate a pair of floors. The tool reads the originals in place and writes WebP files directly into the plan folder. Geometry and available units are defined in `src/js/plan-data.js` and `src/js/floor-plan.js`. Unit measurements and galleries appear only where confirmed data has been supplied.
 
 Cutsections in `assets/cutsection` and dimension sheets in `assets/dimensions` use lossless WebP at their original resolution. Their decoded RGBA pixels and embedded color profiles were verified against the PNG exports before those PNGs were removed.
 
