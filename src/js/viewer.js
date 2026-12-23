@@ -381,6 +381,7 @@ async function openPlan() {
     if (request !== planNavigationRequest || homeType !== targetType
       || (homeType !== 'duplex' && selectedFloor !== targetFloor)) return;
     const params = new URLSearchParams({ floor: targetFloor });
+    if (towerParams.get('unit') === 'm') params.set('unit', 'm');
     if (stage.dataset.light !== 'day') params.set('light', stage.dataset.light);
     if (homeType !== 'standard') params.set('type', homeType);
     history.replaceState(null, '', '?' + params);

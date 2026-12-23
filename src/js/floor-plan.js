@@ -21,6 +21,7 @@ let requestedPlanFloor = floor;
 let duplexMode = [22, 23].includes(floor) && params.get('type') === 'duplex';
 const returnParams = new URLSearchParams({ floor });
 if (['golden', 'night'].includes(params.get('light'))) returnParams.set('light', params.get('light'));
+if (params.get('unit') === 'm') returnParams.set('unit', 'm');
 if (['combined', 'duplex'].includes(params.get('type'))) returnParams.set('type', params.get('type'));
 
 const svgNamespace = 'http://www.w3.org/2000/svg';
@@ -286,8 +287,14 @@ for (const button of unitButtons) {
   button.addEventListener('click', () => {
     unit = button.dataset.unit;
     const next = new URLSearchParams(location.search);
-    if (unit === 'm') next.set('unit', 'm');
-    else next.delete('unit');
+    if (unit === 'm') {
+      next.set('unit', 'm');
+      returnParams.set('unit', 'm');
+    } else {
+      next.delete('unit');
+      returnParams.delete('unit');
+    }
+    backToTower.href = './?' + returnParams;
     history.replaceState(null, '', location.pathname + '?' + next);
     updateAreaRows();
   });

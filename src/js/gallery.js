@@ -56,6 +56,8 @@ document.title = 'Unit ' + unitNumber + ' · Cutsections and interiors · Mayfai
 
 const hero = document.querySelector('#gallery-hero');
 const galleryVisual = document.querySelector('.gallery-visual');
+const imageError = document.querySelector('#gallery-image-error');
+const imageRetry = document.querySelector('#gallery-image-retry');
 const northIndicator = document.querySelector('#gallery-north');
 const northBearings = { up: [0, 32, 11], right: [90, 57, 36], left: [-90, 7, 36] };
 const northBearing = northBearings[drawing.north];
@@ -103,7 +105,7 @@ const supportsDeviceTilt = 'RelativeOrientationSensor' in window
 
 function canTilt() {
   return category === 'cutsection' && collections.cutsection[activeIndex][0].startsWith('assets/cutsection/')
-    && !mobileGalleryLayout.matches;
+    && !mobileGalleryLayout.matches && !hero.hidden;
 }
 
 function setTilt(yaw = 0, pitch = 0) {
@@ -158,12 +160,13 @@ async function enableDeviceTilt() {
 }
 
 function openCurrentImage() {
-  if (performance.now() < suppressImageClickUntil) return;
+  if (performance.now() < suppressImageClickUntil || hero.hidden || !hero.complete || !hero.naturalWidth) return;
   const overlay = northIndicator.hasAttribute('hidden') ? null : northIndicator.cloneNode(true);
   overlay?.removeAttribute('id');
   openMobileImageView({ src: hero.src, alt: hero.alt, overlay });
 }
-galleryVisual.addEventListener('click', () => {
+galleryVisual.addEventListener('click', event => {
+  if (event.target.closest('button')) return;
   if (mobileGalleryLayout.matches) openCurrentImage();
   else enableDeviceTilt();
 });
@@ -246,6 +249,8 @@ panelToggle.addEventListener('click', () => {
 
 function showPhoto(index) {
   activeIndex = index;
+  hero.hidden = false;
+  imageError.hidden = true;
   northIndicator.toggleAttribute('hidden', category !== 'cutsection' || !northBearing);
   hero.classList.toggle('is-tiltable', canTilt());
   motionHint.hidden = !canTilt();
@@ -256,7 +261,7 @@ function showPhoto(index) {
   syncOrientation();
   const [id, label] = collections[category][index];
   const next = photoSource(id);
-  if (hero.getAttribute('src') !== next) hero.src = next;
+  if (hero.getAttribute('src') !== next || (hero.complete && !hero.naturalWidth)) hero.src = next;
   hero.alt = label;
   if (mobileGalleryLayout.matches) {
     hero.setAttribute('role', 'button');
@@ -329,10 +334,27 @@ function showCollection(nextCategory) {
 }
 
 hero.addEventListener('load', () => {
+  hero.hidden = false;
+  imageError.hidden = true;
+  northIndicator.toggleAttribute('hidden', category !== 'cutsection' || !northBearing);
+  syncOrientation();
   if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
     hero.getAnimations().forEach(animation => animation.cancel());
     hero.animate([{ opacity: .68 }, { opacity: 1 }], { duration: 260, easing: 'ease-out' });
   }
+});
+
+hero.addEventListener('error', () => {
+  hero.hidden = true;
+  imageError.hidden = false;
+  northIndicator.setAttribute('hidden', '');
+  syncOrientation();
+});
+
+imageRetry.addEventListener('click', () => {
+  hero.hidden = false;
+  imageError.hidden = true;
+  hero.src = photoSource(collections[category][activeIndex][0]);
 });
 
 categoryButtons.forEach(button => {

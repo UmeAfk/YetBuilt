@@ -16,6 +16,10 @@
   <main class="stage gallery-page" data-view="gallery">
     <div class="visual gallery-visual">
       <img id="gallery-hero" class="photo" alt="">
+      <div class="gallery-image-error" id="gallery-image-error" role="status" hidden>
+        <p>Image could not load.</p>
+        <button type="button" id="gallery-image-retry">Try again</button>
+      </div>
       <svg id="gallery-north" class="unit-north" viewBox="0 0 64 64" role="img" hidden>
         <circle cx="32" cy="32" r="17" fill="none" stroke="currentColor" stroke-width="1"/>
         <g class="north-needle" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
