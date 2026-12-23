@@ -226,6 +226,11 @@ function renderAreaMeasurements(list, values, unit) {
   });
 }
 // Viewer images are stored directly in assets/plans.
+const planMediaRevision = 'dbaa687';
+function planImageSource(filename) {
+  return 'assets/plans/' + filename + '?v=' + planMediaRevision;
+}
+
 const plans = {
   9: ['9_Floorplan.webp', '9_2D.webp', ['North', 'East']],
   10: ['10_Floorplan.webp', '10_2D.webp', ['North', 'East', 'WestUpper', 'WestLower']],
@@ -285,6 +290,7 @@ const planThumbnails = {
 const joinedNorthOutline = '1214,402 1402,402 1402,506 1505,506 1505,402 1867,402 1867,428 2069,428 2069,521 2145,521 2145,462 2365,462 2365,747 2269,747 2269,841 1998,841 1998,999 1443,999 1443,841 1214,841';
 
 const planAreaOverrides = {
+  9: { North: joinedNorthOutline },
   10: {
     North: joinedNorthOutline,
     WestUpper: '777,459 1214,459 1214,1028 1313,1028 1313,1225 1214,1225 1214,1313 777,1313',
@@ -368,7 +374,7 @@ function placePlanImage(image, floor, filename) {
   image.setAttribute('y', top * 2670 / 3508);
   image.setAttribute('width', width * 3775 / 4961);
   image.setAttribute('height', height * 2670 / 3508);
-  image.setAttribute('href', 'assets/plans/' + filename);
+  image.setAttribute('href', planImageSource(filename));
   placePlanEntrances(image, floor);
 }
 
@@ -410,7 +416,7 @@ function preparePlanImage(source, priority = 'high') {
 
 function prepareFloorPlan(level, priority = 'high') {
   if (!isPlanUnlocked(level)) return Promise.reject(new Error('Unknown floor'));
-  return Promise.all(plans[level].slice(0, 2).map(file => preparePlanImage('assets/plans/' + file, priority)));
+  return Promise.all(plans[level].slice(0, 2).map(file => preparePlanImage(planImageSource(file), priority)));
 }
 
 let planWarmQueue = [];
@@ -421,7 +427,7 @@ function warmFloorPlans(firstFloor = defaultPlanFloor) {
   // downloads leave capacity for the intro, tower and a user's next action.
   const levels = [...unlockedPlanFloors].sort((a, b) => Math.abs(a - firstFloor) - Math.abs(b - firstFloor));
   const sources = levels.flatMap(level => [...plans[level].slice(0, 2), planThumbnails[level]])
-    .map(file => 'assets/plans/' + file);
+    .map(planImageSource);
   for (const source of sources) {
     if (!queuedPlanMedia.has(source)) {
       queuedPlanMedia.add(source);

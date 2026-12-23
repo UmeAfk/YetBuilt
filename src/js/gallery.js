@@ -29,14 +29,16 @@ if (!unitDrawings[unitNumber]) {
 }
 const drawing = unitDrawings[unitNumber];
 const mediaViews = [];
-for (const [folder, files, label] of [
-  ['cutsection', drawing.cutsections, 'Cutsection'],
-  ['dimensions', drawing.dimensions, 'Dimensions']
-]) {
-  files.forEach((file, index) => {
-    const variant = index ? ' · Variant ' + index : '';
+for (let index = 0; index < Math.max(drawing.cutsections.length, drawing.dimensions.length); index++) {
+  const variant = index ? ' · Variant ' + index : '';
+  for (const [folder, files, label] of [
+    ['cutsection', drawing.cutsections, 'Cutsection'],
+    ['dimensions', drawing.dimensions, 'Dimensions']
+  ]) {
+    const file = files[index];
+    if (!file) continue;
     mediaViews.push(['assets/' + folder + '/' + file, drawing.label + ' · ' + label + variant]);
-  });
+  }
 }
 const collections = {
   cutsection: mediaViews,

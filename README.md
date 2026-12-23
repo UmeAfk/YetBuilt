@@ -55,6 +55,8 @@ All active plan images live directly in `assets/plans`. Full-size outlines and f
 
 Cutsections in `assets/cutsection` and dimension sheets in `assets/dimensions` use lossless WebP at their original resolution. Their decoded RGBA pixels and embedded color profiles were verified against the PNG exports before those PNGs were removed.
 
+Plan previews, outlines, furnished reveals and image preloads share `planImageSource()` in `src/js/plan-data.js`. Update `planMediaRevision` when replacing plan exports so browsers request the new files immediately. Gallery navigation pairs each cutsection with its matching dimensions sheet: base first, followed by each numbered variant.
+
 The latest annotated schedules are stored in `unitMeasurements` by primary unit number, including the supplied carpet, balcony, dry balcony and total areas in both measurement units. The plan list shows total carpet area, and the residence gallery or furnished plan shows all four values. Residences awaiting an updated schedule display a dash in the list.
 
 Plan directions share the same colors in the outline and unit list: west/left brown, north/top gold, east/right orange, and south/bottom tan. Fills use 20% opacity and disappear on reveal so furnished images retain their original colors.
