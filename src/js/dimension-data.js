@@ -1,7 +1,7 @@
 'use strict';
 
 // 1 = original labelled image; 2 = interactive text on dots; 3 = external text labels.
-const dimensionDisplayMode = 2;
+const dimensionDisplayMode = 3;
 
 // Room measurements transcribed from the supplied dimension sheets.
 const dimensionRoomData = {
