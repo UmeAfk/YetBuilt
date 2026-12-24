@@ -49,6 +49,14 @@ window.MayfairCuration = (() => {
     return element;
   }
 
+  function heartIcon() {
+    const svg = document.createElementNS('http://www.w3.org/2000/svg','svg');
+    svg.setAttribute('viewBox','0 0 24 24'); svg.setAttribute('aria-hidden','true');
+    const path = document.createElementNS('http://www.w3.org/2000/svg','path');
+    path.setAttribute('d','M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21l8.8-8.6a5.5 5.5 0 0 0 0-7.8Z');
+    svg.append(path); return svg;
+  }
+
   function buildDialog() {
     if (dialog) return dialog;
     dialog = make('dialog', 'curation-dialog');
@@ -87,7 +95,7 @@ window.MayfairCuration = (() => {
 
   function closeButton() {
     const close = make('button', 'curation-close', '×');
-    close.type = 'button'; close.setAttribute('aria-label', 'Close collection');
+    close.type = 'button'; close.setAttribute('aria-label', 'Close favourites');
     close.addEventListener('click', () => { if (!submitting) closeDialog(); });
     return close;
   }
@@ -148,11 +156,11 @@ window.MayfairCuration = (() => {
     const privacy = make('details', 'curation-privacy');
     privacy.id = 'curation-privacy';
     privacy.append(make('summary', '', 'How your details are used'));
-    privacy.append(make('p', '', 'We store your name, mobile number, saved homes and plan visits, plus browser/device information, language, time zone, visit time and approximate city/country supplied by our host. This helps personalise your collection and understand interest in Mayfair. We do not request your precise location. A cookie remembers your collection for 90 days on this browser.'));
-    privacy.append(make('p', '', 'Contact details are not verified and this is not a secure account: anyone using this browser can see its saved homes. You can delete your collection and submitted details from “Your collection”. Creating a collection does not request a callback.'));
+    privacy.append(make('p', '', 'We store your name, mobile number, saved homes and plan visits, plus browser/device information, language, time zone, visit time and approximate city/country supplied by our host. This helps personalise your favourites and understand interest in Mayfair. We do not request your precise location. A cookie remembers your favourites for 90 days on this browser.'));
+    privacy.append(make('p', '', 'Contact details are not verified and this is not a secure account: anyone using this browser can see its saved homes. You can delete your favourites and submitted details from “Favourites”. Saving favourites does not request a callback.'));
     const error = make('p', 'curation-error'); error.id = 'curation-error'; error.setAttribute('role','status');
-    const submit = make('button', 'primary curation-submit', 'Create my collection & explore'); submit.type = 'submit';
-    const notice = make('p', 'curation-notice', 'By continuing, you agree to saving your name, mobile number, favourites and visit/device information, including approximate city/country, for your collection and visitor insights.');
+    const submit = make('button', 'primary curation-submit', 'Explore & save favourites'); submit.type = 'submit';
+    const notice = make('p', 'curation-notice', 'By continuing, you agree to saving your name, mobile number, favourites and visit/device information, including approximate city/country, for your favourites and visitor insights.');
     form.append(error, submit, notice, privacy);
     form.addEventListener('submit', async event => {
       event.preventDefault(); if (submitting) return;
@@ -167,13 +175,13 @@ window.MayfairCuration = (() => {
         error.textContent = 'Enter a valid 10-digit mobile number starting with 6, 7, 8 or 9. Repeated and obvious dummy numbers are not accepted.';
         form.elements.phone.setAttribute('aria-invalid','true'); form.elements.phone.focus(); return;
       }
-      submitting = true; submit.disabled = true; submit.textContent = 'Preparing your collection…'; error.textContent = '';
+      submitting = true; submit.disabled = true; submit.textContent = 'Preparing your favourites…'; error.textContent = '';
       try {
         const result = await request('POST', {name,phone:'+91'+MayfairContact.nationalMobile(phone),consent:true,context:context()});
         profile = result.profile; loadError = '';
         document.documentElement.classList.remove('curation-locked'); emitChange(); await closeDialog();
       } catch (failure) { error.textContent = failure.message; }
-      finally { submitting = false; submit.disabled = false; submit.textContent = 'Create my collection & explore'; }
+      finally { submitting = false; submit.disabled = false; submit.textContent = 'Explore & save favourites'; }
     });
     panel.append(form);
     if (loadError) error.textContent = loadError;
@@ -187,8 +195,8 @@ window.MayfairCuration = (() => {
 
   function renderCollection() {
     const panel = buildDialog(); panel.replaceChildren(closeButton());
-    panel.append(make('p','curation-eyebrow','YOUR MAYFAIR COLLECTION'));
-    const heading = make('h2','',`${profile.name.split(' ')[0]}’s shortlist.`); heading.id = 'curation-title'; panel.append(heading);
+    panel.append(make('p','curation-eyebrow','YOUR MAYFAIR FAVOURITES'));
+    const heading = make('h2','',`${profile.name.split(' ')[0]}’s favourites.`); heading.id = 'curation-title'; panel.append(heading);
     panel.append(make('p','curation-copy','The homes you keep coming back to. Saved on this browser.'));
     const list = make('div','curation-saved');
     for (const unit of profile.favourites) {
@@ -198,10 +206,10 @@ window.MayfairCuration = (() => {
       link.href = 'floor-plan?' + new URLSearchParams({floor:residence.floor,area:residence.area});
       row.append(link, createSaveButton(unit,residence.label)); list.append(row);
     }
-    if (!list.children.length) list.append(make('p','curation-empty','Tap a heart beside any available home to start your collection.'));
+    if (!list.children.length) list.append(make('p','curation-empty','Tap a heart beside any available home to add it to your favourites.'));
     panel.append(list);
     const status = make('p','curation-error'); status.setAttribute('role','status'); panel.append(status);
-    const remove = make('button','curation-delete','Delete my collection & details'); remove.type = 'button';
+    const remove = make('button','curation-delete','Delete my favourites & details'); remove.type = 'button';
     remove.addEventListener('click', async () => {
       if (!confirm('Delete your saved homes, contact details and visit information?')) return;
       remove.disabled = true;
@@ -232,11 +240,14 @@ window.MayfairCuration = (() => {
 
   function createSaveButton(unit,label) {
     const button = make('button','unit-save'); button.type = 'button';
+    const caption = make('span','favourite-caption');
+    button.append(heartIcon(), caption);
     const update = () => {
       const saved = Boolean(profile?.favourites.includes(unit));
-      button.textContent = saved ? '♥' : '♡'; button.setAttribute('aria-pressed',String(saved));
-      button.setAttribute('aria-label',`${saved ? 'Remove' : 'Save'} unit ${label}${saved ? ' from' : ' to'} your collection`);
-      button.title = saved ? 'Saved to your collection' : 'Save this home';
+      button.setAttribute('aria-pressed',String(saved));
+      button.setAttribute('aria-label',`${saved ? 'Remove' : 'Add'} unit ${label}${saved ? ' from' : ' to'} favourites`);
+      button.title = saved ? 'Remove from favourites' : 'Add to favourites';
+      caption.textContent = saved ? 'Favourited' : 'Favourite this unit';
     };
     update();
     // A page has only a few buttons. An abort signal prevents retaining old
@@ -262,24 +273,26 @@ window.MayfairCuration = (() => {
 
   document.addEventListener('DOMContentLoaded',async()=>{
     const button = make('button','collection-launch glass'); button.type = 'button';
-    button.setAttribute('aria-label','Your collection'); button.title = 'Your collection';
-    const heart = document.createElementNS('http://www.w3.org/2000/svg','svg');
-    heart.setAttribute('viewBox','0 0 24 24'); heart.setAttribute('aria-hidden','true');
-    const outline = document.createElementNS('http://www.w3.org/2000/svg','path');
-    outline.setAttribute('d','M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21l8.8-8.6a5.5 5.5 0 0 0 0-7.8Z');
-    heart.append(outline); button.append(heart);
+    button.setAttribute('aria-label','Favourites'); button.title = 'Favourites';
+    button.append(heartIcon());
     button.addEventListener('click',async()=>{
       if (!await requireProfile()) return;
       renderCollection(); if (!dialog.open) dialog.showModal();
     });
     const inspector = document.querySelector('#inspector');
-    if (protectedPage && inspector) inspector.append(button);
-    else document.querySelector('main').append(button);
+    const collapse = document.querySelector('.panel-toggle');
+    if (collapse) {
+      button.classList.add('panel-favourites');
+      collapse.before(button);
+    } else document.querySelector('main').append(button);
     const status = make('span','sr-only'); status.id = 'collection-status'; status.setAttribute('role','status'); document.body.append(status);
     if (page === 'gallery') {
       const params = new URLSearchParams(location.search), floor = Number(params.get('floor'));
       const area = params.get('type') === 'duplex' ? 'East' : params.get('area') || plans[floor]?.[2][0];
-      if (plans[floor]?.[2].includes(area)) button.before(createSaveButton(getPlanUnitNumber(floor,area),getPlanUnitLabel(floor,area)));
+      if (plans[floor]?.[2].includes(area) && inspector) {
+        const favourite = createSaveButton(getPlanUnitNumber(floor,area),getPlanUnitLabel(floor,area));
+        favourite.classList.add('gallery-unit-favourite'); inspector.append(favourite);
+      }
     }
     if (protectedPage && await requireProfile()) {
       document.documentElement.classList.remove('curation-locked'); recordVisit();

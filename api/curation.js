@@ -99,7 +99,7 @@ module.exports = async function handler(req, res) {
       const name = normaliseName(body.name);
       if (!validName(name)) return reply(res, 400, { error: 'Enter your name using letters, spaces, apostrophes or hyphens.' });
       if (!validMobile(body.phone)) return reply(res, 400, { error: 'Enter a valid 10-digit Indian mobile number starting with 6, 7, 8 or 9. Repeated and obvious dummy numbers are not accepted.' });
-      if (body.consent !== true) return reply(res, 400, { error: 'Please agree to the collection data-use notice to continue.' });
+      if (body.consent !== true) return reply(res, 400, { error: 'Please agree to the favourites data-use notice to continue.' });
       const phone = '+91' + nationalMobile(body.phone);
       const ip = trimmed(process.env.VERCEL ? req.headers['x-forwarded-for'] : req.socket?.remoteAddress, 100);
       const key = hash(ip), now = Date.now();
@@ -115,7 +115,7 @@ module.exports = async function handler(req, res) {
       cookie(req, res, token);
       return reply(res, 201, { profile: { name, favourites: [] } });
     }
-    if (!visitor) return reply(res, 401, { error: 'Create your collection to continue.' });
+    if (!visitor) return reply(res, 401, { error: 'Set up your favourites to continue.' });
     if (body.action === 'visit') {
       await query('INSERT INTO mayfair_visits (id,visitor_id,created_at,context) VALUES ($1,$2,$3,$4)',
         [randomUUID(), visitor.id, new Date().toISOString(), context(req, body.context)]);
@@ -123,12 +123,12 @@ module.exports = async function handler(req, res) {
       if (body.saved) await query('INSERT INTO mayfair_favourites (visitor_id,unit,created_at) VALUES ($1,$2,$3) ON CONFLICT (visitor_id,unit) DO NOTHING',
         [visitor.id, body.unit, new Date().toISOString()]);
       else await query('DELETE FROM mayfair_favourites WHERE visitor_id = $1 AND unit = $2', [visitor.id, body.unit]);
-    } else return reply(res, 400, { error: 'Invalid collection action.' });
+    } else return reply(res, 400, { error: 'Invalid favourites action.' });
     return reply(res, 200, { profile: await profile(visitor) });
   } catch (error) {
     if (error.status) return reply(res, error.status, { error: error.message });
     // Never expose database connection strings or submitted contact details.
     console.error('Curation API failed:', error.code || 'STORAGE_UNAVAILABLE');
-    return reply(res, 503, { error: 'Your collection is temporarily unavailable. Please try again shortly.' });
+    return reply(res, 503, { error: 'Your favourites are temporarily unavailable. Please try again shortly.' });
   }
 };
