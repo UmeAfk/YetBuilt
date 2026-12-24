@@ -942,3 +942,27 @@
   .mayfair .console { --panel-action-inset: 24px; }
 }
 @media (max-width: 420px) { .mayfair .console { --panel-action-inset: 18px; } }
+/* Room dimensions: exact source annotations on clean top views. */
+.dimension-layer { position: absolute; z-index: 4; pointer-events: none; }
+.dimension-layer[hidden], .dimension-tooltip[hidden] { display: none; }
+.dimension-dot { position: absolute; transform: translate(-50%,-50%); display: grid; place-items: center; width: 34px; height: 34px; padding: 0; border: 0; border-radius: 50%; background: transparent; color: #f8d38d; cursor: pointer; pointer-events: auto; }
+.dimension-dot::before { content: ''; width: 12px; height: 12px; border: 2px solid #fff8df; border-radius: 50%; background: #b38232; box-shadow: 0 0 0 5px #f3ca7760, 0 2px 8px #0009; }
+.dimension-dot::after { content: ''; position: absolute; inset: 7px; border: 1px solid #fff5d1; border-radius: 50%; animation: room-pulse 2.5s ease-out infinite; animation-delay: inherit; }
+.dimension-dot:hover::before, .dimension-dot[aria-expanded="true"]::before { background: #fff0b8; box-shadow: 0 0 0 6px #e5b24c80, 0 2px 8px #0009; }
+.dimension-dot:focus-visible { outline: 2px solid #fff4d2; outline-offset: 4px; }
+.dimension-tooltip { position: absolute; z-index: 6; padding: 8px; background: #f4eddf; border: 1px solid #ffe9b6; border-radius: 12px; box-shadow: 0 8px 30px #001b2299; overflow: hidden; }
+.dimension-tooltip svg { display: block; width: 100%; height: auto; max-height: 115px; }
+.dimension-callout { position: absolute; z-index: 2; border: 1px solid #e7c47a99; border-radius: 8px; padding: 4px; background: #f2eadb; overflow: hidden; box-shadow: 0 2px 8px #001a2255; }
+.dimension-callout svg { width: 100%; height: 100%; display: block; }
+.dimension-leaders { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.dimension-leaders path { fill: none; stroke: #f0c97d; stroke-width: 1; stroke-opacity: .85; }
+.dimension-leaders circle { fill: #f8d38d; stroke: #fff1c4; stroke-width: 1; }
+.dimension-hint { position: absolute; left: 8px; right: 8px; bottom: 8px; margin: 0; color: #dfebe3; text-align: center; font-size: 12px; text-shadow: 0 1px 4px #001a22; }
+.gallery-page .photo.dimension-external-image, .dimension-fullscreen-image.dimension-external-image { padding: 45px clamp(88px, 10vw, 160px) !important; }
+.dimension-fullscreen { position: fixed; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; background: #173038; color: #fff; }
+.dimension-fullscreen::backdrop { background: #102b33; }
+.dimension-fullscreen-host { position: absolute; inset: 40px 0 20px; }
+.dimension-fullscreen-image { display: block; width: 100%; height: 100%; padding: 30px 12px; object-fit: contain; }
+.dimension-fullscreen-north { position: absolute; top: 12px; left: 12px; width: 64px; height: 64px; color: #fff; }
+@keyframes room-pulse { 0% { transform: scale(.7); opacity: .9; } 80%,100% { transform: scale(1.9); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .dimension-dot::after { animation: none; } }

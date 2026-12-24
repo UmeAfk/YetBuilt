@@ -105,7 +105,7 @@ window.MayfairCuration = (() => {
   function renderSignup() {
     const panel = buildDialog();
     panel.replaceChildren(closeButton());
-    const heading = make('h2', 'curation-eyebrow curation-signup-title', 'A HOME, UNIQUELY YOURS');
+    const heading = make('h2', 'sr-only', 'Explore Mayfair');
     heading.id = 'curation-title'; panel.append(heading);
     const form = make('form', 'curation-form');
     form.noValidate = true;
@@ -156,10 +156,8 @@ window.MayfairCuration = (() => {
       form.append(field);
     }
     const error = make('p', 'curation-error'); error.id = 'curation-error'; error.setAttribute('role','status');
-    const submit = make('button', 'primary curation-submit', 'Explore & save favourites'); submit.type = 'submit';
-    const privacy = make('a', 'curation-privacy-link', 'Privacy');
-    privacy.href = 'privacy'; privacy.target = '_blank'; privacy.rel = 'noopener';
-    form.append(error, submit, privacy);
+    const submit = make('button', 'primary curation-submit', 'Explore'); submit.type = 'submit';
+    form.append(error, submit);
     form.addEventListener('submit', async event => {
       event.preventDefault(); if (submitting) return;
       const data = new FormData(form);
@@ -179,7 +177,7 @@ window.MayfairCuration = (() => {
         profile = result.profile; loadError = '';
         document.documentElement.classList.remove('curation-locked'); emitChange(); await closeDialog();
       } catch (failure) { error.textContent = failure.message; }
-      finally { submitting = false; submit.disabled = false; submit.textContent = 'Explore & save favourites'; }
+      finally { submitting = false; submit.disabled = false; submit.textContent = 'Explore'; }
     });
     panel.append(form);
     if (loadError) error.textContent = loadError;

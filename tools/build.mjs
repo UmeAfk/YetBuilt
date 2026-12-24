@@ -23,6 +23,7 @@ async function copyPublic(source, destination, extensions) {
       await mkdir(to, { recursive: true });
       await copyPublic(from, to, extensions);
     } else if (entry.isFile() && extensions.has(path.extname(entry.name).toLowerCase())) {
+      if (path.resolve(source) === path.join(root, 'assets', 'top') && path.extname(entry.name).toLowerCase() === '.png') continue;
       await copyFile(from, to);
     }
   }

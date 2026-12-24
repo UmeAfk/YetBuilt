@@ -13,3 +13,4 @@ __pycache__/
 *.log
 recordings/
 .local-data/
+assets/top/*.png

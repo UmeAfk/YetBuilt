@@ -168,6 +168,7 @@ async function enableDeviceTilt() {
 
 function openCurrentImage() {
   if (performance.now() < suppressImageClickUntil || hero.hidden || !hero.complete || !hero.naturalWidth) return;
+  if (MayfairDimensions.openFullscreen(northIndicator)) return;
   const overlay = northIndicator.hasAttribute('hidden') ? null : northIndicator.cloneNode(true);
   overlay?.removeAttribute('id');
   openMobileImageView({ src: hero.src, alt: hero.alt, overlay });
@@ -269,6 +270,7 @@ function showPhoto(index) {
   const [id, label] = collections[category][index];
   const next = photoSource(id);
   if (hero.getAttribute('src') !== next || (hero.complete && !hero.naturalWidth)) hero.src = next;
+  MayfairDimensions.update(category === 'cutsection' ? id : '');
   hero.alt = label;
   if (mobileGalleryLayout.matches) {
     hero.setAttribute('role', 'button');
@@ -294,7 +296,7 @@ function showPhoto(index) {
 }
 
 function photoSource(id, thumbnail = false) {
-  if (category === 'cutsection') return id;
+  if (category === 'cutsection') return MayfairDimensions.sourceFor(id);
   return 'assets/gallery/' + category + '-' + id + (thumbnail ? '-thumb' : '') + '.jpg';
 }
 

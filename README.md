@@ -39,7 +39,7 @@ Vercel runs `node tools/build.mjs` for the static `dist/` site and deploys `api/
 
 ## Favourites and visitor details
 
-Before opening a floor plan, visitors see a compact name/mobile form with a fixed +91 prefix and 4–3–3 number spacing. Shared browser/API rules require a 10-digit Indian mobile starting with 6–9 and reject repeated digits/blocks and obvious dummy sequences. Names accept Unicode letters and ordinary name punctuation. These checks cannot verify phone ownership; OTP verification is not enabled. A compact Privacy link opens the data-use details in a separate tab; creating a collection does not request a callback. Matching SVG heart buttons add or remove available homes from Favourites. The Favourites entry sits immediately left of the collapse control on each panel. A private HttpOnly cookie remembers the browser for 90 days. This is a browser shortlist, not cross-device account access. “Favourites” lets visitors review saved homes or delete their contact details, favourites and visit records. Opening and closing animations honour reduced-motion preferences.
+Before opening a floor plan, visitors see a compact name/mobile form with a fixed +91 prefix and 4–3–3 number spacing. Shared browser/API rules require a 10-digit Indian mobile starting with 6–9 and reject repeated digits/blocks and obvious dummy sequences. Names accept Unicode letters and ordinary name punctuation. These checks cannot verify phone ownership; OTP verification is not enabled. The popup shows only name, mobile number and Explore; creating favourites does not request a callback. Matching SVG heart buttons add or remove available homes from Favourites. The Favourites entry sits immediately left of the collapse control on each panel. A private HttpOnly cookie remembers the browser for 90 days. This is a browser shortlist, not cross-device account access. “Favourites” lets visitors review saved homes or delete their contact details, favourites and visit records. Opening and closing animations honour reduced-motion preferences.
 
 Live storage uses the free Neon PostgreSQL resource `mayfair-collections`, connected to the Vercel project. `DATABASE_URL` is a server-side Vercel environment variable; never put it in frontend code or commit it. Tables initialise on first API use. Local development uses SQLite unless a `DATABASE_URL` is explicitly supplied through the environment or an ignored `.env.local` file.
 
@@ -108,3 +108,19 @@ Open `/admin` and sign in with the configured admin password. The dashboard supp
 `ADMIN_PASSWORD_HASH` is a sensitive Production environment variable in Vercel, containing a random-salt scrypt hash (N=32768, r=8, p=1, 64-byte key). The original password is not in the repository or frontend. Local configuration uses the same variable in ignored `.env.local`. Admin sessions use random tokens in HttpOnly, SameSite=Strict cookies (Secure in production), expire after eight hours, and are revoked on logout. Changing the hash invalidates existing sessions. Persistent database counters allow five attempts per IP per 15-minute bucket, with a global limit of 30; these counters are shared between function instances. A four-digit password remains a low-entropy credential, so use a longer password if you need stronger protection.
 
 Every admin API request and Excel export requires server-side authentication. The `/admin` HTML is only a public login shell; it contains no visitor records. Dashboard/API responses are not cached, and search/detail content is inserted as plain text. Admin session hashes and login counters are never exported. The admin password and database URL must stay out of public files.
+
+## Dimension display modes
+
+Set `dimensionDisplayMode` near the top of `src/js/dimension-data.js`, then rebuild/deploy:
+
+```js
+const dimensionDisplayMode = 2;
+```
+
+- `1`: original dimension sheet with its baked-in room labels (base).
+- `2`: clean top view with pulsing dots; hover, keyboard-focus or tap a dot to reveal its room dimensions. Escape dismisses a label. This is the current default.
+- `3`: clean top view with all room annotations outside the image, connected by leader lines.
+
+All 16 supplied dimension sheets, including room-layout variations, have corresponding clean top views and annotation bounds. Dimension labels are rendered directly from bounded regions of the original sheets to retain the exact supplied values and punctuation; they are not guessed from areas or OCR. The shared module is `src/js/dimension-viewer.js`. Navigation continues to pair each cutsection and dimensions view. The floor-level/unit layout selector and these three display modes are independent settings.
+
+On phones, tapping the drawing away from a dot opens an enlarged interactive view. Dot tooltips support touch and keyboard, and pulse animations stop under reduced-motion settings. North remains visible for dimension sheets and hidden for cutsections. Top views use pixel-verified lossless WebP; local source PNGs are preserved but ignored by Git and excluded from the public build.
