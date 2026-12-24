@@ -116,13 +116,38 @@ module.exports = async function handler(req, res) {
       return reply(res, 201, { profile: { name, favourites: [] } });
     }
     if (!visitor) return reply(res, 401, { error: 'Set up your favourites to continue.' });
-    if (body.action === 'visit') {
+    if (body.action === 'activity') {
+      const a = body.activity || {}, c = JSON.parse(context(req, body.context));
+      if (!/^[a-f0-9-]{36}$/.test(a.id || '') || !/^[a-f0-9-]{36}$/.test(a.sessionId || '') || !['tower','plan','gallery'].includes(a.page))
+        return reply(res, 400, {error:'Invalid activity record.'});
+      const clicks = Number.isInteger(a.clicks) && a.clicks >= 0 && a.clicks <= 100000 ? a.clicks : 0;
+      const seconds = Number.isInteger(a.seconds) && a.seconds >= 0 && a.seconds <= 86400 ? a.seconds : 0;
+      const ua = String(req.headers['user-agent'] || '');
+      const match = ua.match(/(Edg|OPR)\/([\d.]+)/) || ua.match(/(Firefox|Chrome|Version)\/([\d.]+)/);
+      const browser = match ? ({Edg:'Edge',OPR:'Opera',Version:'Safari'}[match[1]] || match[1]) : 'Other';
+      const os = /Android/.test(ua) ? 'Android' : /iPhone|iPad/.test(ua) ? 'iOS' : /Windows/.test(ua) ? 'Windows' : /Mac OS/.test(ua) ? 'macOS' : /Linux/.test(ua) ? 'Linux' : 'Other';
+      const device = /iPad|Tablet/.test(ua) || /Android/.test(ua) && !/Mobile/.test(ua) ? 'Tablet' : /Mobile|iPhone/.test(ua) ? 'Mobile' : 'Desktop';
+      const now = new Date().toISOString();
+      await query(`INSERT INTO mayfair_activity
+        (id,visitor_id,session_id,floor,unit,page,browser,browser_version,operating_system,device_type,
+         screen_width,screen_height,language,timezone,city,region,country,started_at,last_seen_at,click_count,active_seconds)
+        VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19,$20,$21)
+        ON CONFLICT (id) DO UPDATE SET last_seen_at=excluded.last_seen_at,
+        click_count=CASE WHEN excluded.click_count > mayfair_activity.click_count THEN excluded.click_count ELSE mayfair_activity.click_count END,
+        active_seconds=CASE WHEN excluded.active_seconds > mayfair_activity.active_seconds THEN excluded.active_seconds ELSE mayfair_activity.active_seconds END
+        WHERE mayfair_activity.visitor_id=excluded.visitor_id`,
+      [a.id,visitor.id,a.sessionId,c.floor,c.unit,a.page,browser,match?.[2] || '',os,device,
+        Math.max(0,Math.min(20000,Number(a.screenWidth)||0)),Math.max(0,Math.min(20000,Number(a.screenHeight)||0)),
+        c.language,c.timezone,c.city,c.region,c.country,now,now,clicks,seconds]);
+    } else if (body.action === 'visit') {
       await query('INSERT INTO mayfair_visits (id,visitor_id,created_at,context) VALUES ($1,$2,$3,$4)',
         [randomUUID(), visitor.id, new Date().toISOString(), context(req, body.context)]);
     } else if (body.action === 'favourite' && availableUnits.has(body.unit) && typeof body.saved === 'boolean') {
       if (body.saved) await query('INSERT INTO mayfair_favourites (visitor_id,unit,created_at) VALUES ($1,$2,$3) ON CONFLICT (visitor_id,unit) DO NOTHING',
         [visitor.id, body.unit, new Date().toISOString()]);
       else await query('DELETE FROM mayfair_favourites WHERE visitor_id = $1 AND unit = $2', [visitor.id, body.unit]);
+      await query('INSERT INTO mayfair_favourite_events (id,visitor_id,unit,floor,action,occurred_at) VALUES ($1,$2,$3,$4,$5,$6)',
+        [randomUUID(),visitor.id,body.unit,Math.floor(body.unit/100),body.saved ? 'favourite' : 'unfavourite',new Date().toISOString()]);
     } else return reply(res, 400, { error: 'Invalid favourites action.' });
     return reply(res, 200, { profile: await profile(visitor) });
   } catch (error) {

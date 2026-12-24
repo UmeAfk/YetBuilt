@@ -6,6 +6,15 @@ let connection;
 let ready;
 
 const schema = [
+  `CREATE TABLE IF NOT EXISTS mayfair_activity (
+    id TEXT PRIMARY KEY, visitor_id TEXT NOT NULL REFERENCES mayfair_visitors(id) ON DELETE CASCADE,
+    session_id TEXT NOT NULL, floor INTEGER, unit INTEGER, page TEXT NOT NULL,
+    browser TEXT NOT NULL, browser_version TEXT NOT NULL, operating_system TEXT NOT NULL,
+    device_type TEXT NOT NULL, screen_width INTEGER NOT NULL, screen_height INTEGER NOT NULL,
+    language TEXT NOT NULL, timezone TEXT NOT NULL, city TEXT NOT NULL, region TEXT NOT NULL, country TEXT NOT NULL,
+    started_at TEXT NOT NULL, last_seen_at TEXT NOT NULL,
+    click_count INTEGER NOT NULL DEFAULT 0, active_seconds INTEGER NOT NULL DEFAULT 0
+  )`,
   `CREATE TABLE IF NOT EXISTS mayfair_visitors (
     id TEXT PRIMARY KEY, token_hash TEXT NOT NULL UNIQUE,
     name TEXT NOT NULL, phone TEXT NOT NULL,
@@ -24,6 +33,10 @@ const schema = [
     created_at TEXT NOT NULL, context TEXT NOT NULL
   )`
 ];
+schema.push(`CREATE TABLE IF NOT EXISTS mayfair_favourite_events (
+  id TEXT PRIMARY KEY, visitor_id TEXT NOT NULL REFERENCES mayfair_visitors(id) ON DELETE CASCADE,
+  unit INTEGER NOT NULL, floor INTEGER NOT NULL, action TEXT NOT NULL, occurred_at TEXT NOT NULL
+)`);
 
 async function store() {
   if (!ready) ready = (async () => {
@@ -48,7 +61,15 @@ async function store() {
       error.code = 'NOT_CONFIGURED';
       throw error;
     }
-    for (const sql of schema) await connection(sql);
+    for (const sql of [...schema.slice(1), schema[0]]) await connection(sql);
+    const summaryView = `CREATE VIEW IF NOT EXISTS mayfair_visitor_summary AS
+      SELECT v.id,v.name,v.phone,v.created_at,v.callback_requested,
+        (SELECT COALESCE(SUM(a.click_count),0) FROM mayfair_activity a WHERE a.visitor_id=v.id) AS total_clicks,
+        (SELECT COALESCE(SUM(a.active_seconds),0) FROM mayfair_activity a WHERE a.visitor_id=v.id) AS total_active_seconds,
+        (SELECT COUNT(*) FROM mayfair_activity a WHERE a.visitor_id=v.id) AS page_views,
+        (SELECT COUNT(*) FROM mayfair_favourites f WHERE f.visitor_id=v.id) AS favourite_count
+      FROM mayfair_visitors v`;
+    await connection(process.env.DATABASE_URL ? summaryView.replace('CREATE VIEW IF NOT EXISTS', 'CREATE OR REPLACE VIEW') : summaryView);
     return connection;
   })().catch(error => { ready = null; throw error; });
   return ready;

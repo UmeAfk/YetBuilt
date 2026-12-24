@@ -225,6 +225,7 @@ function addUnitLabel(parent, area, points, unitLabel, owner = false) {
 }
 
 function updateAreaRows() {
+  MayfairCuration.setCurrentUnit(selectedArea ? getPlanUnitNumber(floor, selectedArea) : null);
   const area = hoveredArea ?? focusedArea ?? selectedArea;
   exploreButton.hidden = mobilePlanLayout.matches || selectedArea === null;
   for (const [name, {row, value, hotspot, group, totalArea}] of areaRows) {
@@ -339,7 +340,7 @@ function renderPlan() {
     value.title = isEastDuplex ? 'Combined duplex total area for both levels' : 'Total carpet area';
     const residenceRow = document.createElement('div');
     residenceRow.className = 'unit-collection-row';
-    residenceRow.append(row, MayfairCuration.createSaveButton(unitNumber, unitLabel));
+    residenceRow.append(row);
     areaList.append(residenceRow);
 
     const points = planAreaOverrides[floor]?.[area] ?? ((floor === 20 && floor20Areas[area]) || planAreas[area]);
