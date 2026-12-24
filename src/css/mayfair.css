@@ -861,21 +861,27 @@
   box-shadow: 0 24px 90px #061c2766;
 }
 .curation-dialog[open] { animation: collection-arrive .45s cubic-bezier(.2,.8,.2,1) both; }
-.curation-dialog::backdrop { background: #102d3966; backdrop-filter: blur(12px); }
+.curation-dialog[open].is-closing { animation: collection-depart .22s ease-in both; pointer-events: none; }
+.curation-dialog::backdrop { background: #102d3966; backdrop-filter: blur(12px); animation: collection-backdrop-in .4s ease both; }
+.curation-dialog.is-closing::backdrop { animation: collection-backdrop-out .22s ease both; }
 .curation-close { position: absolute; top: 16px; right: 16px; width: 34px; height: 34px; border: 1px solid #ffffff40; border-radius: 50%; background: #ffffff09; color: inherit; font-size: 24px; cursor: pointer; }
 .curation-eyebrow { margin: 4px 26px 16px 0; font-size: 10px; letter-spacing: .18em; color: #d8c99f; }
 .curation-dialog h2 { margin: 0 24px 12px 0; font-size: clamp(27px, 5vw, 34px); font-weight: 550; letter-spacing: -.04em; line-height: 1.15; }
+.curation-dialog .curation-signup-title { margin: 5px 30px 25px 0; font-size: 10px; font-weight: 550; letter-spacing: .18em; line-height: 1.6; }
 .curation-copy { margin: 0 0 22px; color: #d4e2e1; font-size: 14px; line-height: 1.65; }
 .curation-form { display: grid; gap: 15px; }
 .curation-field { display: grid; gap: 8px; font-size: 13px; color: #e4eeea; }
 .curation-field input { width: 100%; min-width: 0; min-height: 46px; padding: 10px 14px; border: 1px solid #b3ceca66; border-radius: 12px; background: #102e3655; color: #fff; font: inherit; font-size: 16px; }
 .curation-field input::placeholder { color: #adc3c4; }
+.curation-phone { display: flex; align-items: center; min-width: 0; border: 1px solid #b3ceca66; border-radius: 12px; background: #102e3655; }
+.curation-phone-prefix { flex: 0 0 auto; margin-left: 14px; padding-right: 12px; border-right: 1px solid #b3ceca44; color: #eff7f2; font-size: 16px; line-height: 1.3; }
+.curation-phone input { flex: 1; width: 0; padding-left: 12px; border: 0; background: transparent; font-variant-numeric: tabular-nums; }
+.curation-field input[aria-invalid="true"] { outline: 1px solid #ffd09a; }
 .curation-dialog :is(input,button,a,summary):focus-visible, .unit-save:focus-visible, .collection-launch:focus-visible { outline: 2px solid #efc56d; outline-offset: 4px; }
 .curation-privacy { font-size: 12px; line-height: 1.65; color: #c2d3d1; }
 .curation-privacy summary { cursor: pointer; color: #edf4ef; }
 .curation-privacy p { margin: 10px 0 0; }
-.curation-check { display: flex; align-items: flex-start; gap: 10px; font-size: 12px; line-height: 1.55; color: #cfddda; cursor: pointer; }
-.curation-check input { flex: 0 0 17px; width: 17px; height: 17px; margin-top: 2px; accent-color: #d6e8dc; }
+.curation-notice { margin: 0; color: #c2d3d1; font-size: 11px; line-height: 1.65; }
 .curation-error { min-height: 0; margin: 0; font-size: 13px; line-height: 1.5; color: #ffe1b0; }
 .curation-error:empty { display: none; }
 .curation-submit { width: 100%; min-height: 48px; border: 1px solid #e5f3ea; border-radius: 24px; background: #e6f3e9; color: #183a3d; font-size: 14px; font-weight: 600; cursor: pointer; }
@@ -896,7 +902,10 @@
 .curation-empty { color: #c7d9d5; font-size: 14px; line-height: 1.7; }
 .curation-delete { display: block; margin: 24px auto 0; border: 0; padding: 10px; background: transparent; color: #c8d9d6; text-decoration: underline; text-underline-offset: 4px; font-size: 12px; cursor: pointer; }
 @keyframes collection-arrive { from { opacity: 0; transform: translateY(20px) scale(.97); } to { opacity: 1; transform: none; } }
-@media (prefers-reduced-motion: reduce) { .curation-dialog[open] { animation: none; } }
+@keyframes collection-depart { from { opacity: 1; transform: none; } to { opacity: 0; transform: translateY(12px) scale(.98); } }
+@keyframes collection-backdrop-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes collection-backdrop-out { from { opacity: 1; } to { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .curation-dialog[open], .curation-dialog[open].is-closing, .curation-dialog::backdrop { animation: none; } }
 @media (max-width: 760px), (max-aspect-ratio: 6/5), (max-height: 500px) and (max-width: 1000px) {
   .mayfair > .collection-launch { position: relative; grid-area: 5 / 1; justify-self: center; left: auto; bottom: auto; margin: 0 0 20px; }
   .unit-collection-row { gap: 0; }

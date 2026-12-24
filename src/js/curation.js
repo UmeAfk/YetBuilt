@@ -7,6 +7,7 @@ window.MayfairCuration = (() => {
   let resolveGate;
   let dialog;
   let submitting = false;
+  let closing;
   const page = document.querySelector('.stage')?.dataset.view;
   const protectedPage = page === 'plan' || page === 'gallery';
 
@@ -57,62 +58,120 @@ window.MayfairCuration = (() => {
       if (resolveGate) { resolveGate(Boolean(profile)); resolveGate = null; gatePromise = null; }
       if (protectedPage && !profile) location.assign('./');
     });
-    dialog.addEventListener('cancel', event => { if (submitting) event.preventDefault(); });
+    dialog.addEventListener('cancel', event => {
+      event.preventDefault();
+      if (!submitting) closeDialog();
+    });
     document.body.append(dialog);
     return dialog;
+  }
+
+  function closeDialog() {
+    if (closing) return closing;
+    if (!dialog?.open) return Promise.resolve();
+    closing = (async () => {
+      if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        dialog.classList.add('is-closing');
+        let timer;
+        await Promise.race([
+          Promise.allSettled(dialog.getAnimations().map(animation => animation.finished)),
+          new Promise(resolve => { timer = setTimeout(resolve, 400); })
+        ]);
+        clearTimeout(timer);
+      }
+      dialog.close();
+      dialog.classList.remove('is-closing');
+    })().finally(() => { closing = null; });
+    return closing;
   }
 
   function closeButton() {
     const close = make('button', 'curation-close', '×');
     close.type = 'button'; close.setAttribute('aria-label', 'Close collection');
-    close.addEventListener('click', () => { if (!submitting) dialog.close(); });
+    close.addEventListener('click', () => { if (!submitting) closeDialog(); });
     return close;
   }
 
   function renderSignup() {
     const panel = buildDialog();
     panel.replaceChildren(closeButton());
-    panel.append(make('p', 'curation-eyebrow', 'A HOME, UNIQUELY YOURS'));
-    const heading = make('h2', '', 'Curate your Mayfair.'); heading.id = 'curation-title';
-    panel.append(heading, make('p', 'curation-copy', 'Explore the details. Save the homes that feel like you. Keep your favourites together on this browser.'));
+    const heading = make('h2', 'curation-eyebrow curation-signup-title', 'A HOME, UNIQUELY YOURS');
+    heading.id = 'curation-title'; panel.append(heading);
     const form = make('form', 'curation-form');
+    form.noValidate = true;
     for (const [id, label, type, autocomplete] of [['name','Your name','text','name'],['phone','Mobile number','tel','tel']]) {
       const field = make('label', 'curation-field', label);
       const input = make('input');
       input.name = id; input.id = 'curation-' + id; input.type = type; input.autocomplete = autocomplete;
-      input.required = true; input.maxLength = id === 'name' ? 100 : 35;
-      if (id === 'name') input.minLength = 2;
-      else { input.inputMode = 'tel'; input.placeholder = '+91 98765 43210'; }
-      field.append(input); form.append(field);
+      input.required = true; input.maxLength = id === 'name' ? 100 : 12;
+      input.setAttribute('aria-describedby', 'curation-error');
+      if (id === 'name') {
+        input.minLength = 2;
+        input.addEventListener('input', () => input.removeAttribute('aria-invalid'));
+        field.append(input);
+      } else {
+        input.inputMode = 'numeric'; input.autocomplete = 'tel-national'; input.placeholder = '9876 543 210';
+        input.pattern = '[6-9][0-9]{3} [0-9]{3} [0-9]{3}';
+        const phoneField = make('div', 'curation-phone');
+        const prefix = make('span', 'curation-phone-prefix', '+91'); prefix.setAttribute('aria-hidden','true');
+        input.setAttribute('aria-label', 'Indian mobile number, country code +91');
+        phoneField.append(prefix, input); field.append(phoneField);
+        input.addEventListener('input', () => {
+          const digitPosition = input.value.slice(0, input.selectionStart ?? input.value.length).replace(/\D/g,'').length;
+          input.value = MayfairContact.formatMobile(MayfairContact.nationalMobile(input.value) || input.value);
+          let caret = 0, count = 0;
+          while (caret < input.value.length && count < digitPosition) if (/\d/.test(input.value[caret++])) count++;
+          input.setSelectionRange(caret, caret);
+          input.removeAttribute('aria-invalid');
+        });
+        input.addEventListener('paste', event => {
+          const pasted = event.clipboardData?.getData('text');
+          if (!pasted) return;
+          if (input.selectionStart !== 0 || input.selectionEnd !== input.value.length) return;
+          event.preventDefault();
+          const national = MayfairContact.nationalMobile(pasted);
+          if (!national) {
+            error.textContent = 'Paste a 10-digit Indian mobile number, with or without +91.';
+            input.setAttribute('aria-invalid','true'); return;
+          }
+          input.value = MayfairContact.formatMobile(national);
+          input.removeAttribute('aria-invalid'); error.textContent = '';
+        });
+        input.addEventListener('change', () => {
+          // Handle browser/OS phone autofill as well as ordinary keyboard input.
+          const national = MayfairContact.nationalMobile(input.value);
+          if (national) input.value = MayfairContact.formatMobile(national);
+        });
+      }
+      form.append(field);
     }
     const privacy = make('details', 'curation-privacy');
-    privacy.append(make('summary', '', 'Your details, thoughtfully handled'));
+    privacy.id = 'curation-privacy';
+    privacy.append(make('summary', '', 'How your details are used'));
     privacy.append(make('p', '', 'We store your name, mobile number, saved homes and plan visits, plus browser/device information, language, time zone, visit time and approximate city/country supplied by our host. This helps personalise your collection and understand interest in Mayfair. We do not request your precise location. A cookie remembers your collection for 90 days on this browser.'));
-    privacy.append(make('p', '', 'Contact details are not verified and this is not a secure account: anyone using this browser can see its saved homes. You can delete your collection and submitted details from “Your collection”. No callback is requested unless you choose it below.'));
-    form.append(privacy);
-    for (const [name, text, required] of [
-      ['consent','I agree to my details and visit information being used to create my collection as described above.',true],
-      ['callback','I’d like a callback about my favourite homes. (Optional)',false]
-    ]) {
-      const label = make('label', 'curation-check');
-      const input = make('input'); input.type = 'checkbox'; input.name = name; input.required = required;
-      label.append(input, make('span','',text)); form.append(label);
-    }
+    privacy.append(make('p', '', 'Contact details are not verified and this is not a secure account: anyone using this browser can see its saved homes. You can delete your collection and submitted details from “Your collection”. Creating a collection does not request a callback.'));
     const error = make('p', 'curation-error'); error.id = 'curation-error'; error.setAttribute('role','status');
     const submit = make('button', 'primary curation-submit', 'Create my collection & explore'); submit.type = 'submit';
-    form.append(error, submit, make('p','curation-footnote','A considered shortlist. A little closer to home.'));
+    const notice = make('p', 'curation-notice', 'By continuing, you agree to saving your name, mobile number, favourites and visit/device information, including approximate city/country, for your collection and visitor insights.');
+    form.append(error, submit, notice, privacy);
     form.addEventListener('submit', async event => {
       event.preventDefault(); if (submitting) return;
       const data = new FormData(form);
-      const name = String(data.get('name')).trim(), phone = String(data.get('phone')).trim();
-      if (name.length < 2 || !/^\+?\d{8,15}$/.test(phone.replace(/[\s().-]/g,''))) {
-        error.textContent = 'Please enter your name and a valid mobile number, including country code if outside India.'; return;
+      const name = MayfairContact.normaliseName(data.get('name'));
+      const phone = String(data.get('phone'));
+      if (!MayfairContact.validName(name)) {
+        error.textContent = 'Enter your name using letters, spaces, apostrophes or hyphens.';
+        form.elements.name.setAttribute('aria-invalid','true'); form.elements.name.focus(); return;
+      }
+      if (!MayfairContact.validMobile(phone)) {
+        error.textContent = 'Enter a valid 10-digit mobile number starting with 6, 7, 8 or 9. Repeated and obvious dummy numbers are not accepted.';
+        form.elements.phone.setAttribute('aria-invalid','true'); form.elements.phone.focus(); return;
       }
       submitting = true; submit.disabled = true; submit.textContent = 'Preparing your collection…'; error.textContent = '';
       try {
-        const result = await request('POST', {name,phone,consent:data.has('consent'),callback:data.has('callback'),context:context()});
+        const result = await request('POST', {name,phone:'+91'+MayfairContact.nationalMobile(phone),consent:true,context:context()});
         profile = result.profile; loadError = '';
-        document.documentElement.classList.remove('curation-locked'); emitChange(); dialog.close();
+        document.documentElement.classList.remove('curation-locked'); emitChange(); await closeDialog();
       } catch (failure) { error.textContent = failure.message; }
       finally { submitting = false; submit.disabled = false; submit.textContent = 'Create my collection & explore'; }
     });
@@ -148,7 +207,7 @@ window.MayfairCuration = (() => {
       remove.disabled = true;
       try {
         await request('DELETE'); profile = null; emitChange();
-        if (protectedPage) location.assign('./'); else dialog.close();
+        await closeDialog();
       } catch (error) { status.textContent = error.message; remove.disabled = false; }
     });
     panel.append(remove);

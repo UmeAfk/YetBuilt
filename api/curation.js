@@ -2,8 +2,9 @@
 
 const { randomBytes, randomUUID, createHash } = require('node:crypto');
 const { query } = require('../server/curation-store.cjs');
+const { normaliseName, validName, nationalMobile, validMobile } = require('../src/js/contact-validation.js');
 const cookieName = 'mayfair_collection';
-const consentVersion = '2026-12-collection-v1';
+const consentVersion = '2026-12-collection-v2';
 const availableUnits = new Set([1201,1601,2001,1401,1501,1801,1006,1007,1207,
   901,1001,1101,1301,1701,1901,2101,2201,2301,2207,2307,2006,2205,2305,
   903,1003,1103,1303,1403,1503,1703,1903,2003,2203,2303]);
@@ -95,9 +96,11 @@ module.exports = async function handler(req, res) {
     if (!body || typeof body !== 'object' || Array.isArray(body)) return reply(res, 400, { error: 'Invalid request' });
     if (req.method === 'POST') {
       if (visitor) return reply(res, 200, { profile: await profile(visitor) });
-      const name = trimmed(body.name, 100), phone = trimmed(body.phone, 35).replace(/[\s().-]/g, '');
-      if (name.length < 2 || !/^\+?\d{8,15}$/.test(phone) || body.consent !== true)
-        return reply(res, 400, { error: 'Enter your name, a valid mobile number, and agree to create your collection.' });
+      const name = normaliseName(body.name);
+      if (!validName(name)) return reply(res, 400, { error: 'Enter your name using letters, spaces, apostrophes or hyphens.' });
+      if (!validMobile(body.phone)) return reply(res, 400, { error: 'Enter a valid 10-digit Indian mobile number starting with 6, 7, 8 or 9. Repeated and obvious dummy numbers are not accepted.' });
+      if (body.consent !== true) return reply(res, 400, { error: 'Please agree to the collection data-use notice to continue.' });
+      const phone = '+91' + nationalMobile(body.phone);
       const ip = trimmed(process.env.VERCEL ? req.headers['x-forwarded-for'] : req.socket?.remoteAddress, 100);
       const key = hash(ip), now = Date.now();
       if (registrations.size > 1000) for (const [key, value] of registrations) if (now - value.start > 3600000) registrations.delete(key);
@@ -108,7 +111,7 @@ module.exports = async function handler(req, res) {
       await query(`INSERT INTO mayfair_visitors
         (id, token_hash, name, phone, callback_requested, consent_version, created_at, context)
         VALUES ($1,$2,$3,$4,$5,$6,$7,$8)`,
-      [id, hash(token), name, phone, body.callback === true ? 1 : 0, consentVersion, created, context(req, body.context)]);
+      [id, hash(token), name, phone, 0, consentVersion, created, context(req, body.context)]);
       cookie(req, res, token);
       return reply(res, 201, { profile: { name, favourites: [] } });
     }
