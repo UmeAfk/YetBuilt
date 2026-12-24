@@ -889,6 +889,8 @@
 .curation-footnote { margin: 0; text-align: center; color: #afc6c4; font-size: 11px; }
 .collection-launch { display: grid; place-items: center; width: 44px; height: 44px; margin: 12px auto 0; padding: 0; border: 1px solid #b5d0ca55; border-radius: 50%; background-color: #18363bd9; color: #fff; cursor: pointer; }
 .collection-launch svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.collection-launch[aria-pressed="true"] { color: #ff686f; }
+.collection-launch[aria-pressed="true"] svg { fill: currentColor; }
 .collection-launch:hover { background-color: #38585e; }
 .mayfair > .collection-launch { position: fixed; bottom: max(12px, env(safe-area-inset-bottom)); left: calc(max(12px, env(safe-area-inset-left)) + 56px); z-index: 2; margin: 0; }
 .unit-collection-row { display: flex; align-items: center; gap: 4px; min-width: 0; }
