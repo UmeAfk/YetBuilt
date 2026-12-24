@@ -10,6 +10,7 @@ for (const filename of ['.env.local', '.env']) {
 }
 process.env.MAYFAIR_LOCAL_DB ||= path.join(root, '.local-data', 'mayfair.sqlite');
 const api = require('../api/curation.js');
+const admin = require('../api/admin.js');
 const headers = JSON.parse(fs.readFileSync(path.join(root, 'vercel.json'), 'utf8')).headers[0].headers;
 const types = { '.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8',
   '.css':'text/css; charset=utf-8','.webp':'image/webp','.png':'image/png','.svg':'image/svg+xml',
@@ -20,11 +21,12 @@ const server = http.createServer(async (req, res) => {
   try {
     const pathname = decodeURIComponent(new URL(req.url, 'http://localhost').pathname);
     if (pathname === '/api/curation') return await api(req,res);
+    if (pathname === '/api/admin') return await admin(req,res);
     if (!['GET','HEAD'].includes(req.method)) { res.writeHead(405,{Allow:'GET, HEAD'}); return res.end(); }
     let relative = pathname.slice(1) || 'index.html';
-    if (relative === 'floor-plan' || relative === 'gallery') relative += '.html';
+    if (relative === 'floor-plan' || relative === 'gallery' || relative === 'admin') relative += '.html';
     if (relative.split('/').some(part=>part.startsWith('.') || part==='') || relative.includes('\\') || relative.includes('\0')
-      || (!['index.html','floor-plan.html','gallery.html'].includes(relative) && !/^(assets|src)\//.test(relative))) {
+      || (!['index.html','floor-plan.html','gallery.html','admin.html'].includes(relative) && !/^(assets|src)\//.test(relative))) {
       res.writeHead(404); return res.end('Not found');
     }
     const target = path.resolve(publicRoot,relative);

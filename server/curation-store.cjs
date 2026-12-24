@@ -37,6 +37,12 @@ schema.push(`CREATE TABLE IF NOT EXISTS mayfair_favourite_events (
   id TEXT PRIMARY KEY, visitor_id TEXT NOT NULL REFERENCES mayfair_visitors(id) ON DELETE CASCADE,
   unit INTEGER NOT NULL, floor INTEGER NOT NULL, action TEXT NOT NULL, occurred_at TEXT NOT NULL
 )`);
+schema.push(`CREATE TABLE IF NOT EXISTS mayfair_admin_sessions (
+  token_hash TEXT PRIMARY KEY, password_version TEXT NOT NULL, expires_at TEXT NOT NULL
+)`);
+schema.push(`CREATE TABLE IF NOT EXISTS mayfair_admin_limits (
+  key TEXT PRIMARY KEY, bucket INTEGER NOT NULL, attempts INTEGER NOT NULL
+)`);
 
 async function store() {
   if (!ready) ready = (async () => {
@@ -54,7 +60,7 @@ async function store() {
       db.exec('PRAGMA foreign_keys = ON; PRAGMA journal_mode = WAL;');
       connection = async (sql, params = []) => {
         const statement = db.prepare(sql.replace(/\$\d+/g, '?'));
-        return /^\s*SELECT/i.test(sql) ? statement.all(...params) : (statement.run(...params), []);
+        return /^\s*SELECT/i.test(sql) || /RETURNING\s/i.test(sql) ? statement.all(...params) : (statement.run(...params), []);
       };
     } else {
       const error = new Error('Collection storage is not configured');

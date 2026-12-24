@@ -1,13 +1,20 @@
 {
   "name": "yetbuilt-mayfair",
   "private": true,
-  "engines": { "node": "24.x" },
+  "engines": {
+    "node": "24.x"
+  },
   "scripts": {
     "build": "node tools/build.mjs",
     "preview": "node tools/serve.cjs",
     "dev": "npm run build && node tools/serve.cjs"
   },
   "dependencies": {
+    "exceljs": "^4.4.0",
     "pg": "^8.23.1"
+  },
+  "overrides": {
+    "unzipper": "^0.12.5",
+    "uuid": "^11.1.0"
   }
 }

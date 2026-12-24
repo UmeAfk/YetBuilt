@@ -24,3 +24,7 @@ Reference: [Vercel WAF rate limiting](https://vercel.com/docs/vercel-firewall/ve
 ## Verification
 
 Run `npm run build`, then `npm run preview`. Verify floor selection, residence labels and areas, duplex switching, fullscreen controls, image viewing and the external immersive tour in a browser before deployment.
+
+## Admin access
+
+`/admin` is backed by `/api/admin`. The password hash is stored only in server configuration (`ADMIN_PASSWORD_HASH`), using salted scrypt; constant-time comparison is used for the derived key. Admin sessions are stored as token hashes in `mayfair_admin_sessions` and expire after eight hours. The current password hash fingerprint is checked on every request, so rotating the password invalidates old sessions. Login attempt counters in `mayfair_admin_limits` are persistent across function instances. Mutation requests require a matching Origin and JSON login requests have a size limit. No visitor data or exports are returned before authentication. Excel exports use text values rather than formulas for submitted data.

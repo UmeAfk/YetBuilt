@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#18343c">
+  <title>Mayfair · Admin</title>
+  <link rel="icon" href="assets/brand/yetbuilt.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="src/css/admin.css"><script src="src/js/admin.js" defer></script>
+</head>
+<body>
+  <main>
+    <header><div><p class="eyebrow">METROPOLITAN MAYFAIR</p><h1>Visitor insights</h1></div><a href="/">View website ↗</a></header>
+    <section id="login" class="card login" hidden>
+      <p class="eyebrow">PRIVATE ADMINISTRATION</p><h2>Welcome back.</h2><p>Sign in to view visitor details and favourites.</p>
+      <form id="login-form"><label for="password">Admin password</label><input id="password" type="password" autocomplete="current-password" required maxlength="128"><button type="submit">Sign in</button><p id="login-error" role="status"></p></form>
+    </section>
+    <p id="status" role="status">Checking your session…</p>
+    <section id="dashboard" hidden>
+      <div class="toolbar"><form id="search-form"><label class="sr-only" for="search">Search name or mobile</label><input id="search" placeholder="Search by name or mobile…" type="search" maxlength="100"><button>Search</button></form><div class="actions"><button id="refresh" class="secondary">Refresh</button><button id="export">Export Excel</button><button id="logout" class="secondary">Sign out</button></div></div>
+      <div id="metrics" class="metrics"></div>
+      <section class="card"><div class="section-heading"><h2>Visitors</h2><span id="result-count"></span></div><div class="table-scroll"><table><thead><tr><th>Name & mobile</th><th>Favourites</th><th>Floors checked</th><th>Clicks</th><th>Active time</th><th>Browser & device</th><th>Location</th><th>Last seen</th><th>Details</th></tr></thead><tbody id="visitors"></tbody></table></div><div class="pagination"><button id="previous" class="secondary">← Previous</button><span id="page"></span><button id="next" class="secondary">Next →</button></div></section>
+      <p class="footnote">Times use your browser’s local timezone. Active time is an estimate of foreground, non-idle use. Tracking added recently is unavailable for older visits. Exported timestamps use UTC. Filters apply to the overview and Excel export.</p>
+    </section>
+    <dialog id="details"><div class="detail-top"><h2 id="detail-title">Visitor details</h2><button id="close-details" class="secondary" aria-label="Close details">Close ×</button></div><div id="detail-content"></div></dialog>
+  </main>
+</body></html>

@@ -28,7 +28,7 @@ async function copyPublic(source, destination, extensions) {
   }
 }
 
-for (const filename of ['index.html', 'floor-plan.html', 'gallery.html']) {
+for (const filename of ['index.html', 'floor-plan.html', 'gallery.html', 'admin.html']) {
   if ((await lstat(path.join(root, filename))).isSymbolicLink()) throw new Error('Entry points must not be symlinks');
   await copyFile(path.join(root, filename), path.join(output, filename));
 }
