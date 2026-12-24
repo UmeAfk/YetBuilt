@@ -7,9 +7,11 @@ window.MayfairDimensions = (() => {
   const filename=source=>source.startsWith('assets/dimensions/') ? source.slice('assets/dimensions/'.length) : null;
   const metadata=source=>dimensionRoomData[filename(source)];
   function sourceFor(source){const data=metadata(source);return mode!==1&&data ? 'assets/top/'+data.top : source;}
-  function annotation(source,data,room){
-    const graphic=node('svg',{viewBox:room.crop.join(' '),preserveAspectRatio:'xMidYMid meet',role:'img','aria-label':room.label+' dimensions, as supplied on the original sheet'});
-    graphic.append(node('image',{href:source,x:0,y:0,width:data.width,height:data.height}));return graphic;
+  function annotation(room){
+    const text=document.createElement('span');text.className='dimension-annotation';
+    const label=document.createElement('span');label.className='dimension-room-name';label.textContent=room.label;
+    const size=document.createElement('span');size.className='dimension-room-size';size.textContent=room.dimensions;
+    text.append(label,size);return text;
   }
   class Board {
     constructor(container,image){
@@ -34,7 +36,7 @@ window.MayfairDimensions = (() => {
           button.addEventListener('click',event=>{event.stopPropagation();if(this.pinned===button){this.pinned=null;this.hide();}else{this.pinned=button;this.show(room,button);}});
           button.addEventListener('keydown',event=>{if(event.key==='Escape'){event.preventDefault();event.stopPropagation();this.pinned=null;this.hide();}});
           button.style.animationDelay=(index%5)*.22+'s';
-        }else button.append(annotation(this.source,this.data,room));
+        }else button.append(annotation(room));
         this.layer.append(button);return {room,button};
       });
       this.hint=document.createElement('p');this.hint.className='dimension-hint';this.hint.textContent=mode===2?'Hover or tap a dot to see room dimensions':'Room dimensions';this.layer.append(this.hint);
@@ -42,7 +44,7 @@ window.MayfairDimensions = (() => {
     }
     hide(){if(!this.tooltip)return;this.tooltip.hidden=true;for(const {button}of this.targets){button.removeAttribute('aria-describedby');if(mode===2)button.setAttribute('aria-expanded','false');}}
     show(room,button){
-      this.hide();this.tooltip.replaceChildren(annotation(this.source,this.data,room));this.tooltip.hidden=false;button.setAttribute('aria-describedby',this.tooltip.id);button.setAttribute('aria-expanded','true');
+      this.hide();this.tooltip.replaceChildren(annotation(room));this.tooltip.hidden=false;button.setAttribute('aria-describedby',this.tooltip.id);button.setAttribute('aria-expanded','true');
       const x=parseFloat(button.style.left),y=parseFloat(button.style.top),w=this.layer.clientWidth;
       const tooltipWidth=Math.min(230,w-16);this.tooltip.style.width=tooltipWidth+'px';
       this.tooltip.style.left=Math.max(8,Math.min(w-tooltipWidth-8,x-tooltipWidth/2))+'px';

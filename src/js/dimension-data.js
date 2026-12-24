@@ -1,2409 +1,296 @@
 'use strict';
 
-// 1 = original labelled image; 2 = interactive dots; 3 = outside labels.
+// 1 = original labelled image; 2 = interactive text on dots; 3 = external text labels.
 const dimensionDisplayMode = 2;
 
-// Annotation bounds from the supplied dimension sheets. Labels are displayed
-// directly from those sheets, preserving exact measurements and punctuation.
+// Room measurements transcribed from the supplied dimension sheets.
 const dimensionRoomData = {
   "1.5 BHK Var-1.webp": {
-    "width": 3840,
-    "height": 2160,
-    "top": "1.5 BHK Var-1.webp",
-    "rooms": [
-      {
-        "label": "Deck",
-        "x": 0.41927,
-        "y": 0.13542,
-        "crop": [
-          1485,
-          249,
-          250,
-          87
-        ]
-      },
-      {
-        "label": "Toilet",
-        "x": 0.76146,
-        "y": 0.27292,
-        "crop": [
-          2856,
-          524,
-          136,
-          131
-        ]
-      },
-      {
-        "label": "Main bedroom",
-        "x": 0.66094,
-        "y": 0.35278,
-        "crop": [
-          2414,
-          719,
-          248,
-          86
-        ]
-      },
-      {
-        "label": "Bedroom",
-        "x": 0.30833,
-        "y": 0.45162,
-        "crop": [
-          1054,
-          932,
-          260,
-          87
-        ]
-      },
-      {
-        "label": "Living Room",
-        "x": 0.47187,
-        "y": 0.48403,
-        "crop": [
-          1679,
-          1002,
-          266,
-          87
-        ]
-      },
-      {
-        "label": "Powder toilet",
-        "x": 0.29831,
-        "y": 0.58032,
-        "crop": [
-          1032,
-          1210,
-          227,
-          87
-        ]
-      },
-      {
-        "label": "Lobby",
-        "x": 0.35521,
-        "y": 0.72222,
-        "crop": [
-          1238,
-          1517,
-          252,
-          86
-        ]
-      },
-      {
-        "label": "Kitchen",
-        "x": 0.47526,
-        "y": 0.72245,
-        "crop": [
-          1712,
-          1517,
-          226,
-          87
-        ]
-      }
+    width: 3840, height: 2160, top: "1.5 BHK Var-1.webp",
+    rooms: [
+      {"label":"Deck","dimensions":"19′ 0″ × 6′ 3″","x":0.41927,"y":0.13542},
+      {"label":"Toilet","dimensions":"5′ 0″ × 8′ 0″","x":0.76146,"y":0.27292},
+      {"label":"Main bedroom","dimensions":"11′ 0″ × 11′ 6″","x":0.66094,"y":0.35278},
+      {"label":"Bedroom","dimensions":"10′ 0″ × 11′ 8″","x":0.30833,"y":0.45162},
+      {"label":"Living Room","dimensions":"14′ 0″ × 16′ 8″","x":0.47187,"y":0.48403},
+      {"label":"Powder toilet","dimensions":"6′ 5″ × 4′ 7″","x":0.29831,"y":0.58032},
+      {"label":"Lobby","dimensions":"12′ 0″ × 4′ 0″","x":0.35521,"y":0.72222},
+      {"label":"Kitchen","dimensions":"7′ 7″ × 8′ 9″","x":0.47526,"y":0.72245}
     ]
   },
   "1.5 BHK Var-2.webp": {
-    "width": 3840,
-    "height": 2880,
-    "top": "1.5 BHK Var-2.webp",
-    "rooms": [
-      {
-        "label": "Deck",
-        "x": 0.3763,
-        "y": 0.23993,
-        "crop": [
-          1320,
-          648,
-          250,
-          86
-        ]
-      },
-      {
-        "label": "Toilet",
-        "x": 0.73685,
-        "y": 0.3474,
-        "crop": [
-          2762,
-          935,
-          135,
-          131
-        ]
-      },
-      {
-        "label": "Room",
-        "x": 0.63542,
-        "y": 0.39167,
-        "crop": [
-          2316,
-          1085,
-          248,
-          86
-        ]
-      },
-      {
-        "label": "Display Area",
-        "x": 0.36419,
-        "y": 0.48767,
-        "crop": [
-          1267,
-          1361,
-          263,
-          87
-        ]
-      },
-      {
-        "label": "Lobby",
-        "x": 0.28164,
-        "y": 0.66667,
-        "crop": [
-          968,
-          1877,
-          227,
-          86
-        ]
-      },
-      {
-        "label": "Kitchen",
-        "x": 0.43958,
-        "y": 0.68142,
-        "crop": [
-          1571,
-          1919,
-          234,
-          87
-        ]
-      }
+    width: 3840, height: 2880, top: "1.5 BHK Var-2.webp",
+    rooms: [
+      {"label":"Deck","dimensions":"19′ 0″ × 6′ 3″","x":0.3763,"y":0.23993},
+      {"label":"Toilet","dimensions":"5′ 0″ × 8′ 0″","x":0.73685,"y":0.3474},
+      {"label":"Room","dimensions":"11′ 0″ × 11′ 6″","x":0.63542,"y":0.39167},
+      {"label":"Display Area","dimensions":"21′ 8″ × 18′ 0″","x":0.36419,"y":0.48767},
+      {"label":"Lobby","dimensions":"8′ 3″ × 4′ 5″","x":0.28164,"y":0.66667},
+      {"label":"Kitchen","dimensions":"11′ 5″ × 7′ 4″","x":0.43958,"y":0.68142}
     ]
   },
   "1.5 BHK.webp": {
-    "width": 3840,
-    "height": 2160,
-    "top": "1.5 BHK.webp",
-    "rooms": [
-      {
-        "label": "Deck",
-        "x": 0.43307,
-        "y": 0.22269,
-        "crop": [
-          1538,
-          438,
-          250,
-          86
-        ]
-      },
-      {
-        "label": "Toilet",
-        "x": 0.7487,
-        "y": 0.30949,
-        "crop": [
-          2807,
-          603,
-          136,
-          131
-        ]
-      },
-      {
-        "label": "Main bedroom",
-        "x": 0.64896,
-        "y": 0.39352,
-        "crop": [
-          2368,
-          807,
-          248,
-          86
-        ]
-      },
-      {
-        "label": "Living Room/Dining",
-        "x": 0.34414,
-        "y": 0.52731,
-        "crop": [
-          1133,
-          1095,
-          377,
-          88
-        ]
-      },
-      {
-        "label": "Kitchen",
-        "x": 0.4612,
-        "y": 0.66435,
-        "crop": [
-          1652,
-          1391,
-          238,
-          88
-        ]
-      },
-      {
-        "label": "Study Area",
-        "x": 0.35026,
-        "y": 0.66782,
-        "crop": [
-          1229,
-          1399,
-          232,
-          87
-        ]
-      },
-      {
-        "label": "Lobby",
-        "x": 0.2668,
-        "y": 0.78657,
-        "crop": [
-          956,
-          1634,
-          137,
-          130
-        ]
-      },
-      {
-        "label": "Dry balcony",
-        "x": 0.45026,
-        "y": 0.84606,
-        "crop": [
-          1609,
-          1784,
-          240,
-          87
-        ]
-      }
+    width: 3840, height: 2160, top: "1.5 BHK.webp",
+    rooms: [
+      {"label":"Deck","dimensions":"19′ 0″ × 6′ 3″","x":0.43307,"y":0.22269},
+      {"label":"Toilet","dimensions":"5′ 0″ × 8′ 0″","x":0.7487,"y":0.30949},
+      {"label":"Main bedroom","dimensions":"11′ 0″ × 11′ 6″","x":0.64896,"y":0.39352},
+      {"label":"Living Room/Dining","dimensions":"24′ 3″ × 11′ 8″","x":0.34414,"y":0.52731},
+      {"label":"Kitchen","dimensions":"9′ 0″ × 9′ 0″","x":0.4612,"y":0.66435},
+      {"label":"Study Area","dimensions":"6′ 7″ × 6′ 0″","x":0.35026,"y":0.66782},
+      {"label":"Lobby","dimensions":"4′ 0″ × 10′ 9″","x":0.2668,"y":0.78657},
+      {"label":"Dry balcony","dimensions":"11′ 5″ × 4′ 0″","x":0.45026,"y":0.84606}
     ]
   },
   "3 BHK 1401-02, 1501-02.webp": {
-    "width": 3840,
-    "height": 2160,
-    "top": "3 BHK 1401-02, 1501-02.webp",
-    "rooms": [
-      {
-        "label": "Balconyony",
-        "x": 0.17878,
-        "y": 0.20347,
-        "crop": [
-          572,
-          396,
-          229,
-          87
-        ]
-      },
-      {
-        "label": "Deck",
-        "x": 0.49479,
-        "y": 0.21574,
-        "crop": [
-          1775,
-          423,
-          250,
-          86
-        ]
-      },
-      {
-        "label": "Toilet",
-        "x": 0.81016,
-        "y": 0.30856,
-        "crop": [
-          3043,
-          601,
-          136,
-          131
-        ]
-      },
-      {
-        "label": "Toilet",
-        "x": 0.3474,
-        "y": 0.34884,
-        "crop": [
-          1269,
-          688,
-          130,
-          131
-        ]
-      },
-      {
-        "label": "Bedroom",
-        "x": 0.71146,
-        "y": 0.37917,
-        "crop": [
-          2608,
-          776,
-          248,
-          86
-        ]
-      },
-      {
-        "label": "Main bedroom",
-        "x": 0.23333,
-        "y": 0.47083,
-        "crop": [
-          770,
-          974,
-          252,
-          86
-        ]
-      },
-      {
-        "label": "Living Room/Dining",
-        "x": 0.48242,
-        "y": 0.5037,
-        "crop": [
-          1664,
-          1044,
-          377,
-          88
-        ]
-      },
-      {
-        "label": "Toilet",
-        "x": 0.19805,
-        "y": 0.58958,
-        "crop": [
-          642,
-          1230,
-          237,
-          87
-        ]
-      },
-      {
-        "label": "Utility",
-        "x": 0.27917,
-        "y": 0.60208,
-        "crop": [
-          962,
-          1257,
-          220,
-          87
-        ]
-      },
-      {
-        "label": "Kitchen",
-        "x": 0.36628,
-        "y": 0.68079,
-        "crop": [
-          1329,
-          1405,
-          155,
-          131
-        ]
-      },
-      {
-        "label": "Bedroom",
-        "x": 0.56315,
-        "y": 0.68704,
-        "crop": [
-          2042,
-          1441,
-          241,
-          86
-        ]
-      },
-      {
-        "label": "Lobby",
-        "x": 0.46536,
-        "y": 0.81111,
-        "crop": [
-          1720,
-          1687,
-          134,
-          130
-        ]
-      }
+    width: 3840, height: 2160, top: "3 BHK 1401-02, 1501-02.webp",
+    rooms: [
+      {"label":"Balcony","dimensions":"9′ 5″ × 5′ 5″","x":0.17878,"y":0.20347},
+      {"label":"Deck","dimensions":"19′ 0″ × 6′ 3″","x":0.49479,"y":0.21574},
+      {"label":"Toilet","dimensions":"5′ 0″ × 8′ 0″","x":0.81016,"y":0.30856},
+      {"label":"Toilet","dimensions":"5′ 2″ × 7′ 10″","x":0.3474,"y":0.34884},
+      {"label":"Bedroom","dimensions":"11′ 0″ × 11′ 6″","x":0.71146,"y":0.37917},
+      {"label":"Main bedroom","dimensions":"10′ 7″ × 11′ 2″","x":0.23333,"y":0.47083},
+      {"label":"Living Room/Dining","dimensions":"19′ 0″ × 13′ 2″","x":0.48242,"y":0.5037},
+      {"label":"Toilet","dimensions":"8′ 0″ × 6′ 0″","x":0.19805,"y":0.58958},
+      {"label":"Utility","dimensions":"4′ 2″ × 6′ 0″","x":0.27917,"y":0.60208},
+      {"label":"Kitchen","dimensions":"8′ 3″ × 8′ 0″","x":0.36628,"y":0.68079},
+      {"label":"Bedroom","dimensions":"9′ 0″ × 11′ 9″","x":0.56315,"y":0.68704},
+      {"label":"Lobby","dimensions":"4′ 5″ × 12′ 3″","x":0.46536,"y":0.81111}
     ]
   },
   "3 BHK 1801-02.webp": {
-    "width": 3840,
-    "height": 2160,
-    "top": "3 BHK 1801-02.webp",
-    "rooms": [
-      {
-        "label": "Balconyony",
-        "x": 0.12344,
-        "y": 0.18866,
-        "crop": [
-          360,
-          364,
-          228,
-          87
-        ]
-      },
-      {
-        "label": "Deck",
-        "x": 0.4401,
-        "y": 0.20463,
-        "crop": [
-          1565,
-          399,
-          250,
-          86
-        ]
-      },
-      {
-        "label": "Toilet",
-        "x": 0.74883,
-        "y": 0.28125,
-        "crop": [
-          2808,
-          542,
-          135,
-          131
-        ]
-      },
-      {
-        "label": "Toilet",
-        "x": 0.2776,
-        "y": 0.33403,
-        "crop": [
-          1001,
-          656,
-          130,
-          131
-        ]
-      },
-      {
-        "label": "Bedroom",
-        "x": 0.65104,
-        "y": 0.37731,
-        "crop": [
-          2376,
-          772,
-          248,
-          86
-        ]
-      },
-      {
-        "label": "Main bedroom",
-        "x": 0.16849,
-        "y": 0.45139,
-        "crop": [
-          521,
-          932,
-          252,
-          86
-        ]
-      },
-      {
-        "label": "Living Room/Dining",
-        "x": 0.42331,
-        "y": 0.47083,
-        "crop": [
-          1437,
-          973,
-          377,
-          88
-        ]
-      },
-      {
-        "label": "Toilet",
-        "x": 0.13711,
-        "y": 0.56227,
-        "crop": [
-          408,
-          1171,
-          237,
-          87
-        ]
-      },
-      {
-        "label": "Utility",
-        "x": 0.22161,
-        "y": 0.57523,
-        "crop": [
-          741,
-          1199,
-          220,
-          87
-        ]
-      },
-      {
-        "label": "Kitchen",
-        "x": 0.31211,
-        "y": 0.64977,
-        "crop": [
-          1121,
-          1338,
-          155,
-          131
-        ]
-      },
-      {
-        "label": "Bedroom",
-        "x": 0.50013,
-        "y": 0.65509,
-        "crop": [
-          1800,
-          1372,
-          241,
-          86
-        ]
-      },
-      {
-        "label": "Lobby",
-        "x": 0.40885,
-        "y": 0.7713,
-        "crop": [
-          1503,
-          1601,
-          134,
-          130
-        ]
-      }
+    width: 3840, height: 2160, top: "3 BHK 1801-02.webp",
+    rooms: [
+      {"label":"Balcony","dimensions":"9′ 5″ × 5′ 5″","x":0.12344,"y":0.18866},
+      {"label":"Deck","dimensions":"19′ 0″ × 6′ 3″","x":0.4401,"y":0.20463},
+      {"label":"Toilet","dimensions":"5′ 0″ × 8′ 0″","x":0.74883,"y":0.28125},
+      {"label":"Toilet","dimensions":"5′ 2″ × 7′ 10″","x":0.2776,"y":0.33403},
+      {"label":"Bedroom","dimensions":"11′ 0″ × 11′ 6″","x":0.65104,"y":0.37731},
+      {"label":"Main bedroom","dimensions":"10′ 7″ × 11′ 2″","x":0.16849,"y":0.45139},
+      {"label":"Living Room/Dining","dimensions":"19′ 0″ × 13′ 2″","x":0.42331,"y":0.47083},
+      {"label":"Toilet","dimensions":"8′ 0″ × 6′ 0″","x":0.13711,"y":0.56227},
+      {"label":"Utility","dimensions":"4′ 2″ × 6′ 0″","x":0.22161,"y":0.57523},
+      {"label":"Kitchen","dimensions":"8′ 3″ × 8′ 0″","x":0.31211,"y":0.64977},
+      {"label":"Bedroom","dimensions":"9′ 0″ × 11′ 9″","x":0.50013,"y":0.65509},
+      {"label":"Lobby","dimensions":"4′ 5″ × 12′ 3″","x":0.40885,"y":0.7713}
     ]
   },
   "3 BHK West Floor 1006-07.webp": {
-    "width": 3840,
-    "height": 2160,
-    "top": "3 BHK West Floor 1006-07.webp",
-    "rooms": [
-      {
-        "label": "Deck",
-        "x": 0.77812,
-        "y": 0.2,
-        "crop": [
-          2860,
-          389,
-          256,
-          86
-        ]
-      },
-      {
-        "label": "Toilet",
-        "x": 0.36914,
-        "y": 0.27083,
-        "crop": [
-          1299,
-          541,
-          237,
-          88
-        ]
-      },
-      {
-        "label": "Bedroom",
-        "x": 0.23411,
-        "y": 0.35,
-        "crop": [
-          769,
-          713,
-          260,
-          86
-        ]
-      },
-      {
-        "label": "Bedroom",
-        "x": 0.52083,
-        "y": 0.38981,
-        "crop": [
-          1866,
-          799,
-          268,
-          86
-        ]
-      },
-      {
-        "label": "Living Room",
-        "x": 0.73555,
-        "y": 0.52407,
-        "crop": [
-          2693,
-          1088,
-          263,
-          88
-        ]
-      },
-      {
-        "label": "Main bedroom",
-        "x": 0.32135,
-        "y": 0.62917,
-        "crop": [
-          1097,
-          1316,
-          274,
-          86
-        ]
-      },
-      {
-        "label": "Lobby",
-        "x": 0.83854,
-        "y": 0.65139,
-        "crop": [
-          3151,
-          1342,
-          138,
-          130
-        ]
-      },
-      {
-        "label": "Toilet",
-        "x": 0.43802,
-        "y": 0.66389,
-        "crop": [
-          1565,
-          1390,
-          234,
-          88
-        ]
-      },
-      {
-        "label": "Toilet",
-        "x": 0.54974,
-        "y": 0.66759,
-        "crop": [
-          1993,
-          1398,
-          236,
-          88
-        ]
-      },
-      {
-        "label": "Kitchen",
-        "x": 0.71641,
-        "y": 0.71065,
-        "crop": [
-          2613,
-          1491,
-          276,
-          88
-        ]
-      }
+    width: 3840, height: 2160, top: "3 BHK West Floor 1006-07.webp",
+    rooms: [
+      {"label":"Deck","dimensions":"14′ 0″ × 5′ 0″","x":0.77812,"y":0.2},
+      {"label":"Toilet","dimensions":"6′ 0″ × 7′ 9″","x":0.36914,"y":0.27083},
+      {"label":"Bedroom","dimensions":"11′ 0″ × 13′ 6″","x":0.23411,"y":0.35},
+      {"label":"Bedroom","dimensions":"10′ 0″ × 11′ 0″","x":0.52083,"y":0.38981},
+      {"label":"Living Room","dimensions":"17′ 6″ × 12′ 4″","x":0.73555,"y":0.52407},
+      {"label":"Main bedroom","dimensions":"13′ 0″ × 10′ 0″","x":0.32135,"y":0.62917},
+      {"label":"Lobby","dimensions":"5′ 0″ × 5′ 9″","x":0.83854,"y":0.65139},
+      {"label":"Toilet","dimensions":"7′ 7″ × 6′ 0″","x":0.43802,"y":0.66389},
+      {"label":"Toilet","dimensions":"7′ 4″ × 6′ 0″","x":0.54974,"y":0.66759},
+      {"label":"Kitchen","dimensions":"10′ 0″ × 10′ 8″","x":0.71641,"y":0.71065}
     ]
   },
   "3.5 BHK North.webp": {
-    "width": 3840,
-    "height": 2160,
-    "top": "3.5 BHK North.webp",
-    "rooms": [
-      {
-        "label": "Deck",
-        "x": 0.4237,
-        "y": 0.1838,
-        "crop": [
-          1500,
-          354,
-          254,
-          86
-        ]
-      },
-      {
-        "label": "Bale",
-        "x": 0.12721,
-        "y": 0.18796,
-        "crop": [
-          372,
-          363,
-          233,
-          86
-        ]
-      },
-      {
-        "label": "Toilet",
-        "x": 0.70755,
-        "y": 0.34861,
-        "crop": [
-          2648,
-          687,
-          138,
-          132
-        ]
-      },
-      {
-        "label": "Bedroom",
-        "x": 0.61354,
-        "y": 0.43981,
-        "crop": [
-          2230,
-          907,
-          252,
-          86
-        ]
-      },
-      {
-        "label": "Bedroom",
-        "x": 0.82969,
-        "y": 0.47222,
-        "crop": [
-          3055,
-          977,
-          262,
-          86
-        ]
-      },
-      {
-        "label": "Main bedroom",
-        "x": 0.20508,
-        "y": 0.48241,
-        "crop": [
-          660,
-          999,
-          255,
-          86
-        ]
-      },
-      {
-        "label": "Living Room",
-        "x": 0.39349,
-        "y": 0.51435,
-        "crop": [
-          1376,
-          1067,
-          270,
-          88
-        ]
-      },
-      {
-        "label": "Toilet",
-        "x": 0.11966,
-        "y": 0.60463,
-        "crop": [
-          341,
-          1262,
-          237,
-          88
-        ]
-      },
-      {
-        "label": "Toilet",
-        "x": 0.66771,
-        "y": 0.62083,
-        "crop": [
-          2497,
-          1275,
-          134,
-          132
-        ]
-      },
-      {
-        "label": "Toilet",
-        "x": 0.77279,
-        "y": 0.61157,
-        "crop": [
-          2847,
-          1277,
-          241,
-          88
-        ]
-      },
-      {
-        "label": "Toilet",
-        "x": 0.21589,
-        "y": 0.6088,
-        "crop": [
-          711,
-          1293,
-          236,
-          44
-        ]
-      },
-      {
-        "label": "Kitchen",
-        "x": 0.56042,
-        "y": 0.70324,
-        "crop": [
-          2017,
-          1475,
-          270,
-          88
-        ]
-      },
-      {
-        "label": "Lobby",
-        "x": 0.27969,
-        "y": 0.76944,
-        "crop": [
-          955,
-          1619,
-          238,
-          86
-        ]
-      },
-      {
-        "label": "Toilet",
-        "x": 0.46081,
-        "y": 0.84167,
-        "crop": [
-          1700,
-          1752,
-          139,
-          132
-        ]
-      },
-      {
-        "label": "Servant's Room",
-        "x": 0.38021,
-        "y": 0.84722,
-        "crop": [
-          1336,
-          1765,
-          248,
-          130
-        ]
-      },
-      {
-        "label": "Dry balconya",
-        "x": 0.56367,
-        "y": 0.85208,
-        "crop": [
-          2037,
-          1797,
-          255,
-          87
-        ]
-      }
+    width: 3840, height: 2160, top: "3.5 BHK North.webp",
+    rooms: [
+      {"label":"Deck","dimensions":"19′ 0″ × 6′ 3″","x":0.4237,"y":0.1838},
+      {"label":"Balcony","dimensions":"9′ 5″ × 5′ 5″","x":0.12721,"y":0.18796},
+      {"label":"Toilet","dimensions":"8′ 0″ × 5′ 0″","x":0.70755,"y":0.34861},
+      {"label":"Bedroom","dimensions":"11′ 0″ × 11′ 6″","x":0.61354,"y":0.43981},
+      {"label":"Bedroom","dimensions":"11′ 0″ × 13′ 0″","x":0.82969,"y":0.47222},
+      {"label":"Main bedroom","dimensions":"16′ 2″ × 11′ 2″","x":0.20508,"y":0.48241},
+      {"label":"Living Room","dimensions":"19′ 0″ × 16′ 8″","x":0.39349,"y":0.51435},
+      {"label":"Toilet","dimensions":"8′ 5″ × 6′ 0″","x":0.11966,"y":0.60463},
+      {"label":"Toilet","dimensions":"6′ 2″ × 5′ 0″","x":0.66771,"y":0.62083},
+      {"label":"Toilet","dimensions":"8′ 0″ × 5′ 0″","x":0.77279,"y":0.61157},
+      {"label":"Toilet","dimensions":"7′ 3″ × 6′ 0″","x":0.21589,"y":0.6088},
+      {"label":"Kitchen","dimensions":"10′ 0″ × 13′ 2″","x":0.56042,"y":0.70324},
+      {"label":"Lobby","dimensions":"8′ 5″ × 4′ 6″","x":0.27969,"y":0.76944},
+      {"label":"Toilet","dimensions":"6′ 0″ × 4′ 0″","x":0.46081,"y":0.84167},
+      {"label":"Servant's Room","dimensions":"11′ 2″ × 4′ 0″","x":0.38021,"y":0.84722},
+      {"label":"Dry balcony","dimensions":"10′ 0″ × 3′ 5″","x":0.56367,"y":0.85208}
     ]
   },
   "3.5 BHK West Refuge Var-1.webp": {
-    "width": 3840,
-    "height": 2160,
-    "top": "3.5 BHK West Refuge Var-1.webp",
-    "rooms": [
-      {
-        "label": "Deck",
-        "x": 0.22812,
-        "y": 0.15,
-        "crop": [
-          748,
-          281,
-          256,
-          86
-        ]
-      },
-      {
-        "label": "DryBa",
-        "x": 0.47109,
-        "y": 0.16181,
-        "crop": [
-          1679,
-          306,
-          260,
-          87
-        ]
-      },
-      {
-        "label": "Toilet",
-        "x": 0.60039,
-        "y": 0.24907,
-        "crop": [
-          2188,
-          494,
-          235,
-          88
-        ]
-      },
-      {
-        "label": "Kitchen",
-        "x": 0.46849,
-        "y": 0.28241,
-        "crop": [
-          1669,
-          566,
-          260,
-          88
-        ]
-      },
-      {
-        "label": "Bedroom",
-        "x": 0.72357,
-        "y": 0.28657,
-        "crop": [
-          2650,
-          576,
-          257,
-          86
-        ]
-      },
-      {
-        "label": "Living Room",
-        "x": 0.25977,
-        "y": 0.43796,
-        "crop": [
-          866,
-          902,
-          263,
-          88
-        ]
-      },
-      {
-        "label": "Lobby",
-        "x": 0.17969,
-        "y": 0.5463,
-        "crop": [
-          621,
-          1115,
-          138,
-          130
-        ]
-      },
-      {
-        "label": "Toilet",
-        "x": 0.53125,
-        "y": 0.55185,
-        "crop": [
-          1922,
-          1148,
-          236,
-          88
-        ]
-      },
-      {
-        "label": "Toilet",
-        "x": 0.4375,
-        "y": 0.55556,
-        "crop": [
-          1562,
-          1156,
-          236,
-          88
-        ]
-      },
-      {
-        "label": "Bedroom",
-        "x": 0.27943,
-        "y": 0.58773,
-        "crop": [
-          935,
-          1226,
-          276,
-          87
-        ]
-      },
-      {
-        "label": "Master Bedroom",
-        "x": 0.68398,
-        "y": 0.71019,
-        "crop": [
-          2467,
-          1491,
-          319,
-          86
-        ]
-      },
-      {
-        "label": "Balcony",
-        "x": 0.84544,
-        "y": 0.82431,
-        "crop": [
-          3180,
-          1715,
-          133,
-          131
-        ]
-      }
+    width: 3840, height: 2160, top: "3.5 BHK West Refuge Var-1.webp",
+    rooms: [
+      {"label":"Deck","dimensions":"14′ 0″ × 5′ 0″","x":0.22812,"y":0.15},
+      {"label":"Dry balcony","dimensions":"10′ 0″ × 3′ 0″","x":0.47109,"y":0.16181},
+      {"label":"Toilet","dimensions":"6′ 0″ × 7′ 8″","x":0.60039,"y":0.24907},
+      {"label":"Kitchen","dimensions":"10′ 0″ × 8′ 0″","x":0.46849,"y":0.28241},
+      {"label":"Bedroom","dimensions":"11′ 0″ × 13′ 7″","x":0.72357,"y":0.28657},
+      {"label":"Living Room","dimensions":"17′ 6″ × 12′ 4″","x":0.25977,"y":0.43796},
+      {"label":"Lobby","dimensions":"5′ 0″ × 5′ 9″","x":0.17969,"y":0.5463},
+      {"label":"Toilet","dimensions":"7′ 8″ × 6′ 0″","x":0.53125,"y":0.55185},
+      {"label":"Toilet","dimensions":"7′ 3″ × 6′ 0″","x":0.4375,"y":0.55556},
+      {"label":"Bedroom","dimensions":"10′ 0″ × 10′ 8″","x":0.27943,"y":0.58773},
+      {"label":"Master Bedroom","dimensions":"13′ 0″ × 21′ 4″","x":0.68398,"y":0.71019},
+      {"label":"Balcony","dimensions":"5′ 5″ × 9′ 5″","x":0.84544,"y":0.82431}
     ]
   },
   "3.5 BHK West Refuge Var-2.webp": {
-    "width": 3840,
-    "height": 2160,
-    "top": "3.5 BHK West Refuge Var-2.webp",
-    "rooms": [
-      {
-        "label": "Deck",
-        "x": 0.21302,
-        "y": 0.14884,
-        "crop": [
-          690,
-          278,
-          256,
-          87
-        ]
-      },
-      {
-        "label": "DryBa",
-        "x": 0.45469,
-        "y": 0.15301,
-        "crop": [
-          1616,
-          287,
-          260,
-          87
-        ]
-      },
-      {
-        "label": "Toilet",
-        "x": 0.58164,
-        "y": 0.23519,
-        "crop": [
-          2116,
-          464,
-          235,
-          88
-        ]
-      },
-      {
-        "label": "Kitchen",
-        "x": 0.45443,
-        "y": 0.27685,
-        "crop": [
-          1615,
-          554,
-          260,
-          88
-        ]
-      },
-      {
-        "label": "Bedroom",
-        "x": 0.70143,
-        "y": 0.28657,
-        "crop": [
-          2565,
-          576,
-          257,
-          86
-        ]
-      },
-      {
-        "label": "Living Room",
-        "x": 0.26706,
-        "y": 0.43519,
-        "crop": [
-          894,
-          896,
-          263,
-          88
-        ]
-      },
-      {
-        "label": "Lobby",
-        "x": 0.16589,
-        "y": 0.5463,
-        "crop": [
-          568,
-          1115,
-          138,
-          130
-        ]
-      },
-      {
-        "label": "Toilet",
-        "x": 0.51562,
-        "y": 0.5588,
-        "crop": [
-          1862,
-          1163,
-          236,
-          88
-        ]
-      },
-      {
-        "label": "Toilet",
-        "x": 0.42318,
-        "y": 0.5625,
-        "crop": [
-          1507,
-          1171,
-          236,
-          88
-        ]
-      },
-      {
-        "label": "Bedroom",
-        "x": 0.26693,
-        "y": 0.59213,
-        "crop": [
-          887,
-          1236,
-          276,
-          86
-        ]
-      },
-      {
-        "label": "Family Room",
-        "x": 0.68984,
-        "y": 0.60833,
-        "crop": [
-          2520,
-          1270,
-          258,
-          88
-        ]
-      },
-      {
-        "label": "Main bedroom",
-        "x": 0.67747,
-        "y": 0.73657,
-        "crop": [
-          2470,
-          1548,
-          263,
-          86
-        ]
-      },
-      {
-        "label": "Balcony",
-        "x": 0.83138,
-        "y": 0.80764,
-        "crop": [
-          3126,
-          1679,
-          133,
-          131
-        ]
-      }
+    width: 3840, height: 2160, top: "3.5 BHK West Refuge Var-2.webp",
+    rooms: [
+      {"label":"Deck","dimensions":"14′ 0″ × 5′ 0″","x":0.21302,"y":0.14884},
+      {"label":"Dry balcony","dimensions":"10′ 0″ × 3′ 0″","x":0.45469,"y":0.15301},
+      {"label":"Toilet","dimensions":"6′ 0″ × 7′ 8″","x":0.58164,"y":0.23519},
+      {"label":"Kitchen","dimensions":"10′ 0″ × 8′ 0″","x":0.45443,"y":0.27685},
+      {"label":"Bedroom","dimensions":"11′ 0″ × 13′ 7″","x":0.70143,"y":0.28657},
+      {"label":"Living Room","dimensions":"17′ 6″ × 12′ 4″","x":0.26706,"y":0.43519},
+      {"label":"Lobby","dimensions":"5′ 0″ × 5′ 9″","x":0.16589,"y":0.5463},
+      {"label":"Toilet","dimensions":"7′ 8″ × 6′ 0″","x":0.51562,"y":0.5588},
+      {"label":"Toilet","dimensions":"7′ 3″ × 6′ 0″","x":0.42318,"y":0.5625},
+      {"label":"Bedroom","dimensions":"10′ 0″ × 10′ 8″","x":0.26693,"y":0.59213},
+      {"label":"Family Room","dimensions":"9′ 9″ × 10′ 0″","x":0.68984,"y":0.60833},
+      {"label":"Main bedroom","dimensions":"15′ 0″ × 11′ 0″","x":0.67747,"y":0.73657},
+      {"label":"Balcony","dimensions":"5′ 5″ × 9′ 5″","x":0.83138,"y":0.80764}
     ]
   },
   "3.5 BHK West Refuge.webp": {
-    "width": 3840,
-    "height": 2160,
-    "top": "3.5 BHK West Refuge.webp",
-    "rooms": [
-      {
-        "label": "Deck",
-        "x": 0.30651,
-        "y": 0.14097,
-        "crop": [
-          1049,
-          261,
-          256,
-          87
-        ]
-      },
-      {
-        "label": "Toilet",
-        "x": 0.60443,
-        "y": 0.14491,
-        "crop": [
-          2203,
-          269,
-          236,
-          88
-        ]
-      },
-      {
-        "label": "Dry balcony",
-        "x": 0.47266,
-        "y": 0.15394,
-        "crop": [
-          1685,
-          289,
-          260,
-          87
-        ]
-      },
-      {
-        "label": "Kitchen",
-        "x": 0.47266,
-        "y": 0.27269,
-        "crop": [
-          1685,
-          545,
-          260,
-          88
-        ]
-      },
-      {
-        "label": "Bedroom",
-        "x": 0.73216,
-        "y": 0.27269,
-        "crop": [
-          2683,
-          546,
-          257,
-          86
-        ]
-      },
-      {
-        "label": "Bedroom",
-        "x": 0.73333,
-        "y": 0.44074,
-        "crop": [
-          2687,
-          909,
-          258,
-          86
-        ]
-      },
-      {
-        "label": "Living Room",
-        "x": 0.29076,
-        "y": 0.45694,
-        "crop": [
-          985,
-          943,
-          263,
-          88
-        ]
-      },
-      {
-        "label": "Lobby",
-        "x": 0.18659,
-        "y": 0.53426,
-        "crop": [
-          648,
-          1089,
-          137,
-          130
-        ]
-      },
-      {
-        "label": "Toilet",
-        "x": 0.44062,
-        "y": 0.55046,
-        "crop": [
-          1574,
-          1145,
-          236,
-          88
-        ]
-      },
-      {
-        "label": "Toilet",
-        "x": 0.53203,
-        "y": 0.55,
-        "crop": [
-          1925,
-          1144,
-          236,
-          88
-        ]
-      },
-      {
-        "label": "Servant's Room",
-        "x": 0.2918,
-        "y": 0.63681,
-        "crop": [
-          969,
-          1332,
-          303,
-          87
-        ]
-      },
-      {
-        "label": "Toilet",
-        "x": 0.32917,
-        "y": 0.69213,
-        "crop": [
-          1144,
-          1451,
-          240,
-          88
-        ]
-      },
-      {
-        "label": "Main bedroom",
-        "x": 0.6918,
-        "y": 0.725,
-        "crop": [
-          2525,
-          1523,
-          263,
-          86
-        ]
-      },
-      {
-        "label": "Balcony",
-        "x": 0.84896,
-        "y": 0.80671,
-        "crop": [
-          3193,
-          1677,
-          134,
-          131
-        ]
-      }
+    width: 3840, height: 2160, top: "3.5 BHK West Refuge.webp",
+    rooms: [
+      {"label":"Deck","dimensions":"14′ 0″ × 5′ 0″","x":0.30651,"y":0.14097},
+      {"label":"Toilet","dimensions":"7′ 8″ × 6′ 0″","x":0.60443,"y":0.14491},
+      {"label":"Dry balcony","dimensions":"10′ 0″ × 3′ 0″","x":0.47266,"y":0.15394},
+      {"label":"Kitchen","dimensions":"10′ 0″ × 8′ 0″","x":0.47266,"y":0.27269},
+      {"label":"Bedroom","dimensions":"13′ 7″ × 11′ 0″","x":0.73216,"y":0.27269},
+      {"label":"Bedroom","dimensions":"9′ 9″ × 10′ 0″","x":0.73333,"y":0.44074},
+      {"label":"Living Room","dimensions":"17′ 6″ × 12′ 4″","x":0.29076,"y":0.45694},
+      {"label":"Lobby","dimensions":"5′ 0″ × 5′ 9″","x":0.18659,"y":0.53426},
+      {"label":"Toilet","dimensions":"7′ 3″ × 6′ 0″","x":0.44062,"y":0.55046},
+      {"label":"Toilet","dimensions":"7′ 8″ × 6′ 0″","x":0.53203,"y":0.55},
+      {"label":"Servant's Room","dimensions":"5′ 7″ × 10′ 8″","x":0.2918,"y":0.63681},
+      {"label":"Toilet","dimensions":"4′ 0″ × 6′ 9″","x":0.32917,"y":0.69213},
+      {"label":"Main bedroom","dimensions":"15′ 0″ × 11′ 0″","x":0.6918,"y":0.725},
+      {"label":"Balcony","dimensions":"5′ 5″ × 9′ 5″","x":0.84896,"y":0.80671}
     ]
   },
   "4 BHK West.webp": {
-    "width": 3840,
-    "height": 2160,
-    "top": "4 BHK West.webp",
-    "rooms": [
-      {
-        "label": "Deck",
-        "x": 0.50013,
-        "y": 0.32986,
-        "crop": [
-          1793,
-          669,
-          255,
-          87
-        ]
-      },
-      {
-        "label": "Toilet",
-        "x": 0.21667,
-        "y": 0.4044,
-        "crop": [
-          764,
-          808,
-          136,
-          131
-        ]
-      },
-      {
-        "label": "Toilet",
-        "x": 0.79844,
-        "y": 0.41065,
-        "crop": [
-          2998,
-          822,
-          136,
-          130
-        ]
-      },
-      {
-        "label": "Living Room",
-        "x": 0.49154,
-        "y": 0.46551,
-        "crop": [
-          1754,
-          962,
-          267,
-          87
-        ]
-      },
-      {
-        "label": "Bedroom",
-        "x": 0.73411,
-        "y": 0.46505,
-        "crop": [
-          2687,
-          961,
-          264,
-          87
-        ]
-      },
-      {
-        "label": "Bedroom",
-        "x": 0.8918,
-        "y": 0.48102,
-        "crop": [
-          3288,
-          996,
-          273,
-          86
-        ]
-      },
-      {
-        "label": "Main bedroom",
-        "x": 0.13346,
-        "y": 0.51528,
-        "crop": [
-          376,
-          1070,
-          273,
-          86
-        ]
-      },
-      {
-        "label": "Dining",
-        "x": 0.30794,
-        "y": 0.51921,
-        "crop": [
-          1051,
-          1078,
-          263,
-          87
-        ]
-      },
-      {
-        "label": "Lobby",
-        "x": 0.5,
-        "y": 0.61435,
-        "crop": [
-          1845,
-          1262,
-          150,
-          130
-        ]
-      },
-      {
-        "label": "Utility",
-        "x": 0.32865,
-        "y": 0.62801,
-        "crop": [
-          1197,
-          1291,
-          130,
-          131
-        ]
-      },
-      {
-        "label": "Toilet",
-        "x": 0.27187,
-        "y": 0.63403,
-        "crop": [
-          978,
-          1304,
-          132,
-          131
-        ]
-      },
-      {
-        "label": "Toilet",
-        "x": 0.78151,
-        "y": 0.63032,
-        "crop": [
-          2883,
-          1318,
-          236,
-          87
-        ]
-      },
-      {
-        "label": "Bedroom",
-        "x": 0.61406,
-        "y": 0.64444,
-        "crop": [
-          2222,
-          1349,
-          272,
-          86
-        ]
-      },
-      {
-        "label": "Toilet",
-        "x": 0.69818,
-        "y": 0.65162,
-        "crop": [
-          2565,
-          1364,
-          232,
-          87
-        ]
-      },
-      {
-        "label": "Kitchen",
-        "x": 0.41016,
-        "y": 0.67431,
-        "crop": [
-          1497,
-          1391,
-          156,
-          131
-        ]
-      }
+    width: 3840, height: 2160, top: "4 BHK West.webp",
+    rooms: [
+      {"label":"Deck","dimensions":"28′ 4″ × 5′ 0″","x":0.50013,"y":0.32986},
+      {"label":"Toilet","dimensions":"6′ 0″ × 7′ 0″","x":0.21667,"y":0.4044},
+      {"label":"Toilet","dimensions":"6′ 0″ × 7′ 9″","x":0.79844,"y":0.41065},
+      {"label":"Living Room","dimensions":"35′ 9″ × 12′ 4″","x":0.49154,"y":0.46551},
+      {"label":"Bedroom","dimensions":"10′ 0″ × 11′ 0″","x":0.73411,"y":0.46505},
+      {"label":"Bedroom","dimensions":"24′ 0″ × 13′ 0″","x":0.8918,"y":0.48102},
+      {"label":"Main bedroom","dimensions":"24′ 0″ × 13′ 0″","x":0.13346,"y":0.51528},
+      {"label":"Dining","dimensions":"10′ 0″ × 15′ 0″","x":0.30794,"y":0.51921},
+      {"label":"Lobby","dimensions":"10′ 7″ × 5′ 9″","x":0.5,"y":0.61435},
+      {"label":"Utility","dimensions":"5′ 7″ × 6′ 0″","x":0.32865,"y":0.62801},
+      {"label":"Toilet","dimensions":"9′ 3″ × 6′ 0″","x":0.27187,"y":0.63403},
+      {"label":"Toilet","dimensions":"8′ 6″ × 6′ 0″","x":0.78151,"y":0.63032},
+      {"label":"Bedroom","dimensions":"10′ 0″ × 10′ 8″","x":0.61406,"y":0.64444},
+      {"label":"Toilet","dimensions":"7′ 4″ × 6′ 0″","x":0.69818,"y":0.65162},
+      {"label":"Kitchen","dimensions":"10′ 0″ × 11′ 0″","x":0.41016,"y":0.67431}
     ]
   },
   "4.5 BHK Refuge 2006-07.webp": {
-    "width": 3840,
-    "height": 2160,
-    "top": "4.5 BHK Refuge 2006-07.webp",
-    "rooms": [
-      {
-        "label": "Deck",
-        "x": 0.50768,
-        "y": 0.27222,
-        "crop": [
-          1822,
-          545,
-          255,
-          86
-        ]
-      },
-      {
-        "label": "Toilet",
-        "x": 0.79375,
-        "y": 0.29861,
-        "crop": [
-          2980,
-          580,
-          136,
-          130
-        ]
-      },
-      {
-        "label": "Dining",
-        "x": 0.71055,
-        "y": 0.30972,
-        "crop": [
-          2651,
-          604,
-          155,
-          130
-        ]
-      },
-      {
-        "label": "Toilet",
-        "x": 0.20794,
-        "y": 0.33009,
-        "crop": [
-          730,
-          648,
-          137,
-          130
-        ]
-      },
-      {
-        "label": "Bedroom",
-        "x": 0.86771,
-        "y": 0.3713,
-        "crop": [
-          3204,
-          759,
-          256,
-          86
-        ]
-      },
-      {
-        "label": "Bedroom",
-        "x": 0.27422,
-        "y": 0.38704,
-        "crop": [
-          921,
-          793,
-          264,
-          86
-        ]
-      },
-      {
-        "label": "Living Room",
-        "x": 0.50013,
-        "y": 0.40764,
-        "crop": [
-          1787,
-          837,
-          267,
-          87
-        ]
-      },
-      {
-        "label": "Bedroom",
-        "x": 0.12552,
-        "y": 0.44028,
-        "crop": [
-          347,
-          908,
-          270,
-          86
-        ]
-      },
-      {
-        "label": "Main bedroom",
-        "x": 0.85273,
-        "y": 0.53148,
-        "crop": [
-          3144,
-          1105,
-          261,
-          86
-        ]
-      },
-      {
-        "label": "Lobby",
-        "x": 0.50638,
-        "y": 0.54815,
-        "crop": [
-          1821,
-          1141,
-          247,
-          86
-        ]
-      },
-      {
-        "label": "Toilet",
-        "x": 0.25521,
-        "y": 0.55208,
-        "crop": [
-          863,
-          1149,
-          234,
-          87
-        ]
-      },
-      {
-        "label": "Servant's Room",
-        "x": 0.39922,
-        "y": 0.55162,
-        "crop": [
-          1383,
-          1148,
-          300,
-          87
-        ]
-      },
-      {
-        "label": "Toilet",
-        "x": 0.75,
-        "y": 0.55579,
-        "crop": [
-          2753,
-          1157,
-          254,
-          87
-        ]
-      },
-      {
-        "label": "Utility",
-        "x": 0.66654,
-        "y": 0.57755,
-        "crop": [
-          2492,
-          1182,
-          135,
-          131
-        ]
-      },
-      {
-        "label": "Toilet",
-        "x": 0.3263,
-        "y": 0.58218,
-        "crop": [
-          1188,
-          1192,
-          130,
-          131
-        ]
-      },
-      {
-        "label": "Kitchen",
-        "x": 0.59362,
-        "y": 0.59005,
-        "crop": [
-          2200,
-          1209,
-          159,
-          131
-        ]
-      },
-      {
-        "label": "Toilet",
-        "x": 0.36875,
-        "y": 0.61505,
-        "crop": [
-          1350,
-          1263,
-          132,
-          131
-        ]
-      },
-      {
-        "label": "Balconya",
-        "x": 0.93477,
-        "y": 0.65509,
-        "crop": [
-          3524,
-          1350,
-          131,
-          130
-        ]
-      }
+    width: 3840, height: 2160, top: "4.5 BHK Refuge 2006-07.webp",
+    rooms: [
+      {"label":"Deck","dimensions":"28′ 4″ × 5′ 0″","x":0.50768,"y":0.27222},
+      {"label":"Toilet","dimensions":"6′ 0″ × 7′ 9″","x":0.79375,"y":0.29861},
+      {"label":"Dining","dimensions":"10′ 0″ × 12′ 4″","x":0.71055,"y":0.30972},
+      {"label":"Toilet","dimensions":"6′ 0″ × 11′ 9″","x":0.20794,"y":0.33009},
+      {"label":"Bedroom","dimensions":"11′ 0″ × 13′ 6″","x":0.86771,"y":0.3713},
+      {"label":"Bedroom","dimensions":"10′ 0″ × 11′ 0″","x":0.27422,"y":0.38704},
+      {"label":"Living Room","dimensions":"35′ 9″ × 12′ 4″","x":0.50013,"y":0.40764},
+      {"label":"Bedroom","dimensions":"13′ 2″ × 24′ 0″","x":0.12552,"y":0.44028},
+      {"label":"Main bedroom","dimensions":"13′ 0″ × 21′ 3″","x":0.85273,"y":0.53148},
+      {"label":"Lobby","dimensions":"10′ 7″ × 5′ 9″","x":0.50638,"y":0.54815},
+      {"label":"Toilet","dimensions":"9′ 3″ × 6′ 0″","x":0.25521,"y":0.55208},
+      {"label":"Servant's Room","dimensions":"5′ 2″ × 10′ 8″","x":0.39922,"y":0.55162},
+      {"label":"Toilet","dimensions":"10′ 4″ × 6′ 0″","x":0.75,"y":0.55579},
+      {"label":"Utility","dimensions":"4′ 6″ × 6′ 0″","x":0.66654,"y":0.57755},
+      {"label":"Toilet","dimensions":"5′ 7″ × 6′ 0″","x":0.3263,"y":0.58218},
+      {"label":"Kitchen","dimensions":"10′ 0″ × 11′ 0″","x":0.59362,"y":0.59005},
+      {"label":"Toilet","dimensions":"4′ 5″ × 7′ 0″","x":0.36875,"y":0.61505},
+      {"label":"Balconya","dimensions":"5′ 5″ × 9′ 5″","x":0.93477,"y":0.65509}
     ]
   },
   "4.5 BHK South.webp": {
-    "width": 3840,
-    "height": 2160,
-    "top": "4.5 BHK South.webp",
-    "rooms": [
-      {
-        "label": "Toilet",
-        "x": 0.63047,
-        "y": 0.1581,
-        "crop": [
-          2353,
-          276,
-          136,
-          131
-        ]
-      },
-      {
-        "label": "Lobby",
-        "x": 0.41367,
-        "y": 0.19028,
-        "crop": [
-          1521,
-          346,
-          135,
-          130
-        ]
-      },
-      {
-        "label": "Bedroom",
-        "x": 0.52318,
-        "y": 0.2125,
-        "crop": [
-          1877,
-          416,
-          264,
-          86
-        ]
-      },
-      {
-        "label": "Toilet",
-        "x": 0.29336,
-        "y": 0.35255,
-        "crop": [
-          1060,
-          696,
-          133,
-          131
-        ]
-      },
-      {
-        "label": "Toilet",
-        "x": 0.70326,
-        "y": 0.35856,
-        "crop": [
-          2633,
-          709,
-          135,
-          131
-        ]
-      },
-      {
-        "label": "Toilet",
-        "x": 0.21185,
-        "y": 0.40648,
-        "crop": [
-          745,
-          813,
-          137,
-          130
-        ]
-      },
-      {
-        "label": "Living Room/ Dining",
-        "x": 0.51263,
-        "y": 0.42269,
-        "crop": [
-          1776,
-          869,
-          385,
-          88
-        ]
-      },
-      {
-        "label": "Storage",
-        "x": 0.70013,
-        "y": 0.46111,
-        "crop": [
-          2609,
-          931,
-          159,
-          130
-        ]
-      },
-      {
-        "label": "Servant's Room",
-        "x": 0.30859,
-        "y": 0.45532,
-        "crop": [
-          1035,
-          940,
-          300,
-          87
-        ]
-      },
-      {
-        "label": "Toilet",
-        "x": 0.77708,
-        "y": 0.45903,
-        "crop": [
-          2871,
-          948,
-          226,
-          87
-        ]
-      },
-      {
-        "label": "Main bedroom",
-        "x": 0.11849,
-        "y": 0.4912,
-        "crop": [
-          324,
-          1018,
-          262,
-          86
-        ]
-      },
-      {
-        "label": "Bedroom",
-        "x": 0.87344,
-        "y": 0.5,
-        "crop": [
-          3223,
-          1037,
-          262,
-          86
-        ]
-      },
-      {
-        "label": "Bedroom",
-        "x": 0.30964,
-        "y": 0.65139,
-        "crop": [
-          1061,
-          1364,
-          256,
-          86
-        ]
-      },
-      {
-        "label": "Kitchen",
-        "x": 0.7401,
-        "y": 0.66736,
-        "crop": [
-          2722,
-          1398,
-          240,
-          87
-        ]
-      },
-      {
-        "label": "Toilet",
-        "x": 0.22734,
-        "y": 0.72662,
-        "crop": [
-          805,
-          1504,
-          136,
-          131
-        ]
-      },
-      {
-        "label": "Balcony",
-        "x": 0.14076,
-        "y": 0.76042,
-        "crop": [
-          465,
-          1578,
-          151,
-          129
-        ]
-      },
-      {
-        "label": "Balcony",
-        "x": 0.88398,
-        "y": 0.77662,
-        "crop": [
-          3270,
-          1634,
-          249,
-          87
-        ]
-      },
-      {
-        "label": "Deck",
-        "x": 0.51654,
-        "y": 0.80926,
-        "crop": [
-          1859,
-          1705,
-          249,
-          86
-        ]
-      },
-      {
-        "label": "Dry balcony",
-        "x": 0.7474,
-        "y": 0.8294,
-        "crop": [
-          2748,
-          1748,
-          244,
-          87
-        ]
-      }
+    width: 3840, height: 2160, top: "4.5 BHK South.webp",
+    rooms: [
+      {"label":"Toilet","dimensions":"6′ 0″ × 10′ 0″","x":0.63047,"y":0.1581},
+      {"label":"Lobby","dimensions":"5′ 0″ × 10′ 0″","x":0.41367,"y":0.19028},
+      {"label":"Bedroom","dimensions":"10′ 0″ × 11′ 0″","x":0.52318,"y":0.2125},
+      {"label":"Toilet","dimensions":"4′ 5″ × 6′ 0″","x":0.29336,"y":0.35255},
+      {"label":"Toilet","dimensions":"5′ 0″ × 5′ 3″","x":0.70326,"y":0.35856},
+      {"label":"Toilet","dimensions":"6′ 0″ × 9′ 2″","x":0.21185,"y":0.40648},
+      {"label":"Living Room/ Dining","dimensions":"22′ 9″ × 18′ 3″","x":0.51263,"y":0.42269},
+      {"label":"Storage","dimensions":"5′ 0″ × 4′ 4″","x":0.70013,"y":0.46111},
+      {"label":"Servant's Room","dimensions":"5′ 2″ × 9′ 2″","x":0.30859,"y":0.45532},
+      {"label":"Toilet","dimensions":"5′ 7″ × 9′ 2″","x":0.77708,"y":0.45903},
+      {"label":"Main bedroom","dimensions":"12′ 0″ × 18′ 3″","x":0.11849,"y":0.4912},
+      {"label":"Bedroom","dimensions":"12′ 0″ × 18′ 3″","x":0.87344,"y":0.5},
+      {"label":"Bedroom","dimensions":"11′ 0″ × 12′ 6″","x":0.30964,"y":0.65139},
+      {"label":"Kitchen","dimensions":"11′ 0″ × 9′ 2″","x":0.7401,"y":0.66736},
+      {"label":"Toilet","dimensions":"5′ 0″ × 9′ 10″","x":0.22734,"y":0.72662},
+      {"label":"Balcony","dimensions":"12′ 0″ × 4′ 9″","x":0.14076,"y":0.76042},
+      {"label":"Balcony","dimensions":"12′ 0″ × 4′ 9″","x":0.88398,"y":0.77662},
+      {"label":"Deck","dimensions":"22′ 9″ × 7′ 5″","x":0.51654,"y":0.80926},
+      {"label":"Dry balcony","dimensions":"11′ 0″ × 3′ 0″","x":0.7474,"y":0.8294}
     ]
   },
   "5.5 BHK East.webp": {
-    "width": 3840,
-    "height": 2160,
-    "top": "5.5 BHK East.webp",
-    "rooms": [
-      {
-        "label": "Deck",
-        "x": 0.52669,
-        "y": 0.28056,
-        "crop": [
-          1896,
-          563,
-          253,
-          86
-        ]
-      },
-      {
-        "label": "Toilet",
-        "x": 0.26237,
-        "y": 0.32963,
-        "crop": [
-          939,
-          647,
-          137,
-          130
-        ]
-      },
-      {
-        "label": "Toilet",
-        "x": 0.73984,
-        "y": 0.34213,
-        "crop": [
-          2773,
-          674,
-          136,
-          130
-        ]
-      },
-      {
-        "label": "Balcony",
-        "x": 0.07865,
-        "y": 0.38912,
-        "crop": [
-          234,
-          776,
-          136,
-          129
-        ]
-      },
-      {
-        "label": "Bedroom",
-        "x": 0.66732,
-        "y": 0.39259,
-        "crop": [
-          2431,
-          805,
-          263,
-          86
-        ]
-      },
-      {
-        "label": "Bedroom",
-        "x": 0.35117,
-        "y": 0.39676,
-        "crop": [
-          1217,
-          814,
-          263,
-          86
-        ]
-      },
-      {
-        "label": "Balcony",
-        "x": 0.91719,
-        "y": 0.40764,
-        "crop": [
-          3454,
-          816,
-          136,
-          129
-        ]
-      },
-      {
-        "label": "Bedroom",
-        "x": 0.16523,
-        "y": 0.40509,
-        "crop": [
-          507,
-          832,
-          255,
-          86
-        ]
-      },
-      {
-        "label": "Main bedroom",
-        "x": 0.84701,
-        "y": 0.42546,
-        "crop": [
-          3122,
-          876,
-          261,
-          86
-        ]
-      },
-      {
-        "label": "Bedroom",
-        "x": 0.15937,
-        "y": 0.51111,
-        "crop": [
-          477,
-          1061,
-          270,
-          86
-        ]
-      },
-      {
-        "label": "Living Room",
-        "x": 0.48151,
-        "y": 0.51458,
-        "crop": [
-          1716,
-          1068,
-          266,
-          87
-        ]
-      },
-      {
-        "label": "Toilet",
-        "x": 0.30742,
-        "y": 0.55509,
-        "crop": [
-          1115,
-          1134,
-          131,
-          130
-        ]
-      },
-      {
-        "label": "Toilet",
-        "x": 0.2401,
-        "y": 0.55903,
-        "crop": [
-          805,
-          1164,
-          234,
-          87
-        ]
-      },
-      {
-        "label": "Toilet",
-        "x": 0.72982,
-        "y": 0.56991,
-        "crop": [
-          2730,
-          1166,
-          145,
-          130
-        ]
-      },
-      {
-        "label": "Storage",
-        "x": 0.66328,
-        "y": 0.56134,
-        "crop": [
-          2421,
-          1169,
-          252,
-          87
-        ]
-      },
-      {
-        "label": "Lobby",
-        "x": 0.52643,
-        "y": 0.60046,
-        "crop": [
-          1898,
-          1254,
-          247,
-          86
-        ]
-      },
-      {
-        "label": "Servant's Rm",
-        "x": 0.6013,
-        "y": 0.63264,
-        "crop": [
-          2183,
-          1323,
-          252,
-          87
-        ]
-      },
-      {
-        "label": "Kitchen",
-        "x": 0.41068,
-        "y": 0.6787,
-        "crop": [
-          1497,
-          1401,
-          160,
-          130
-        ]
-      },
-      {
-        "label": "Toilet",
-        "x": 0.63229,
-        "y": 0.7375,
-        "crop": [
-          2361,
-          1528,
-          134,
-          130
-        ]
-      },
-      {
-        "label": "Dry balcony",
-        "x": 0.4112,
-        "y": 0.77986,
-        "crop": [
-          1497,
-          1620,
-          164,
-          129
-        ]
-      }
+    width: 3840, height: 2160, top: "5.5 BHK East.webp",
+    rooms: [
+      {"label":"Deck","dimensions":"23′ 5″ × 5′ 0″","x":0.52669,"y":0.28056},
+      {"label":"Toilet","dimensions":"6′ 0″ × 11′ 0″","x":0.26237,"y":0.32963},
+      {"label":"Toilet","dimensions":"5′ 0″ × 11′ 5″","x":0.73984,"y":0.34213},
+      {"label":"Balcony","dimensions":"4′ 0″ × 11′ 0″","x":0.07865,"y":0.38912},
+      {"label":"Bedroom","dimensions":"10′ 0″ × 11′ 0″","x":0.66732,"y":0.39259},
+      {"label":"Bedroom","dimensions":"10′ 0″ × 11′ 0″","x":0.35117,"y":0.39676},
+      {"label":"Balcony","dimensions":"4′ 0″ × 11′ 0″","x":0.91719,"y":0.40764},
+      {"label":"Bedroom","dimensions":"14′ 3″ × 11′ 0″","x":0.16523,"y":0.40509},
+      {"label":"Main bedroom","dimensions":"13′ 0″ × 21′ 5″","x":0.84701,"y":0.42546},
+      {"label":"Bedroom","dimensions":"13′ 0″ × 10′ 0″","x":0.15937,"y":0.51111},
+      {"label":"Living Room","dimensions":"23′ 5″ × 16′ 8″","x":0.48151,"y":0.51458},
+      {"label":"Toilet","dimensions":"7′ 4″ × 6′ 0″","x":0.30742,"y":0.55509},
+      {"label":"Toilet","dimensions":"8′ 6″ × 6′ 0″","x":0.2401,"y":0.55903},
+      {"label":"Toilet","dimensions":"11′ 0″ × 6′ 0″","x":0.72982,"y":0.56991},
+      {"label":"Storage","dimensions":"8′ 10″ × 6′ 0″","x":0.66328,"y":0.56134},
+      {"label":"Lobby","dimensions":"10′ 7″ × 4′ 4″","x":0.52643,"y":0.60046},
+      {"label":"Servant's Rm","dimensions":"10′ 0″ × 5′ 7″","x":0.6013,"y":0.63264},
+      {"label":"Kitchen","dimensions":"10′ 0″ × 10′ 5″","x":0.41068,"y":0.6787},
+      {"label":"Toilet","dimensions":"4′ 8″ × 7′ 5″","x":0.63229,"y":0.7375},
+      {"label":"Dry balcony","dimensions":"10′ 0″ × 3′ 3″","x":0.4112,"y":0.77986}
     ]
   },
   "East Duplex Lower.webp": {
-    "width": 3840,
-    "height": 2160,
-    "top": "East Duplex Lower.webp",
-    "rooms": [
-      {
-        "label": "Deck",
-        "x": 0.51055,
-        "y": 0.25347,
-        "crop": [
-          1834,
-          504,
-          253,
-          87
-        ]
-      },
-      {
-        "label": "Toilet",
-        "x": 0.74961,
-        "y": 0.3169,
-        "crop": [
-          2810,
-          619,
-          137,
-          131
-        ]
-      },
-      {
-        "label": "Family Room",
-        "x": 0.25846,
-        "y": 0.33681,
-        "crop": [
-          869,
-          662,
-          247,
-          131
-        ]
-      },
-      {
-        "label": "Bedroom",
-        "x": 0.67135,
-        "y": 0.3912,
-        "crop": [
-          2446,
-          802,
-          264,
-          86
-        ]
-      },
-      {
-        "label": "Bedroom",
-        "x": 0.11979,
-        "y": 0.43843,
-        "crop": [
-          331,
-          904,
-          258,
-          86
-        ]
-      },
-      {
-        "label": "Main bedroom",
-        "x": 0.86719,
-        "y": 0.45926,
-        "crop": [
-          3201,
-          949,
-          258,
-          86
-        ]
-      },
-      {
-        "label": "Living Room I Dining",
-        "x": 0.47747,
-        "y": 0.475,
-        "crop": [
-          1637,
-          982,
-          393,
-          88
-        ]
-      },
-      {
-        "label": "Powder toilet",
-        "x": 0.30911,
-        "y": 0.56227,
-        "crop": [
-          1116,
-          1149,
-          142,
-          131
-        ]
-      },
-      {
-        "label": "Storage",
-        "x": 0.69844,
-        "y": 0.56551,
-        "crop": [
-          2602,
-          1156,
-          160,
-          131
-        ]
-      },
-      {
-        "label": "Toilet",
-        "x": 0.25234,
-        "y": 0.58958,
-        "crop": [
-          893,
-          1208,
-          152,
-          131
-        ]
-      },
-      {
-        "label": "Toilet",
-        "x": 0.79063,
-        "y": 0.58495,
-        "crop": [
-          2909,
-          1220,
-          254,
-          87
-        ]
-      },
-      {
-        "label": "Lobby",
-        "x": 0.51849,
-        "y": 0.625,
-        "crop": [
-          1867,
-          1307,
-          248,
-          86
-        ]
-      },
-      {
-        "label": "Kitchen",
-        "x": 0.60872,
-        "y": 0.69005,
-        "crop": [
-          2258,
-          1425,
-          159,
-          131
-        ]
-      },
-      {
-        "label": "Dry balcony",
-        "x": 0.60938,
-        "y": 0.80417,
-        "crop": [
-          2254,
-          1672,
-          172,
-          130
-        ]
-      }
+    width: 3840, height: 2160, top: "East Duplex Lower.webp",
+    rooms: [
+      {"label":"Deck","dimensions":"23′ 5″ × 5′ 0″","x":0.51055,"y":0.25347},
+      {"label":"Toilet","dimensions":"6′ 0″ × 11′ 0″","x":0.74961,"y":0.3169},
+      {"label":"Family Room","dimensions":"16′ 4″ × 15′ 0″","x":0.25846,"y":0.33681},
+      {"label":"Bedroom","dimensions":"10′ 0″ × 11′ 0″","x":0.67135,"y":0.3912},
+      {"label":"Bedroom","dimensions":"14′ 3″ × 21′ 5″","x":0.11979,"y":0.43843},
+      {"label":"Main bedroom","dimensions":"14′ 3″ × 21′ 5″","x":0.86719,"y":0.45926},
+      {"label":"Living Room / Dining","dimensions":"23′ 9″ × 16′ 8″","x":0.47747,"y":0.475},
+      {"label":"Powder toilet","dimensions":"6′ 0″ × 6′ 0″","x":0.30911,"y":0.56227},
+      {"label":"Storage","dimensions":"6′ 0″ × 6′ 0″","x":0.69844,"y":0.56551},
+      {"label":"Toilet","dimensions":"9′ 10″ × 6′ 0″","x":0.25234,"y":0.58958},
+      {"label":"Toilet","dimensions":"9′ 10″ × 6′ 0″","x":0.79063,"y":0.58495},
+      {"label":"Lobby","dimensions":"10′ 7″ × 4′ 4″","x":0.51849,"y":0.625},
+      {"label":"Kitchen","dimensions":"10′ 0″ × 10′ 5″","x":0.60872,"y":0.69005},
+      {"label":"Dry balcony","dimensions":"10′ 0″ × 3′ 3″","x":0.60938,"y":0.80417}
     ]
   },
   "East Duplex Upper.webp": {
-    "width": 3840,
-    "height": 2160,
-    "top": "East Duplex Upper.webp",
-    "rooms": [
-      {
-        "label": "Toilet",
-        "x": 0.74258,
-        "y": 0.33264,
-        "crop": [
-          2783,
-          653,
-          137,
-          131
-        ]
-      },
-      {
-        "label": "Study",
-        "x": 0.24635,
-        "y": 0.35301,
-        "crop": [
-          880,
-          697,
-          132,
-          131
-        ]
-      },
-      {
-        "label": "Bedroom",
-        "x": 0.65938,
-        "y": 0.38727,
-        "crop": [
-          2400,
-          793,
-          264,
-          87
-        ]
-      },
-      {
-        "label": "Bedroom",
-        "x": 0.14896,
-        "y": 0.43843,
-        "crop": [
-          443,
-          904,
-          258,
-          86
-        ]
-      },
-      {
-        "label": "Main bedroom",
-        "x": 0.83099,
-        "y": 0.45046,
-        "crop": [
-          3062,
-          930,
-          258,
-          86
-        ]
-      },
-      {
-        "label": "Family Room",
-        "x": 0.34818,
-        "y": 0.47106,
-        "crop": [
-          1202,
-          974,
-          270,
-          87
-        ]
-      },
-      {
-        "label": "Toilet",
-        "x": 0.23893,
-        "y": 0.53542,
-        "crop": [
-          799,
-          1113,
-          237,
-          87
-        ]
-      },
-      {
-        "label": "Toilet",
-        "x": 0.32253,
-        "y": 0.54583,
-        "crop": [
-          1170,
-          1114,
-          137,
-          130
-        ]
-      },
-      {
-        "label": "Linen Store",
-        "x": 0.69102,
-        "y": 0.56019,
-        "crop": [
-          2585,
-          1123,
-          137,
-          174
-        ]
-      },
-      {
-        "label": "Toilet",
-        "x": 0.76823,
-        "y": 0.57616,
-        "crop": [
-          2823,
-          1201,
-          254,
-          87
-        ]
-      },
-      {
-        "label": "Library",
-        "x": 0.58958,
-        "y": 0.62986,
-        "crop": [
-          2130,
-          1317,
-          268,
-          87
-        ]
-      }
+    width: 3840, height: 2160, top: "East Duplex Upper.webp",
+    rooms: [
+      {"label":"Toilet","dimensions":"6′ 0″ × 11′ 0″","x":0.74258,"y":0.33264},
+      {"label":"Study","dimensions":"6′ 5″ × 15′ 0″","x":0.24635,"y":0.35301},
+      {"label":"Bedroom","dimensions":"10′ 0″ × 11′ 0″","x":0.65938,"y":0.38727},
+      {"label":"Bedroom","dimensions":"14′ 3″ × 21′ 5″","x":0.14896,"y":0.43843},
+      {"label":"Main bedroom","dimensions":"14′ 3″ × 21′ 5″","x":0.83099,"y":0.45046},
+      {"label":"Family Room","dimensions":"10′ 0″ × 15′ 0″","x":0.34818,"y":0.47106},
+      {"label":"Toilet","dimensions":"9′ 10″ × 6′ 0″","x":0.23893,"y":0.53542},
+      {"label":"Toilet","dimensions":"6′ 0″ × 6′ 0″","x":0.32253,"y":0.54583},
+      {"label":"Linen Store","dimensions":"6′ 0″ × 6′ 0″","x":0.69102,"y":0.56019},
+      {"label":"Toilet","dimensions":"9′ 10″ × 6′ 0″","x":0.76823,"y":0.57616},
+      {"label":"Library","dimensions":"10′ 0″ × 13′ 9″","x":0.58958,"y":0.62986}
     ]
   }
 };

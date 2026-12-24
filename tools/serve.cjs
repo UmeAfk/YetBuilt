@@ -29,11 +29,15 @@ const server = http.createServer(async (req, res) => {
       || (!['index.html','floor-plan.html','gallery.html','admin.html','privacy.html'].includes(relative) && !/^(assets|src)\//.test(relative))) {
       res.writeHead(404); return res.end('Not found');
     }
-    const target = path.resolve(publicRoot,relative);
-    if (!target.startsWith(publicRoot+path.sep)) { res.writeHead(404); return res.end(); }
+    // Read editable pages/scripts/styles directly so refresh sees local edits.
+    // Media still comes from the allowlisted public build, never private files.
+    const servingRoot = relative.startsWith('assets/') ? publicRoot : root;
+    if (!types[path.extname(relative)]) { res.writeHead(404); return res.end(); }
+    const target = path.resolve(servingRoot,relative);
+    if (!target.startsWith(servingRoot+path.sep)) { res.writeHead(404); return res.end(); }
     const canonical = await fs.promises.realpath(target);
     const stat = await fs.promises.stat(canonical);
-    if (!canonical.startsWith(publicRoot+path.sep) || !stat.isFile()) { res.writeHead(404); return res.end(); }
+    if (!canonical.startsWith(servingRoot+path.sep) || !stat.isFile()) { res.writeHead(404); return res.end(); }
     res.writeHead(200,{'Content-Type':types[path.extname(target)]||'application/octet-stream','Content-Length':stat.size});
     if (req.method==='HEAD') return res.end();
     fs.createReadStream(canonical).on('error',()=>res.destroy()).pipe(res);

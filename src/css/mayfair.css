@@ -950,10 +950,11 @@
 .dimension-dot::after { content: ''; position: absolute; inset: 7px; border: 1px solid #fff5d1; border-radius: 50%; animation: room-pulse 2.5s ease-out infinite; animation-delay: inherit; }
 .dimension-dot:hover::before, .dimension-dot[aria-expanded="true"]::before { background: #fff0b8; box-shadow: 0 0 0 6px #e5b24c80, 0 2px 8px #0009; }
 .dimension-dot:focus-visible { outline: 2px solid #fff4d2; outline-offset: 4px; }
-.dimension-tooltip { position: absolute; z-index: 6; padding: 8px; background: #f4eddf; border: 1px solid #ffe9b6; border-radius: 12px; box-shadow: 0 8px 30px #001b2299; overflow: hidden; }
-.dimension-tooltip svg { display: block; width: 100%; height: auto; max-height: 115px; }
-.dimension-callout { position: absolute; z-index: 2; border: 1px solid #e7c47a99; border-radius: 8px; padding: 4px; background: #f2eadb; overflow: hidden; box-shadow: 0 2px 8px #001a2255; }
-.dimension-callout svg { width: 100%; height: 100%; display: block; }
+.dimension-tooltip { position: absolute; z-index: 6; padding: 10px 14px; background: #203c42; color: #f5f6ec; border: 1px solid #e5bb71; border-radius: 10px; box-shadow: 0 8px 24px #001b2277; pointer-events: none; }
+.dimension-annotation { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; text-align: center; line-height: 1.25; }
+.dimension-room-name { font-weight: 650; }
+.dimension-room-size { font-size: .9em; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.dimension-callout { position: absolute; z-index: 2; display: grid; place-items: center; border: 1px solid #e7c47a99; border-radius: 8px; padding: 3px; background: #203c42; color: #f5f6ec; overflow: hidden; box-shadow: 0 2px 8px #001a2255; font-size: clamp(9px, 1vw, 14px); }
 .dimension-leaders { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
 .dimension-leaders path { fill: none; stroke: #f0c97d; stroke-width: 1; stroke-opacity: .85; }
 .dimension-leaders circle { fill: #f8d38d; stroke: #fff1c4; stroke-width: 1; }

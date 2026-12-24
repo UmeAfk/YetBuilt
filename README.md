@@ -33,7 +33,7 @@ npm install
 npm run dev
 ```
 
-Open http://127.0.0.1:4173. The preview serves `dist/`, supports the same extensionless page links as production, applies the deployment security headers, and runs the collection API. Rebuild with `npm run build` after changing site files, then refresh the browser. `npm run preview` starts an already-built site. Local collections use the private, Git-ignored `.local-data/mayfair.sqlite` file. The local server listens only on this computer. Python is not required.
+Open http://127.0.0.1:4173. The local server supports production page links, applies deployment security headers, and runs the collection API. Refresh after editing HTML, JavaScript or CSS. Rebuild with `npm run build` after changing media. `npm run preview` starts the same local server. Local collections use the private, Git-ignored `.local-data/mayfair.sqlite` file. The server listens only on this computer. Python is not required.
 
 Vercel runs `node tools/build.mjs` for the static `dist/` site and deploys `api/curation.js` as a server function. The build copies the three pages plus allowed scripts, styles, fonts, and media. Private database files and environment files are excluded. See [SECURITY.md](SECURITY.md) for deployment security settings.
 
@@ -111,7 +111,7 @@ Every admin API request and Excel export requires server-side authentication. Th
 
 ## Dimension display modes
 
-Set `dimensionDisplayMode` near the top of `src/js/dimension-data.js`, then rebuild/deploy:
+Set `dimensionDisplayMode` near the top of `src/js/dimension-data.js` and refresh the local site. Rebuild and deploy for production.
 
 ```js
 const dimensionDisplayMode = 2;
@@ -121,6 +121,6 @@ const dimensionDisplayMode = 2;
 - `2`: clean top view with pulsing dots; hover, keyboard-focus or tap a dot to reveal its room dimensions. Escape dismisses a label. This is the current default.
 - `3`: clean top view with all room annotations outside the image, connected by leader lines.
 
-All 16 supplied dimension sheets, including room-layout variations, have corresponding clean top views and annotation bounds. Dimension labels are rendered directly from bounded regions of the original sheets to retain the exact supplied values and punctuation; they are not guessed from areas or OCR. The shared module is `src/js/dimension-viewer.js`. Navigation continues to pair each cutsection and dimensions view. The floor-level/unit layout selector and these three display modes are independent settings.
+All 16 supplied dimension sheets, including room-layout variations, have corresponding clean top views and room positions. Text labels use measurements transcribed from the supplied sheets in `src/js/dimension-data.js`. The shared viewer is `src/js/dimension-viewer.js`. Navigation continues to pair each cutsection and dimensions view. The floor-level/unit layout selector and these three display modes are independent settings.
 
 On phones, tapping the drawing away from a dot opens an enlarged interactive view. Dot tooltips support touch and keyboard, and pulse animations stop under reduced-motion settings. North remains visible for dimension sheets and hidden for cutsections. Top views use pixel-verified lossless WebP; local source PNGs are preserved but ignored by Git and excluded from the public build.
