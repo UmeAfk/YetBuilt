@@ -151,6 +151,7 @@ function navigateToFloor(level, useDuplex = duplexMode) {
     document.title = 'Floor ' + floor + ' plan · Mayfair';
     populateFloorOptions();
     renderPlan();
+    MayfairCuration.recordVisit();
   }, true);
 }
 floorSelect.addEventListener('change', () => navigateToFloor(Number(floorSelect.value)));
@@ -336,7 +337,10 @@ function renderPlan() {
     const value = document.createElement('span');
     value.className = 'home-area';
     value.title = isEastDuplex ? 'Combined duplex total area for both levels' : 'Total carpet area';
-    areaList.append(row);
+    const residenceRow = document.createElement('div');
+    residenceRow.className = 'unit-collection-row';
+    residenceRow.append(row, MayfairCuration.createSaveButton(unitNumber, unitLabel));
+    areaList.append(residenceRow);
 
     const points = planAreaOverrides[floor]?.[area] ?? ((floor === 20 && floor20Areas[area]) || planAreas[area]);
     const group = document.createElementNS(svgNamespace, 'g');

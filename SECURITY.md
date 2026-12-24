@@ -1,21 +1,21 @@
 # Security and deployment
 
-This is a public static viewer. It has no account database, passwords, application API endpoints, or data-entry forms. Its HTML forms only close dialogs. Authentication and password hashing are therefore not part of this application. Do not add a JavaScript password gate: public images would remain accessible. If private access is needed later, enforce it at the host or backend for every page and asset.
+This viewer has public static images and a server-side collection API. The name/mobile popup creates a browser shortlist; it does not verify phone ownership or make images private. Its HttpOnly, SameSite cookie is an opaque random session token; only a SHA-256 token hash is stored in the database. Sessions expire after 90 days. Never expose submitted phone numbers or all visitor records through a public API.
 
 ## Protections included
 
-- Vercel deploys only the generated `dist/` public directory. The build uses an extension allowlist and rejects symlinks. It excludes repository metadata, tools, environment files, keys, and `source/` documents.
+- Vercel deploys the generated `dist/` public directory plus the `api/curation.js` function and its server dependencies. The static build uses an extension allowlist and rejects symlinks. It excludes repository metadata, tools, environment files, keys, local database files, and `source/` documents.
 - `.env` variants and private key files are ignored by Git and deployment uploads. Ignore rules do not remove previously committed secrets. If a real secret is ever committed, revoke/rotate it and remove it from history as appropriate.
 - No credentials should be placed in HTML, JavaScript, CSS, URLs, or images. Moving a secret into a frontend environment variable does not hide it; any future service credential belongs on a server or in the hosting secret store.
 - URL inputs are reduced to known floors, residence modes, areas, lighting modes, and measurement units. UI text uses `textContent`; HTML injection APIs and inline script handlers are not used.
 - The response policy permits only local scripts/styles/media/fonts, blocks plugins and unwanted framing, and allows the immersive frame only from `https://tour.panoee.net`. Sensor access is limited to the viewer and that tour origin; camera, microphone, geolocation, payment, and USB access are disabled.
 - The immersive iframe is unloaded on close. Its provider is an external service and controls its own application and network requests.
-- No permissive CORS headers are set. There is no cross-origin application API to expose. CORS does not make public static assets private.
+- No permissive CORS headers are set. Collection mutations require a matching Origin, JSON requests, a size limit, and a valid session for favourite changes. Database queries use bound parameters. No phone or connection secret is included in the client profile. CORS does not make public static assets private.
 - HTTPS deployments receive HSTS. The HTTP loopback preview deliberately omits HSTS.
 
 ## Production rate limiting
 
-The local preview enforces 240 requests per minute and accepts only read requests. **This local limit does not configure production rate limiting.** Vercel static traffic is served by its CDN, so production abuse controls must run at the edge.
+The Node local preview supports the same collection API as production. The API has a basic registration throttle per server instance; this is not a distributed rate limiter. Vercel static traffic is served by its CDN, so production abuse controls must run at the edge. The older standalone Python static preview does not support collections; use `npm run dev`.
 
 In the deployed project's Vercel dashboard, open Firewall and create an IP-based rate-limit rule for the viewer. Start in logging mode and choose the threshold from real traffic: each page needs multiple image, font, CSS, and JS requests, and visitors may share a public IP. Then enable enforcement after checking legitimate floor browsing and the immersive tour. Availability and pricing depend on the project's plan. No live hosting configuration is changed by this repository update.
 

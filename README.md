@@ -26,16 +26,30 @@ source/                                     Original hero reference, excluded fr
 
 ## Local preview
 
-With Node.js and Python installed, run:
+With Node.js 24 installed, run:
 
 ```sh
-npm run build
-npm run preview
+npm install
+npm run dev
 ```
 
-Open http://127.0.0.1:4173. The preview serves `dist/`, supports the same extensionless page links as production, applies the deployment security headers, and limits local requests to 240 per minute. Rebuild after changing site files, then refresh the browser. The project has no npm dependencies.
+Open http://127.0.0.1:4173. The preview serves `dist/`, supports the same extensionless page links as production, applies the deployment security headers, and runs the collection API. Rebuild with `npm run build` after changing site files, then refresh the browser. `npm run preview` starts an already-built site. Local collections use the private, Git-ignored `.local-data/mayfair.sqlite` file. The local server listens only on this computer. Python is not required.
 
-Vercel runs `node tools/build.mjs` and deploys only `dist/`. The build copies the three pages plus allowed scripts, styles, fonts, and media. Repository files, tools, environment files, and original `source/` documents are excluded. See [SECURITY.md](SECURITY.md) for deployment security settings.
+Vercel runs `node tools/build.mjs` for the static `dist/` site and deploys `api/curation.js` as a server function. The build copies the three pages plus allowed scripts, styles, fonts, and media. Private database files and environment files are excluded. See [SECURITY.md](SECURITY.md) for deployment security settings.
+
+## Collections and visitor details
+
+Before opening a floor plan, visitors see “Curate your Mayfair”, with name and mobile fields, a data-use agreement, and a separate optional callback choice. Heart buttons save available homes to their collection. A private HttpOnly cookie remembers the browser for 90 days. This is a browser shortlist, not phone verification or cross-device account access. “Your collection” lets visitors review saved homes or delete their contact details, favourites and visit records.
+
+Live storage uses the free Neon PostgreSQL resource `mayfair-collections`, connected to the Vercel project. `DATABASE_URL` is a server-side Vercel environment variable; never put it in frontend code or commit it. Tables initialise on first API use. Local development uses SQLite unless a `DATABASE_URL` is explicitly supplied through the environment or an ignored `.env.local` file.
+
+The database tables are `mayfair_visitors` (name, phone, callback choice, consent version/time and initial context), `mayfair_favourites` (saved units), and `mayfair_visits` (plan visits and context). Context includes browser user agent, language, timezone, screen size, visit time, selected floor/unit and approximate city/region/country from Vercel. Exact location is not requested. Raw IP addresses are not stored in these tables. Visitors receive their own name and favourite unit numbers, never a list of contacts. Review/export records in the Neon SQL editor through Vercel → Storage → mayfair-collections; database credentials stay private.
+
+Registration has a basic per-instance throttle. Configure an edge rate-limit rule for `/api/curation` in Vercel Firewall for stronger protection against distributed submissions. Contact collection is consented and callback requests are separate; honour that choice when using the records.
+
+## Changing the immersive tour
+
+Edit `mayfairInteriorTour` at the top of `src/js/plan-data.js`. If the replacement uses a different provider/origin, update `frame-src` and the sensor/fullscreen origins in `vercel.json` too. Rebuild and deploy after changing it.
 
 ## Duplex plan
 
@@ -61,7 +75,7 @@ The latest annotated schedules are stored in `unitMeasurements` by primary unit 
 
 Plan directions share the same colors in the outline and unit list: west/left brown, north/top gold, east/right orange, and south/bottom tan. Fills use 20% opacity and disappear on reveal so furnished images retain their original colors.
 
-Cutsection and dimensions galleries show each residence's north direction from `unitDrawings.north`, including every variation and enlarged mobile image. Interior images hide the marker. Every supplied unit gallery has an assigned north direction.
+Dimensions sheets show each residence's north direction from `unitDrawings.north`, including every variation and enlarged mobile dimensions image. Cutsections and interior images hide the marker. The floor-plan compass remains visible.
 
 Unit numbers follow the supplied annotated architectural drawings via `planUnitNumbers` and `planOwnerUnits`. Joined residences use slash notation, such as `1001/02` and `2006/07`. The duplex is labeled `2203/04/2303` on Floor 22 and `2303` on its upper level. Owner residences have individual `(Owner)` labels on the drawing without interactive hotspots. Unit labels appear outside the drawing with desktop leader lines. The details panel and galleries use the same names for available residences.
 

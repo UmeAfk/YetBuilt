@@ -110,6 +110,11 @@ function canTilt() {
     && !mobileGalleryLayout.matches && !hero.hidden;
 }
 
+function showsDimensionNorth() {
+  return Boolean(northBearing && category === 'cutsection'
+    && collections.cutsection[activeIndex][0].startsWith('assets/dimensions/'));
+}
+
 function setTilt(yaw = 0, pitch = 0) {
   hero.style.setProperty('--cutsection-yaw', Math.max(-12, Math.min(12, yaw)) + 'deg');
   hero.style.setProperty('--cutsection-pitch', Math.max(-8, Math.min(8, pitch)) + 'deg');
@@ -253,7 +258,7 @@ function showPhoto(index) {
   activeIndex = index;
   hero.hidden = false;
   imageError.hidden = true;
-  northIndicator.toggleAttribute('hidden', category !== 'cutsection' || !northBearing);
+  northIndicator.toggleAttribute('hidden', !showsDimensionNorth());
   hero.classList.toggle('is-tiltable', canTilt());
   motionHint.hidden = !canTilt();
   hero.tabIndex = canTilt() || mobileGalleryLayout.matches ? 0 : -1;
@@ -338,7 +343,7 @@ function showCollection(nextCategory) {
 hero.addEventListener('load', () => {
   hero.hidden = false;
   imageError.hidden = true;
-  northIndicator.toggleAttribute('hidden', category !== 'cutsection' || !northBearing);
+  northIndicator.toggleAttribute('hidden', !showsDimensionNorth());
   syncOrientation();
   if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
     hero.getAnimations().forEach(animation => animation.cancel());

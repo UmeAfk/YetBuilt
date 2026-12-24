@@ -849,3 +849,55 @@
   .plan-page .plan-unit-label text { font-size: 70px; font-weight: 600; paint-order: stroke; stroke: #17343b; stroke-width: 8px; stroke-linejoin: round; }
   .plan-page .plan-unit-prefix { display: none; }
 }
+
+/* A quiet, personal entry into the residence collection. */
+.curation-locked .stage, .curation-locked .site-fullscreen { visibility: hidden; }
+.curation-dialog {
+  width: min(480px, calc(100vw - 28px)); max-height: calc(100svh - 28px);
+  margin: auto; padding: clamp(24px, 4vw, 36px); overflow-y: auto;
+  border: 1px solid #c8dfda66; border-radius: 28px; color: #f3faf7;
+  background: radial-gradient(ellipse at 0 0, #66838370, transparent 65%), #203e45;
+  box-shadow: 0 24px 90px #061c2766;
+}
+.curation-dialog[open] { animation: collection-arrive .45s cubic-bezier(.2,.8,.2,1) both; }
+.curation-dialog::backdrop { background: #102d3966; backdrop-filter: blur(12px); }
+.curation-close { position: absolute; top: 16px; right: 16px; width: 34px; height: 34px; border: 1px solid #ffffff40; border-radius: 50%; background: #ffffff09; color: inherit; font-size: 24px; cursor: pointer; }
+.curation-eyebrow { margin: 4px 26px 16px 0; font-size: 10px; letter-spacing: .18em; color: #d8c99f; }
+.curation-dialog h2 { margin: 0 24px 12px 0; font-size: clamp(27px, 5vw, 34px); font-weight: 550; letter-spacing: -.04em; line-height: 1.15; }
+.curation-copy { margin: 0 0 22px; color: #d4e2e1; font-size: 14px; line-height: 1.65; }
+.curation-form { display: grid; gap: 15px; }
+.curation-field { display: grid; gap: 8px; font-size: 13px; color: #e4eeea; }
+.curation-field input { width: 100%; min-width: 0; min-height: 46px; padding: 10px 14px; border: 1px solid #b3ceca66; border-radius: 12px; background: #102e3655; color: #fff; font: inherit; font-size: 16px; }
+.curation-field input::placeholder { color: #adc3c4; }
+.curation-dialog :is(input,button,a,summary):focus-visible, .unit-save:focus-visible, .collection-launch:focus-visible { outline: 2px solid #efc56d; outline-offset: 4px; }
+.curation-privacy { font-size: 12px; line-height: 1.65; color: #c2d3d1; }
+.curation-privacy summary { cursor: pointer; color: #edf4ef; }
+.curation-privacy p { margin: 10px 0 0; }
+.curation-check { display: flex; align-items: flex-start; gap: 10px; font-size: 12px; line-height: 1.55; color: #cfddda; cursor: pointer; }
+.curation-check input { flex: 0 0 17px; width: 17px; height: 17px; margin-top: 2px; accent-color: #d6e8dc; }
+.curation-error { min-height: 0; margin: 0; font-size: 13px; line-height: 1.5; color: #ffe1b0; }
+.curation-error:empty { display: none; }
+.curation-submit { width: 100%; min-height: 48px; border: 1px solid #e5f3ea; border-radius: 24px; background: #e6f3e9; color: #183a3d; font-size: 14px; font-weight: 600; cursor: pointer; }
+.curation-submit:disabled { opacity: .65; cursor: wait; }
+.curation-footnote { margin: 0; text-align: center; color: #afc6c4; font-size: 11px; }
+.collection-launch { display: block; min-height: 40px; margin: 12px auto 0; padding: 8px 15px; border: 1px solid #b5d0ca55; border-radius: 24px; background: #1b3a4270; color: #e8f1ec; font-size: 12px; cursor: pointer; }
+.mayfair > .collection-launch { position: absolute; bottom: 20px; left: var(--gutter); z-index: 2; margin: 0; }
+.unit-collection-row { display: flex; align-items: center; gap: 4px; min-width: 0; }
+.unit-collection-row .unit-option { flex: 1; min-width: 0; }
+.unit-save { flex: 0 0 36px; width: 36px; height: 42px; border: 0; border-radius: 18px; background: transparent; color: #d6e6df; font-size: 25px; cursor: pointer; }
+.unit-save:hover { background: #ffffff0d; }
+.unit-save[aria-pressed="true"] { color: #efc56d; }
+.unit-save:disabled { opacity: .5; cursor: wait; }
+.gallery-console #inspector > .unit-save { display: block; margin: 8px auto 0; }
+.curation-saved { display: grid; gap: 8px; margin: 20px 0; }
+.curation-saved-row { display: flex; align-items: center; justify-content: space-between; padding: 7px 10px 7px 14px; border: 1px solid #ffffff29; border-radius: 12px; }
+.curation-saved-row a { padding-block: 10px; color: #f0f6ee; text-decoration: none; font-size: 13px; }
+.curation-empty { color: #c7d9d5; font-size: 14px; line-height: 1.7; }
+.curation-delete { display: block; margin: 24px auto 0; border: 0; padding: 10px; background: transparent; color: #c8d9d6; text-decoration: underline; text-underline-offset: 4px; font-size: 12px; cursor: pointer; }
+@keyframes collection-arrive { from { opacity: 0; transform: translateY(20px) scale(.97); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .curation-dialog[open] { animation: none; } }
+@media (max-width: 760px), (max-aspect-ratio: 6/5), (max-height: 500px) and (max-width: 1000px) {
+  .mayfair > .collection-launch { position: relative; grid-area: 5 / 1; justify-self: center; left: auto; bottom: auto; margin: 0 0 20px; }
+  .unit-collection-row { gap: 0; }
+  .unit-collection-row .unit-save { flex-basis: 30px; width: 30px; }
+}

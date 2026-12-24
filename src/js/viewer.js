@@ -310,6 +310,7 @@ for (let index = 0; index < slabEdges.length - 1; index++) {
   controls.append(button);
   floors.push({floor, region, button});
 }
+controls.replaceChildren(...floors.slice().sort((a, b) => a.floor - b.floor).map(({button}) => button));
 
 // Unit 2207 spans the left bays of the front façade between the Floor 22 slab edges.
 const combinedRegion = addSvg(map, 'path', {
@@ -372,6 +373,7 @@ homeTypeButtons.forEach(button => button.addEventListener('click', () => {
 let planNavigationRequest = 0;
 async function openPlan() {
   if (planButton.disabled) return;
+  if (!await MayfairCuration.requireProfile()) return;
   const request = ++planNavigationRequest;
   const targetFloor = homeType === 'duplex' ? 22 : selectedFloor, targetType = homeType;
   planButton.setAttribute('aria-busy', 'true');
