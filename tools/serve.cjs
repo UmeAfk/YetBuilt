@@ -24,9 +24,9 @@ const server = http.createServer(async (req, res) => {
     if (pathname === '/api/admin') return await admin(req,res);
     if (!['GET','HEAD'].includes(req.method)) { res.writeHead(405,{Allow:'GET, HEAD'}); return res.end(); }
     let relative = pathname.slice(1) || 'index.html';
-    if (relative === 'floor-plan' || relative === 'gallery' || relative === 'admin') relative += '.html';
+    if (relative === 'floor-plan' || relative === 'gallery' || relative === 'admin' || relative === 'privacy') relative += '.html';
     if (relative.split('/').some(part=>part.startsWith('.') || part==='') || relative.includes('\\') || relative.includes('\0')
-      || (!['index.html','floor-plan.html','gallery.html','admin.html'].includes(relative) && !/^(assets|src)\//.test(relative))) {
+      || (!['index.html','floor-plan.html','gallery.html','admin.html','privacy.html'].includes(relative) && !/^(assets|src)\//.test(relative))) {
       res.writeHead(404); return res.end('Not found');
     }
     const target = path.resolve(publicRoot,relative);

@@ -155,15 +155,11 @@ window.MayfairCuration = (() => {
       }
       form.append(field);
     }
-    const privacy = make('details', 'curation-privacy');
-    privacy.id = 'curation-privacy';
-    privacy.append(make('summary', '', 'How your details are used'));
-    privacy.append(make('p', '', 'We store your name, mobile number, saved homes, plan visits, click counts and active time on the site, plus browser/device information, language, time zone, visit time and approximate city/country supplied by our host. This helps personalise your favourites and understand interest in Mayfair. We do not request your precise location. A cookie remembers your favourites for 90 days on this browser.'));
-    privacy.append(make('p', '', 'Contact details are not verified and this is not a secure account: anyone using this browser can see its saved homes. You can delete your favourites and submitted details from “Favourites”. Saving favourites does not request a callback.'));
     const error = make('p', 'curation-error'); error.id = 'curation-error'; error.setAttribute('role','status');
     const submit = make('button', 'primary curation-submit', 'Explore & save favourites'); submit.type = 'submit';
-    const notice = make('p', 'curation-notice', 'By continuing, you agree to saving your name, mobile number, favourites, click counts, active time and visit/device information, including approximate city/country, for your favourites and visitor insights.');
-    form.append(error, submit, notice, privacy);
+    const privacy = make('a', 'curation-privacy-link', 'Privacy');
+    privacy.href = 'privacy'; privacy.target = '_blank'; privacy.rel = 'noopener';
+    form.append(error, submit, privacy);
     form.addEventListener('submit', async event => {
       event.preventDefault(); if (submitting) return;
       const data = new FormData(form);
