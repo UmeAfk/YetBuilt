@@ -28,7 +28,7 @@
   padding: 0;
   overflow: hidden;
 }
-.site-focus-mode .stage :is(.console, .tower-light, .tower-credit, .project-title) { display: none; }
+.site-focus-mode .stage :is(.console, .tower-light, .tower-credit, .project-title, .collection-launch) { display: none; }
 .site-focus-mode .stage .visual { position: absolute; inset: 0; width: 100%; height: 100%; min-height: 0; aspect-ratio: auto; }
 .site-focus-mode .plan-page .plan-paper { position: absolute; inset: 0; margin: 0; padding: 16px; }
 .site-focus-mode #plan-image { width: 100%; height: 100%; aspect-ratio: auto; }
@@ -887,8 +887,10 @@
 .curation-submit { width: 100%; min-height: 48px; border: 1px solid #e5f3ea; border-radius: 24px; background: #e6f3e9; color: #183a3d; font-size: 14px; font-weight: 600; cursor: pointer; }
 .curation-submit:disabled { opacity: .65; cursor: wait; }
 .curation-footnote { margin: 0; text-align: center; color: #afc6c4; font-size: 11px; }
-.collection-launch { display: block; min-height: 40px; margin: 12px auto 0; padding: 8px 15px; border: 1px solid #b5d0ca55; border-radius: 24px; background: #1b3a4270; color: #e8f1ec; font-size: 12px; cursor: pointer; }
-.mayfair > .collection-launch { position: absolute; bottom: 20px; left: max(72px, var(--gutter)); z-index: 2; margin: 0; }
+.collection-launch { display: grid; place-items: center; width: 44px; height: 44px; margin: 12px auto 0; padding: 0; border: 1px solid #b5d0ca55; border-radius: 50%; background-color: #18363bd9; color: #fff; cursor: pointer; }
+.collection-launch svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.collection-launch:hover { background-color: #38585e; }
+.mayfair > .collection-launch { position: fixed; bottom: max(12px, env(safe-area-inset-bottom)); left: calc(max(12px, env(safe-area-inset-left)) + 56px); z-index: 2; margin: 0; }
 .unit-collection-row { display: flex; align-items: center; gap: 4px; min-width: 0; }
 .unit-collection-row .unit-option { flex: 1; min-width: 0; }
 .unit-save { flex: 0 0 36px; width: 36px; height: 42px; border: 0; border-radius: 18px; background: transparent; color: #d6e6df; font-size: 25px; cursor: pointer; }

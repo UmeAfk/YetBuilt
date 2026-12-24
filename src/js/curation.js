@@ -261,7 +261,13 @@ window.MayfairCuration = (() => {
   }
 
   document.addEventListener('DOMContentLoaded',async()=>{
-    const button = make('button','collection-launch','♡ Your collection'); button.type = 'button';
+    const button = make('button','collection-launch glass'); button.type = 'button';
+    button.setAttribute('aria-label','Your collection'); button.title = 'Your collection';
+    const heart = document.createElementNS('http://www.w3.org/2000/svg','svg');
+    heart.setAttribute('viewBox','0 0 24 24'); heart.setAttribute('aria-hidden','true');
+    const outline = document.createElementNS('http://www.w3.org/2000/svg','path');
+    outline.setAttribute('d','M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21l8.8-8.6a5.5 5.5 0 0 0 0-7.8Z');
+    heart.append(outline); button.append(heart);
     button.addEventListener('click',async()=>{
       if (!await requireProfile()) return;
       renderCollection(); if (!dialog.open) dialog.showModal();
