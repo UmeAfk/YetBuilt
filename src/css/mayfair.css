@@ -15,6 +15,7 @@
 }
 .site-fullscreen svg { width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
 .site-fullscreen:hover { background-color: #38585e; }
+.site-fullscreen[data-view="tower"] { left: max(12px, env(safe-area-inset-left)); right: auto; }
 .site-focus-mode { overflow: hidden; }
 .site-focus-mode .stage {
   position: fixed;
@@ -33,7 +34,7 @@
 .site-focus-mode #plan-image { width: 100%; height: 100%; aspect-ratio: auto; }
 .site-focus-mode .gallery-page .is-cutsection .photo { width: 100%; padding: 16px 16px 70px; }
 @media (max-width: 760px), (max-aspect-ratio: 6/5), (max-height: 500px) and (max-width: 1000px) {
-  .site-fullscreen[data-view="tower"] { top: max(12px, env(safe-area-inset-top)); bottom: auto; }
+  .site-fullscreen[data-view="tower"] { top: max(12px, env(safe-area-inset-top)); bottom: auto; left: auto; right: max(12px, env(safe-area-inset-right)); }
   .site-focus-mode .site-fullscreen[data-view="tower"] { top: auto; bottom: max(12px, env(safe-area-inset-bottom)); }
 }
 .mayfair .tower-controls { position: absolute; z-index: 2; right: var(--gutter); top: 50%; width: var(--tower-panel-width); transform: translateY(-50%); }
@@ -153,7 +154,7 @@
 .tower-credit {
   position: absolute;
   z-index: 1;
-  right: max(72px, var(--gutter));
+  right: max(20px, var(--gutter));
   bottom: max(16px, env(safe-area-inset-bottom));
   color: #fff;
   font-size: 14px;
@@ -163,11 +164,11 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 6px;
-  font-size: 12px;
+  gap: 4px;
+  font-size: 11px;
   line-height: 1.4;
 }
-.developer-credit img { display: block; width: 160px; height: auto; }
+.developer-credit img { display: block; width: 132px; height: auto; }
 .mayfair-intro {
   position: fixed;
   inset: 0;
@@ -769,7 +770,7 @@
   .stage .glass { backdrop-filter: none; -webkit-backdrop-filter: none; }
   .stage .console { overflow: visible; overscroll-behavior: auto; background: linear-gradient(135deg, #38565f, #203e46); }
   .mayfair.stage { min-height: 100svh; }
-  .tower-credit { justify-self: center; width: 100%; margin: 4px 0 max(20px, env(safe-area-inset-bottom)); padding-inline: 12px; text-align: center; font-size: 13px; }
+  .tower-credit { justify-self: center; width: 100%; margin: 4px 0 max(20px, env(safe-area-inset-bottom)); padding-inline: 12px; text-align: center; font-size: 11px; }
 
   :root:not(.site-focus-mode) .plan-page.stage {
     grid-template-columns: minmax(0, 1fr);
@@ -881,7 +882,7 @@
 .curation-submit:disabled { opacity: .65; cursor: wait; }
 .curation-footnote { margin: 0; text-align: center; color: #afc6c4; font-size: 11px; }
 .collection-launch { display: block; min-height: 40px; margin: 12px auto 0; padding: 8px 15px; border: 1px solid #b5d0ca55; border-radius: 24px; background: #1b3a4270; color: #e8f1ec; font-size: 12px; cursor: pointer; }
-.mayfair > .collection-launch { position: absolute; bottom: 20px; left: var(--gutter); z-index: 2; margin: 0; }
+.mayfair > .collection-launch { position: absolute; bottom: 20px; left: max(72px, var(--gutter)); z-index: 2; margin: 0; }
 .unit-collection-row { display: flex; align-items: center; gap: 4px; min-width: 0; }
 .unit-collection-row .unit-option { flex: 1; min-width: 0; }
 .unit-save { flex: 0 0 36px; width: 36px; height: 42px; border: 0; border-radius: 18px; background: transparent; color: #d6e6df; font-size: 25px; cursor: pointer; }
