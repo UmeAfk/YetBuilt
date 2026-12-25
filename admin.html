@@ -19,12 +19,17 @@
       <button class="primary" type="submit">Sign in</button>
       <p id="login-error" role="status"></p>
     </form>
-    <details><summary>Forgot password? <u>Contact us</u></summary>
-      <a href="mailto:rushikeshingale2001@gmail.com">rushikeshingale2001@gmail.com</a>
-      <a href="tel:+917559160271">7559160271</a>
-    </details>
+    <p class="help">Forgot password? <button id="contact" class="link">Contact us</button></p>
   </div>
 </section>
+<dialog id="support" class="card" aria-labelledby="support-title">
+  <div class="row"><h2 id="support-title">Contact us</h2><button class="icon" id="close-support" aria-label="Close">×</button></div>
+  <div class="contact-row"><div><small>Email us</small><a href="mailto:rushikeshingale2001@gmail.com">rushikeshingale2001@gmail.com</a></div>
+    <button class="icon copy" aria-label="Copy email address" title="Copy email"><svg viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="3"/><path d="M15 5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2"/></svg></button></div>
+  <div class="contact-row"><div><small>Call us</small><a href="tel:+917559160271">7559160271</a></div>
+    <button class="icon copy" aria-label="Copy phone number" title="Copy number"><svg viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="3"/><path d="M15 5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2"/></svg></button></div>
+  <output id="copy-status" class="mint"></output>
+</dialog>
 <div id="dashboard" hidden>
   <nav aria-label="Administration">
     <a href="/" title="View website" aria-label="View website" class="monogram">M</a>
@@ -36,7 +41,13 @@
   </nav>
   <main>
     <header><div><small>METROPOLITAN MAYFAIR</small><h1 id="title">Overview</h1></div>
-      <div class="actions"><button id="refresh">Refresh</button><button class="primary" id="export">Export Excel</button></div>
+      <div class="actions">
+        <button class="icon" id="refresh" title="Refresh" aria-label="Refresh"><svg viewBox="0 0 24 24"><path d="M20 10a8.5 8.5 0 1 0-.8 6M20 4v6h-6"/></svg></button>
+        <div id="downloads">
+          <button class="primary icon" id="export" title="Download" aria-label="Download" aria-expanded="false" aria-controls="formats"><svg viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg></button>
+          <div id="formats" hidden><button data-format="pdf">Download PDF</button><button data-format="xlsx">Download Excel</button></div>
+        </div>
+      </div>
     </header>
     <p id="status" role="status"></p>
     <section id="home"></section>

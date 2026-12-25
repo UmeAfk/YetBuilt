@@ -57,50 +57,90 @@
     }
     return panel;
   }
+  let chartObserver;
+  let range = 7, metric = 'visitors';
   function chart(rows) {
     const lookup = new Map(rows.map(r=>[r.day,r]));
-    const today = Date.now();
-    const days = Array.from({length:365},(_,i)=>{
-      const day = new Date(today-(364-i)*86400000).toISOString().slice(0,10);
-      return lookup.get(day) || {day};
-    });
-    const select = el('select'), output = el('output',null,'gold'), slider = el('input');
     const labels = {visitors:'Visitors',clicks:'Clicks',views:'Tracked views',seconds:'Active time'};
+    const select = el('select'), period = el('select'), output = el('output',null,'gold');
     select.setAttribute('aria-label','Chart metric');
+    period.setAttribute('aria-label','Date range');
     for (const [key,label] of Object.entries(labels)) select.add(new Option(label,key));
-    slider.type='range'; slider.id='day'; slider.min=0; slider.max=364; slider.value=364;
-    slider.setAttribute('aria-label','Inspect day');
+    for (const n of [7,30,90,365]) period.add(new Option('Last '+n+' days',n));
+    select.value=metric;
+    period.value=range;
     function svg(tag,attrs) {
-      const node = document.createElementNS('http://www.w3.org/2000/svg',tag);
+      const node=document.createElementNS('http://www.w3.org/2000/svg',tag);
       for (const [key,value] of Object.entries(attrs)) node.setAttribute(key,value);
       return node;
     }
-    const graph = svg('svg',{class:'chart',viewBox:'0 0 1000 200',preserveAspectRatio:'none','aria-hidden':'true'});
-    const x = i => i*1000/364;
+    const graph=svg('svg',{class:'chart',role:'slider',tabindex:0,'aria-valuemin':1});
+    let selected=range-1;
     function draw() {
-      const values = days.map(day=>Number(day[select.value]||0));
-      const max = Math.max(1,...values);
-      const y = i => 194-188*values[i]/max;
-      const marker = svg('circle',{r:5});
-      graph.replaceChildren(...[6,53,100,147,194].map(h=>svg('line',{x1:0,x2:1000,y1:h,y2:h})),
-        svg('path',{pathLength:1,d:'M'+values.map((_,i)=>x(i)+' '+y(i)).join(' L')}),marker);
-      slider.oninput = () => {
-        const i = Number(slider.value);
-        marker.setAttribute('cx',x(i)); marker.setAttribute('cy',y(i));
-        output.textContent = join(days[i].day,select.value==='seconds'?duration(values[i]):number(values[i])+' '+labels[select.value].toLowerCase());
-        slider.setAttribute('aria-valuetext',output.textContent);
+      const {width:w,height:h}=graph.getBoundingClientRect();
+      if (!w || !h) return;
+      const today=Date.now();
+      const days=Array.from({length:range},(_,i)=>new Date(today-(range-1-i)*86400000).toISOString().slice(0,10));
+      const values=days.map(day=>Number(lookup.get(day)?.[metric]||0));
+      const bars=range<=30, left=58, bottom=h-32, right=w-24, height=bottom-18;
+      const step=(right-left)/(bars?range:range-1);
+      const max=Math.max(1,...values), ticks=Math.min(4,max), interval=Math.ceil(max/ticks);
+      const x=i=>left+step*(i+(bars ? 0.5 : 0));
+      const y=value=>bottom-height*value/(interval*ticks);
+      const format=value=>metric==='seconds'?duration(value):number(value);
+      const date=(i,year=false)=>new Date(days[i]).toLocaleDateString('en-GB',
+        {timeZone:'UTC',day:'numeric',month:'short',year:year?'numeric':undefined});
+      graph.replaceChildren();
+      graph.setAttribute('aria-label',labels[metric]+' by day');
+      graph.setAttribute('aria-valuemax',range);
+      function label(text,x,y,anchor) {
+        const node=svg('text',{x,y,'text-anchor':anchor});
+        node.textContent=text;
+        graph.append(node);
+      }
+      for(let i=0;i<=ticks;i++){
+        const v=interval*i;
+        graph.append(svg('line',{x1:left,x2:right,y1:y(v),y2:y(v)}));
+        label(format(v),left-9,y(v)+4,'end');
+      }
+      const count=Math.min(range,Math.max(2,Math.floor((right-left)/68)));
+      for(let i=0;i<count;i++){
+        const k=Math.round(i*(range-1)/(count-1));
+        label(date(k),x(k),bottom+22,'middle');
+      }
+      const series=svg('g',{class:'series'});
+      if (bars) {
+        const width=Math.min(58,step*.64);
+        values.forEach((v,i)=>series.append(svg('rect',{class:'bar',x:x(i)-width/2,y:y(v),width,height:bottom-y(v),rx:Math.min(width/4,6)})));
+      } else {
+        const path='M'+values.map((v,i)=>x(i)+' '+y(v)).join(' L');
+        series.append(svg('path',{d:path+' V'+bottom+' H'+left+' Z',fill:'#a2ebd01a'}),svg('path',{class:'trend',d:path}));
+      }
+      const guide=svg('line',{class:'guide',y1:18,y2:bottom}), point=svg('circle',{r:5});
+      graph.append(series,guide,point);
+      function inspect(index) {
+        selected=Math.min(range-1,Math.max(0,index));
+        const v=values[selected];
+        guide.setAttribute('x1',x(selected));guide.setAttribute('x2',x(selected));
+        point.setAttribute('cx',x(selected));point.setAttribute('cy',y(v));
+        if (bars) Array.from(series.children).forEach((bar,i)=>bar.classList.toggle('selected',i===selected));
+        output.textContent=join(date(selected,true),labels[metric]+' '+format(v));
+        graph.setAttribute('aria-valuenow',selected+1);
+        graph.setAttribute('aria-valuetext',output.textContent);
+      }
+      graph.onpointerdown=graph.onpointermove=e=>inspect(Math.round((e.clientX-graph.getBoundingClientRect().left-x(0))/step));
+      graph.onkeydown=e=>{
+        const keys={ArrowRight:selected+1,ArrowUp:selected+1,ArrowDown:selected-1,ArrowLeft:selected-1,Home:0,End:range-1};
+        if(Object.hasOwn(keys,e.key)){e.preventDefault();inspect(keys[e.key]);}
       };
-      slider.oninput();
+      inspect(selected);
     }
-    graph.onpointermove = e => {
-      const rect = graph.getBoundingClientRect();
-      slider.value = Math.round((e.clientX-rect.left)*364/rect.width);
-      slider.oninput();
-    };
-    select.onchange = draw;
-    draw();
-    return group('card',group('row',el('h2','Last 365 days'),output,select),graph,slider,
-      group('row muted',el('span',days[0].day),el('span','Daily activity · UTC'),el('span',days[364].day)));
+    select.onchange=()=>{metric=select.value;draw();};
+    period.onchange=()=>{range=Number(period.value);selected=range-1;draw();};
+    chartObserver=new ResizeObserver(draw);
+    chartObserver.observe(graph);
+    return group('card',group('row',el('h2','Daily activity'),group('chart-options',period,select)),
+      graph,group('row',output,el('small','UTC')));
   }
   function overview({totals,daily,units}) {
     $('home').replaceChildren(el('small','All time'),
@@ -108,13 +148,18 @@
       chart(daily),group('grid',ranks('Floor views · 365 days',aggregate(units,'floor','views')),
         ranks('Time by unit · 365 days',aggregate(units,'unit','seconds'),duration)));
   }
-  function directory({visitors,total}) {
+  function directory({visitors,total,totals}) {
+    const analytics=tab==='analytics';
+    if (analytics) total=Number(totals.visitors);
     const rows = visitors.map(v=>{
       const name = el('button',v.name+' ↗','link');
       name.onclick = () => openTab('analytics',v.id);
+      if (analytics) return [name,el('strong',number(v.total_clicks),'mint'),duration(v.total_active_seconds),
+        number(v.page_views),v.floors.join(', ')||'—',stamp(v.last_seen),join(v.browser,v.device),join(v.city,v.country)];
       return [name,v.phone,chips(v.favourites)];
     });
-    $('list').replaceChildren(table([tab==='analytics'?'Select a visitor':'Name','Mobile','Favourites'],rows));
+    const headers=analytics?['Visitor','Clicks','Active time','Views','Floors','Last seen','Browser & device','Location']:['Name','Mobile','Favourites'];
+    $('list').replaceChildren(table(headers,rows));
     $('count').textContent = number(total)+' visitors · Page '+page;
     $('previous').disabled = page<=1;
     $('next').disabled = page*50>=total;
@@ -169,6 +214,8 @@
     $('status').classList.toggle('error',error);
   }
   function reset() {
+    chartObserver?.disconnect();
+    closeMenu();
     revision++;
     $('dashboard').hidden=true;
     $('login').hidden=false;
@@ -190,8 +237,10 @@
     $('title').textContent=titles[next];
     document.querySelectorAll('[data-tab]').forEach(b=>b.setAttribute('aria-current',b.dataset.tab===next?'page':'false'));
     for (const key of ['home','directory','person','settings']) $(key).hidden=key!==section;
-    $('export').hidden=section==='settings'||section==='person';
-    $('export').textContent=section==='directory'&&search?'Export results':'Export Excel';
+    closeMenu();
+    $('downloads').hidden=section==='settings'||section==='person';
+    $('refresh').setAttribute('aria-busy','true');
+    if (section==='home') chartObserver?.disconnect();
     if (section==='settings') $('mode-form').reset();
     $('search').value=search;
     if (section==='directory') {
@@ -203,7 +252,7 @@
     status('Loading…');
     try {
       const action = id?'detail&id='+encodeURIComponent(id):section==='directory'?
-        'directory&page='+page+'&search='+encodeURIComponent(search):section==='settings'?'settings':'overview';
+        (next==='analytics'?'list':'directory')+'&page='+page+'&search='+encodeURIComponent(search):section==='settings'?'settings':'overview';
       const result = await api(action);
       if (ticket!==revision) return;
       $('login').hidden=true;
@@ -215,6 +264,8 @@
       else directory(result);
     } catch(error) {
       if (ticket===revision && !initial) fail(error);
+    } finally {
+      if(ticket===revision) $('refresh').setAttribute('aria-busy','false');
     }
   }
   $('login-form').onsubmit=async event=>{
@@ -257,18 +308,48 @@
     } catch(error) { fail(error); }
     finally { button.disabled=false; }
   };
-  $('export').onclick=async()=>{
+  $('contact').onclick=()=>{
+    $('copy-status').textContent='';
+    $('support').showModal();
+  };
+  $('close-support').onclick=()=>$('support').close();
+  document.querySelectorAll('.copy').forEach(button=>button.onclick=async()=>{
+    const link=button.parentElement.querySelector('a');
+    try {
+      await navigator.clipboard.writeText(link.textContent);
+      $('copy-status').textContent=link.protocol==='mailto:'?'Email copied':'Number copied';
+    } catch {
+      window.getSelection().selectAllChildren(link);
+      $('copy-status').textContent='Selected. Use your device’s Copy command.';
+    }
+  });
+  function closeMenu(){
+    $('formats').hidden=true;
+    $('export').setAttribute('aria-expanded','false');
+  }
+  $('export').onclick=()=>{
+    $('formats').hidden=!$('formats').hidden;
+    $('export').setAttribute('aria-expanded',String(!$('formats').hidden));
+  };
+  document.addEventListener('click',e=>{if(!$('downloads').contains(e.target)) closeMenu();});
+  document.addEventListener('keydown',e=>{
+    if(e.key==='Escape'&&!$('formats').hidden){closeMenu();$('export').focus();}
+  });
+  document.querySelectorAll('[data-format]').forEach(button=>button.onclick=async()=>{
+    const format=button.dataset.format;
+    closeMenu();
+    $('export').focus();
     $('export').disabled=true;
     try {
-      const file=await api('export&search='+encodeURIComponent(tab==='home'?'':search));
+      const file=await api('export&format='+format+'&search='+encodeURIComponent(tab==='home'?'':search));
       if ($('dashboard').hidden) return;
       const link=el('a');
       link.href=URL.createObjectURL(file);
-      link.download='mayfair-visitors.xlsx';
+      link.download='mayfair-visitors.'+format;
       link.click();
       setTimeout(()=>URL.revokeObjectURL(link.href),30000);
     } catch(error) { fail(error); }
     finally { $('export').disabled=false; }
-  };
+  });
   openTab('home','',true);
 })();

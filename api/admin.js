@@ -140,6 +140,14 @@ module.exports=async(req,res)=>{
     if(action==='export'){
       const result=await data(search,10001,0);
       if(result.visitors.length>10000)return reply(res,413,{error:'More than 10,000 visitors. Narrow the search before exporting.'});
+      if(url.searchParams.get('format')==='pdf'){
+        const pdf=await require('../server/visitor-report.cjs')(result);
+        if(pdf.length>4400000)return reply(res,413,{error:'Report too large. Narrow the search and try again.'});
+        res.statusCode=200;
+        res.setHeader('Content-Type','application/pdf');
+        res.setHeader('Content-Disposition','attachment; filename="mayfair-visitors.pdf"');
+        return res.end(pdf);
+      }
       const ExcelJS=require('exceljs');const book=new ExcelJS.Workbook();book.creator='Mayfair Admin';book.created=new Date();
       function sheet(name,rows,columns){const s=book.addWorksheet(name,{views:[{state:'frozen',ySplit:1}],pageSetup:{paperSize:9,orientation:'landscape',fitToPage:true,fitToWidth:1,fitToHeight:0}});s.columns=columns.map(([key,header,width])=>({key,header,width:width||22}));s.addRows(rows);s.getRow(1).font={bold:true,color:{argb:'FFFFFFFF'}};s.getRow(1).fill={type:'pattern',pattern:'solid',fgColor:{argb:'FF203E45'}};s.autoFilter={from:{row:1,column:1},to:{row:Math.max(1,s.rowCount),column:columns.length}};}
       sheet('Visitors',result.visitors.map(v=>({...v,favourites:v.favourites.join(', '),floors:v.floors.join(', '),initial_context:JSON.stringify(v.initial_context)})),[['id','Visitor ID',38],['name','Name'],['phone','Mobile'],['created_at','Registered (UTC)',28],['favourites','Favourite units',30],['floors','Floors checked',28],['total_clicks','Clicks'],['total_active_seconds','Active seconds'],['page_views','Tracked views'],['browser','Browser',30],['device','Device'],['city','City'],['country','Country'],['last_seen','Last seen (UTC)',28],['callback_requested','Callback requested'],['consent_version','Consent version',28],['initial_context','Initial visit context',70]]);
