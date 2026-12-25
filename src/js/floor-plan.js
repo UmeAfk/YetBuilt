@@ -392,6 +392,7 @@ function renderPlan() {
     let lastTouch = 0;
     hotspot.addEventListener('pointerdown', event => { pointerType = event.pointerType; });
     hotspot.addEventListener('click', event => {
+      MayfairCuration.unitClick(unitNumber);
       // Phones and tablets open on the first tap; desktop keeps selection
       // previews and its separate Explore action, including duplex switching.
       if (mobilePlanLayout.matches) {
@@ -437,6 +438,7 @@ function renderPlan() {
     }
     row.addEventListener('click', () => {
       if (!mobilePlanLayout.matches && hasEastDuplex && area === 'East' && selectedArea === 'East') {
+        MayfairCuration.unitClick(unitNumber);
         switchDuplexFloor(floor === 22 ? 23 : 22);
       } else {
         hotspot.dispatchEvent(new MouseEvent('click'));

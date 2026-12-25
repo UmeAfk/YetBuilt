@@ -1,7 +1,7 @@
 'use strict';
 
 window.MayfairDimensions = (() => {
-  const desktopMode = [1,2,3].includes(dimensionDisplayMode) ? dimensionDisplayMode : 1;
+  let desktopMode = [1,2,3].includes(dimensionDisplayMode) ? dimensionDisplayMode : 1;
   const mobile = matchMedia(mobileLayoutQuery);
   const currentMode = () => mobile.matches ? 1 : desktopMode;
   const ns='http://www.w3.org/2000/svg';
@@ -203,5 +203,13 @@ window.MayfairDimensions = (() => {
     if(north&&!north.hidden){const compass=north.cloneNode(true);compass.removeAttribute('id');compass.classList.add('dimension-fullscreen-north');dialog.append(compass);}
     document.body.append(dialog);const enlarged=new Board(host,image);image.src=board.image.src;enlarged.update(board.source);dialog.addEventListener('close',()=>{enlarged.destroy();dialog.remove();},{once:true});dialog.showModal();close.focus();return true;
   }
-  return {get mode(){return currentMode();},sourceFor,update,openFullscreen};
+  function setDesktopMode(value){
+    if(![1,2,3].includes(value)||desktopMode===value)return;
+    desktopMode=value;
+    if(!mobile.matches&&board?.source&&metadata(board.source)){
+      board.image.src=sourceFor(board.source);
+      board.update(board.source);
+    }
+  }
+  return {get mode(){return currentMode();},sourceFor,update,openFullscreen,setDesktopMode};
 })();

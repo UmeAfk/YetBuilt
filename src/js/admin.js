@@ -1,25 +1,274 @@
 'use strict';
-(()=>{
-  const $=selector=>document.querySelector(selector), make=(tag,text)=>{const el=document.createElement(tag);if(text!==undefined)el.textContent=String(text);return el;};
-  let page=1,search='',busy=false,version=0;
-  const duration=seconds=>{const n=Number(seconds)||0;return `${Math.floor(n/3600)?Math.floor(n/3600)+'h ':''}${Math.floor(n%3600/60)}m ${n%60}s`;};
-  const date=value=>value?new Date(value).toLocaleString():'—';
-  async function api(query='',options={}){const response=await fetch('/api/admin'+query,{credentials:'same-origin',...options});if(response.status===401&&options.method!=='POST'){showLogin();throw new Error('Please sign in.');}const body=await response.json();if(!response.ok)throw new Error(body.error||'Request failed.');return body;}
-  function showLogin(){version++;$('#dashboard').hidden=true;$('#login').hidden=false;$('#details').close();$('#visitors').replaceChildren();$('#detail-content').replaceChildren();$('#metrics').replaceChildren();$('#status').textContent='';}
-  async function load(){const request=++version;$('#status').textContent='Loading visitors…';try{const data=await api('?'+new URLSearchParams({search,page}));if(request!==version)return;$('#login').hidden=true;$('#dashboard').hidden=false;$('#status').textContent='';render(data);}catch(error){if(!$('#login').hidden)$('#login-error').textContent=error.message==='Please sign in.'?'':error.message;else $('#status').textContent=error.message;}}
-  function render(data){$('#metrics').replaceChildren();for(const [label,value]of [['Visitors',data.totals.visitors],['Favourites',data.totals.favourites],['Clicks',data.totals.clicks],['Active time',duration(data.totals.seconds)]]){const card=make('div');card.className='metric';card.append(make('span',label),make('strong',value));$('#metrics').append(card);}
-    $('#visitors').replaceChildren();for(const visitor of data.visitors){const row=make('tr');const contact=make('td');contact.append(make('strong',visitor.name),make('small',visitor.phone));row.append(contact);for(const value of [visitor.favourites.join(', ')||'—',visitor.floors.join(', ')||'—',visitor.total_clicks,duration(visitor.total_active_seconds),`${visitor.browser} · ${visitor.device}`,[visitor.city,visitor.country].filter(Boolean).join(', ')||'—',date(visitor.last_seen)])row.append(make('td',value));const cell=make('td'),button=make('button','View');button.className='secondary';button.setAttribute('aria-label','View '+visitor.name);button.addEventListener('click',()=>detail(visitor.id));cell.append(button);row.append(cell);$('#visitors').append(row);}
-    if(!data.visitors.length){const row=make('tr'),cell=make('td','No visitors match this search.');cell.colSpan=9;cell.className='empty';row.append(cell);$('#visitors').append(row);}$('#result-count').textContent=`${data.totals.visitors} visitors`;$('#page').textContent=`Page ${page}`;$('#previous').disabled=page<=1;$('#next').disabled=page*50>=Number(data.totals.visitors);
+(() => {
+  const $ = id => document.getElementById(id);
+  const titles = {home:'Overview',visitors:'Visitors',analytics:'Visitor analytics',settings:'Settings'};
+  let tab = 'home', personId = '', page = 1, search = '', revision = 0;
+  const number = value => Number(value).toLocaleString();
+  const stamp = value => value ? new Date(value).toLocaleString('en-GB') : '—';
+  const join = (...parts) => parts.filter(Boolean).join(' · ') || '—';
+  function duration(value) {
+    const s = Number(value);
+    return s >= 3600 ? Math.floor(s/3600)+'h '+Math.floor(s%3600/60)+'m' : Math.floor(s/60)+'m '+s%60+'s';
   }
-  function table(title,rows,columns){const section=make('section');section.append(make('h3',title));if(!rows.length){section.append(make('p','No records yet.'));return section;}const wrap=make('div');wrap.className='table-scroll';const t=make('table'),thead=make('thead'),head=make('tr'),tbody=make('tbody');for(const [label]of columns)head.append(make('th',label));thead.append(head);for(const record of rows){const row=make('tr');for(const [,value]of columns)row.append(make('td',typeof value==='function'?value(record):record[value]??'—'));tbody.append(row);}t.append(thead,tbody);wrap.append(t);section.append(wrap);return section;}
-  async function detail(id){$('#detail-title').textContent='Visitor details';$('#detail-content').textContent='Loading…';$('#details').showModal();try{const d=await api('?'+new URLSearchParams({action:'detail',id}));if(!$('#details').open)return;$('#detail-title').textContent=d.visitor.name;const body=$('#detail-content');body.replaceChildren();const grid=make('div');grid.className='detail-grid';for(const [label,value]of [['Mobile',d.visitor.phone],['Registered',date(d.visitor.created_at)],['Clicks',d.visitor.total_clicks],['Active time',duration(d.visitor.total_active_seconds)],['Favourites',d.favourites.map(f=>f.unit).join(', ')||'—'],['Callback requested',Number(d.visitor.callback_requested)?'Yes':'No'],['Consent version',d.visitor.consent_version],['Initial browser',d.visitor.initial_context.browser||'—'],['Timezone',d.visitor.initial_context.timezone||'—']]){const item=make('div');item.append(make('small',label),make('span',value));grid.append(item);}body.append(grid,
-      table('Floor & unit activity',d.activity,[['Started',r=>date(r.started_at)],['Last seen',r=>date(r.last_seen_at)],['Page','page'],['Floor','floor'],['Unit','unit'],['Clicks','click_count'],['Active time',r=>duration(r.active_seconds)],['Browser',r=>`${r.browser} ${r.browser_version}`],['Device / OS',r=>`${r.device_type} / ${r.operating_system}`],['Screen',r=>`${r.screen_width} × ${r.screen_height}`],['Location',r=>[r.city,r.region,r.country].filter(Boolean).join(', ')||'—'],['Timezone','timezone'],['Language','language']]),
-      table('Favourite history',d.history,[['When',r=>date(r.occurred_at)],['Unit','unit'],['Floor','floor'],['Action','action']]),
-      table('Earlier visit records',d.visits,[['When',r=>date(r.created_at)],['Floor',r=>r.context.floor||'—'],['Unit',r=>r.context.unit||'—'],['Browser',r=>r.context.browser||'—'],['Location',r=>[r.context.city,r.context.country].filter(Boolean).join(', ')||'—'],['Timezone',r=>r.context.timezone||'—']]));
-    }catch(error){$('#detail-content').textContent=error.message;}}
-  $('#login-form').addEventListener('submit',async event=>{event.preventDefault();if(busy)return;busy=true;const button=$('#login-form button');button.disabled=true;$('#login-error').textContent='Signing in…';try{await api('',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({password:$('#password').value})});$('#password').value='';$('#login-error').textContent='';await load();}catch(error){$('#login-error').textContent=error.message;}finally{busy=false;button.disabled=false;}});
-  $('#search-form').addEventListener('submit',event=>{event.preventDefault();search=$('#search').value.trim();page=1;load();});$('#refresh').addEventListener('click',load);$('#previous').addEventListener('click',()=>{page--;load();});$('#next').addEventListener('click',()=>{page++;load();});
-  $('#logout').addEventListener('click',async()=>{try{await api('',{method:'DELETE'});showLogin();}catch(error){$('#status').textContent=error.message;}});$('#close-details').addEventListener('click',()=>$('#details').close());
-  $('#export').addEventListener('click',async()=>{const button=$('#export');button.disabled=true;$('#status').textContent='Preparing Excel export…';try{const response=await fetch('/api/admin?'+new URLSearchParams({action:'export',search}),{credentials:'same-origin'});if(response.status===401){showLogin();return;}if(!response.ok)throw new Error((await response.json()).error);const url=URL.createObjectURL(await response.blob()),link=make('a');link.href=url;link.download=`mayfair-visitors-${new Date().toISOString().slice(0,10)}.xlsx`;link.click();setTimeout(()=>URL.revokeObjectURL(url),10000);$('#status').textContent='Excel export downloaded.';}catch(error){$('#status').textContent=error.message;}finally{button.disabled=false;}});
-  window.addEventListener('pageshow',event=>{if(event.persisted)load();});load();
+  function el(tag, text, cls) {
+    const node = document.createElement(tag);
+    if (cls) node.className = cls;
+    if (text != null) node.textContent = text;
+    return node;
+  }
+  function group(cls, ...children) {
+    const node = el('div',null,cls);
+    node.append(...children);
+    return node;
+  }
+  const card = (title,...children) => group('card',el('h2',title),...children);
+  const metrics = entries => group('metrics',...Object.entries(entries).map(([key,value]) =>
+    group('metric card',el('span',key,'muted'),el('strong',value))));
+  function chips(items) {
+    return items.length ? group('',...items.map(v => el('span',v,'badge'))) : el('span','—','muted');
+  }
+  function table(headers,rows) {
+    if (!rows.length) return el('p','No records yet.');
+    const t = el('table'), head = t.createTHead().insertRow(), body = t.createTBody();
+    headers.forEach(h => head.append(el('th',h)));
+    for (const row of rows) {
+      const tr = body.insertRow();
+      for (const value of row) tr.insertCell().append(value instanceof Node ? value : String(value ?? '—'));
+    }
+    return group('scroll',t);
+  }
+  function aggregate(rows,key,field) {
+    const counts = new Map();
+    for (const row of rows) {
+      const id = row[key];
+      if (id) counts.set(id,(counts.get(id)||0)+(field ? Number(row[field]) : 1));
+    }
+    return Array.from(counts).sort((a,b)=>b[1]-a[1]);
+  }
+  function ranks(title,entries,format=number) {
+    const panel = card(title);
+    if (!entries.length) panel.append(el('p','No activity yet.'));
+    for (const [key,count] of entries.slice(0,6)) {
+      const bar = el('progress');
+      bar.max = entries[0][1] || 1;
+      bar.value = count;
+      bar.setAttribute('aria-label',String(key));
+      panel.append(group('rank',el('span',key),bar,el('span',format(count))));
+    }
+    return panel;
+  }
+  function chart(rows) {
+    const lookup = new Map(rows.map(r=>[r.day,r]));
+    const today = Date.now();
+    const days = Array.from({length:365},(_,i)=>{
+      const day = new Date(today-(364-i)*86400000).toISOString().slice(0,10);
+      return lookup.get(day) || {day};
+    });
+    const select = el('select'), output = el('output',null,'gold'), slider = el('input');
+    const labels = {visitors:'Visitors',clicks:'Clicks',views:'Tracked views',seconds:'Active time'};
+    select.setAttribute('aria-label','Chart metric');
+    for (const [key,label] of Object.entries(labels)) select.add(new Option(label,key));
+    slider.type='range'; slider.id='day'; slider.min=0; slider.max=364; slider.value=364;
+    slider.setAttribute('aria-label','Inspect day');
+    function svg(tag,attrs) {
+      const node = document.createElementNS('http://www.w3.org/2000/svg',tag);
+      for (const [key,value] of Object.entries(attrs)) node.setAttribute(key,value);
+      return node;
+    }
+    const graph = svg('svg',{class:'chart',viewBox:'0 0 1000 200',preserveAspectRatio:'none','aria-hidden':'true'});
+    const x = i => i*1000/364;
+    function draw() {
+      const values = days.map(day=>Number(day[select.value]||0));
+      const max = Math.max(1,...values);
+      const y = i => 194-188*values[i]/max;
+      const marker = svg('circle',{r:5});
+      graph.replaceChildren(...[6,53,100,147,194].map(h=>svg('line',{x1:0,x2:1000,y1:h,y2:h})),
+        svg('path',{pathLength:1,d:'M'+values.map((_,i)=>x(i)+' '+y(i)).join(' L')}),marker);
+      slider.oninput = () => {
+        const i = Number(slider.value);
+        marker.setAttribute('cx',x(i)); marker.setAttribute('cy',y(i));
+        output.textContent = join(days[i].day,select.value==='seconds'?duration(values[i]):number(values[i])+' '+labels[select.value].toLowerCase());
+        slider.setAttribute('aria-valuetext',output.textContent);
+      };
+      slider.oninput();
+    }
+    graph.onpointermove = e => {
+      const rect = graph.getBoundingClientRect();
+      slider.value = Math.round((e.clientX-rect.left)*364/rect.width);
+      slider.oninput();
+    };
+    select.onchange = draw;
+    draw();
+    return group('card',group('row',el('h2','Last 365 days'),output,select),graph,slider,
+      group('row muted',el('span',days[0].day),el('span','Daily activity · UTC'),el('span',days[364].day)));
+  }
+  function overview({totals,daily,units}) {
+    $('home').replaceChildren(el('small','All time'),
+      metrics({Visitors:number(totals.visitors),Favourites:number(totals.favourites),Clicks:number(totals.clicks),'Active time':duration(totals.seconds)}),
+      chart(daily),group('grid',ranks('Floor views · 365 days',aggregate(units,'floor','views')),
+        ranks('Time by unit · 365 days',aggregate(units,'unit','seconds'),duration)));
+  }
+  function directory({visitors,total}) {
+    const rows = visitors.map(v=>{
+      const name = el('button',v.name+' ↗','link');
+      name.onclick = () => openTab('analytics',v.id);
+      return [name,v.phone,chips(v.favourites)];
+    });
+    $('list').replaceChildren(table([tab==='analytics'?'Select a visitor':'Name','Mobile','Favourites'],rows));
+    $('count').textContent = number(total)+' visitors · Page '+page;
+    $('previous').disabled = page<=1;
+    $('next').disabled = page*50>=total;
+  }
+  function detail({visitor:v,activity,favourites,history,visits,selections}) {
+    const back = el('button','← All visitors','link');
+    back.onclick = () => openTab('analytics');
+    const floors = new Set([...activity,...selections,...visits.map(r=>r.context),v.initial_context].map(r=>r.floor).filter(Boolean));
+    const clicks = aggregate(selections,'unit');
+    const times = aggregate(activity,'unit','active_seconds');
+    const events = [...history,...selections.map(r=>({...r,action:'Selected'}))].sort((a,b)=>b.occurred_at.localeCompare(a.occurred_at));
+    const location = a => join(a.city,a.region,a.country);
+    const sessions = new Map();
+    for (const a of activity) {
+      const visit = sessions.get(a.session_id) || {last:a.last_seen_at,seconds:0,clicks:0};
+      visit.start = a.started_at;
+      if (visit.last < a.last_seen_at) visit.last = a.last_seen_at;
+      visit.seconds += Number(a.active_seconds);
+      visit.clicks += Number(a.click_count);
+      sessions.set(a.session_id,visit);
+    }
+    $('person').replaceChildren(group('row',back,el('span','Registered '+stamp(v.created_at),'muted')),
+      group('row',el('h2',v.name),el('strong',v.phone,'mint')),
+      metrics({'Clicks':number(v.total_clicks),'Active time':duration(v.total_active_seconds),
+        'Most clicked unit':clicks[0]?.[0]??'—','Most time by unit':times[0]?.[1]?times[0][0]:'—'}),
+      group('grid',card('Floors checked',chips([...floors].sort((a,b)=>a-b))),
+        card('Favourites',chips(favourites.map(f=>f.unit)))),
+      group('grid',ranks('Unit selections',clicks),ranks('Active time by unit',times,duration)),
+      card('Sessions',el('p','Local times · Last seen is the latest recorded activity.'),
+        table(['First activity','Last seen','Active time','Clicks'],Array.from(sessions.values(),
+          s=>[stamp(s.start),stamp(s.last),duration(s.seconds),s.clicks]))),
+      card('Browsing activity',
+        table(['Started','Last seen','Page','Floor','Unit','Clicks','Active','Browser','Device','Location','Screen','Language','Time zone'],
+          activity.map(a=>[stamp(a.started_at),stamp(a.last_seen_at),a.page,a.floor,a.unit,a.click_count,duration(a.active_seconds),
+            [a.browser,a.browser_version].join(' '),join(a.device_type,a.operating_system),location(a),a.screen_width+' × '+a.screen_height,a.language,a.timezone]))),
+      card('Selections & favourites',table(['Time','Action','Floor','Unit'],events.map(e=>[stamp(e.occurred_at),e.action,e.floor,e.unit]))),
+      card('Visit history',table(['Time','Floor','Unit','Location','Language','Time zone','Browser details'],
+        [{created_at:v.created_at,context:v.initial_context},...visits].sort((a,b)=>b.created_at.localeCompare(a.created_at))
+          .map(({created_at,context:c})=>[stamp(created_at),c.floor,c.unit,location(c),c.language,c.timezone,c.browser]))));
+  }
+
+  async function api(action,method='GET',body) {
+    const response = await fetch('/api/admin?action='+action,{method,cache:'no-store',
+      headers:body?{'Content-Type':'application/json'}:{},body:JSON.stringify(body)});
+    if (response.ok && action.startsWith('export')) return response.blob();
+    const data = await response.json();
+    if (!response.ok) throw Object.assign(new Error(data.error || 'Could not load data.'),{status:response.status});
+    return data;
+  }
+  function status(message='',error=false) {
+    $('status').textContent = message;
+    $('status').classList.toggle('error',error);
+  }
+  function reset() {
+    revision++;
+    $('dashboard').hidden=true;
+    $('login').hidden=false;
+    $('search').value=search=personId='';
+    page=1;
+    for (const id of ['home','list','person','count','status']) $(id).replaceChildren();
+    $('login-error').textContent='';
+    $('password').value='';
+  }
+  function fail(error) {
+    if (error.status===401) reset();
+    else status(error.message,true);
+  }
+  async function openTab(next,id='',initial=false) {
+    const ticket=++revision;
+    tab=next;
+    personId=id;
+    const section=id?'person':next==='visitors'||next==='analytics'?'directory':next;
+    $('title').textContent=titles[next];
+    document.querySelectorAll('[data-tab]').forEach(b=>b.setAttribute('aria-current',b.dataset.tab===next?'page':'false'));
+    for (const key of ['home','directory','person','settings']) $(key).hidden=key!==section;
+    $('export').hidden=section==='settings'||section==='person';
+    $('export').textContent=section==='directory'&&search?'Export results':'Export Excel';
+    if (section==='settings') $('mode-form').reset();
+    $('search').value=search;
+    if (section==='directory') {
+      $('list').replaceChildren();
+      $('previous').disabled=$('next').disabled=true;
+      $('count').textContent='';
+    }
+    if (section==='person') $('person').replaceChildren();
+    status('Loading…');
+    try {
+      const action = id?'detail&id='+encodeURIComponent(id):section==='directory'?
+        'directory&page='+page+'&search='+encodeURIComponent(search):section==='settings'?'settings':'overview';
+      const result = await api(action);
+      if (ticket!==revision) return;
+      $('login').hidden=true;
+      $('dashboard').hidden=false;
+      status();
+      if (section==='settings') $('mode-form').elements.mode.value=String(result.dimensionMode??dimensionDisplayMode);
+      else if (section==='home') overview(result);
+      else if (id) detail(result);
+      else directory(result);
+    } catch(error) {
+      if (ticket===revision && !initial) fail(error);
+    }
+  }
+  $('login-form').onsubmit=async event=>{
+    event.preventDefault();
+    revision++;
+    const button = event.currentTarget.querySelector('button');
+    button.disabled=true;
+    button.textContent='Signing in…';
+    $('login-error').textContent='';
+    try {
+      await api('login','POST',{password:$('password').value});
+      $('password').value='';
+      $('login').hidden=true;
+      $('dashboard').hidden=false;
+      openTab('home');
+    } catch(error) { $('login-error').textContent=error.message; }
+    finally { button.disabled=false; button.textContent='Sign in'; }
+  };
+  $('logout').onclick=async()=>{
+    try { await api('logout','DELETE'); reset(); }
+    catch(error) { fail(error); }
+  };
+  document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>openTab(b.dataset.tab));
+  $('refresh').onclick=()=>openTab(tab,personId);
+  $('search-form').onsubmit=e=>{
+    e.preventDefault();
+    search=$('search').value.trim(); page=1; openTab(tab);
+  };
+  $('next').onclick=()=>{page++;openTab(tab);};
+  $('previous').onclick=()=>{page=Math.max(1,page-1);openTab(tab);};
+  $('mode-form').onsubmit=async e=>{
+    e.preventDefault();
+    const ticket=++revision;
+    const button=e.currentTarget.querySelector('button');
+    button.disabled=true;
+    try {
+      const mode=Number(e.currentTarget.elements.mode.value);
+      await api('settings','POST',{mode});
+      if (ticket===revision) status('Saved. Desktop galleries use mode '+mode+' on the next page load.');
+    } catch(error) { fail(error); }
+    finally { button.disabled=false; }
+  };
+  $('export').onclick=async()=>{
+    $('export').disabled=true;
+    try {
+      const file=await api('export&search='+encodeURIComponent(tab==='home'?'':search));
+      if ($('dashboard').hidden) return;
+      const link=el('a');
+      link.href=URL.createObjectURL(file);
+      link.download='mayfair-visitors.xlsx';
+      link.click();
+      setTimeout(()=>URL.revokeObjectURL(link.href),30000);
+    } catch(error) { fail(error); }
+    finally { $('export').disabled=false; }
+  };
+  openTab('home','',true);
 })();

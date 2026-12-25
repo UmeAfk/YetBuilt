@@ -83,10 +83,12 @@ module.exports = async function handler(req, res) {
       const host = process.env.VERCEL ? req.headers['x-forwarded-host'] || req.headers.host : req.headers.host;
       if (!origin || new URL(origin).host !== host) return reply(res, 403, { error: 'Please submit from this website.' });
     }
-    // Check storage even without a session so the UI can explain setup failures.
-    await query('SELECT 1');
     const visitor = await session(req);
-    if (req.method === 'GET') return reply(res, 200, { profile: visitor ? await profile(visitor) : null });
+    if (req.method === 'GET') {
+      const [user,settings]=await Promise.all([visitor?profile(visitor):null,
+        query('SELECT dimension_mode FROM mayfair_settings WHERE id=1')]);
+      return reply(res,200,{profile:user,dimensionMode:settings[0]?.dimension_mode??null});
+    }
     if (req.method === 'DELETE') {
       if (visitor) await query('DELETE FROM mayfair_visitors WHERE id = $1', [visitor.id]);
       cookie(req, res, '', true);
@@ -116,6 +118,12 @@ module.exports = async function handler(req, res) {
       return reply(res, 201, { profile: { name, favourites: [] } });
     }
     if (!visitor) return reply(res, 401, { error: 'Set up your favourites to continue.' });
+    if(body.action==='unitClick'){
+      if(!availableUnits.has(body.unit))return reply(res,400,{error:'Invalid unit.'});
+      await query('INSERT INTO mayfair_unit_clicks (id,visitor_id,unit,floor,occurred_at) VALUES ($1,$2,$3,$4,$5)',
+        [randomUUID(),visitor.id,body.unit,Math.floor(body.unit/100),new Date().toISOString()]);
+      return reply(res,200,{ok:true});
+    }
     if (body.action === 'activity') {
       const a = body.activity || {}, c = JSON.parse(context(req, body.context));
       if (!/^[a-f0-9-]{36}$/.test(a.id || '') || !/^[a-f0-9-]{36}$/.test(a.sessionId || '') || !['tower','plan','gallery'].includes(a.page))
@@ -138,7 +146,9 @@ module.exports = async function handler(req, res) {
         WHERE mayfair_activity.visitor_id=excluded.visitor_id`,
       [a.id,visitor.id,a.sessionId,c.floor,c.unit,a.page,browser,match?.[2] || '',os,device,
         Math.max(0,Math.min(20000,Number(a.screenWidth)||0)),Math.max(0,Math.min(20000,Number(a.screenHeight)||0)),
-        c.language,c.timezone,c.city,c.region,c.country,now,now,clicks,seconds]);
+        c.language,c.timezone,c.city,c.region,c.country,
+        new Date(Date.parse(now)-Math.min(86400000,Math.max(0,Number(a.elapsedMs)||0))).toISOString(),now,clicks,seconds]);
+      return reply(res,200,{ok:true});
     } else if (body.action === 'visit') {
       await query('INSERT INTO mayfair_visits (id,visitor_id,created_at,context) VALUES ($1,$2,$3,$4)',
         [randomUUID(), visitor.id, new Date().toISOString(), context(req, body.context)]);

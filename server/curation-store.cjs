@@ -44,6 +44,13 @@ schema.push(`CREATE TABLE IF NOT EXISTS mayfair_admin_limits (
   key TEXT PRIMARY KEY, bucket INTEGER NOT NULL, attempts INTEGER NOT NULL
 )`);
 
+schema.push(`CREATE TABLE IF NOT EXISTS mayfair_settings (
+  id INTEGER PRIMARY KEY, dimension_mode INTEGER NOT NULL CHECK (dimension_mode IN (1,2,3))
+)`,`CREATE TABLE IF NOT EXISTS mayfair_unit_clicks (
+  id TEXT PRIMARY KEY, visitor_id TEXT NOT NULL REFERENCES mayfair_visitors(id) ON DELETE CASCADE,
+  unit INTEGER NOT NULL, floor INTEGER NOT NULL, occurred_at TEXT NOT NULL
+)`);
+
 async function store() {
   if (!ready) ready = (async () => {
     if (process.env.DATABASE_URL) {
@@ -67,7 +74,6 @@ async function store() {
       error.code = 'NOT_CONFIGURED';
       throw error;
     }
-    for (const sql of [...schema.slice(1), schema[0]]) await connection(sql);
     const summaryView = `CREATE VIEW IF NOT EXISTS mayfair_visitor_summary AS
       SELECT v.id,v.name,v.phone,v.created_at,v.callback_requested,
         (SELECT COALESCE(SUM(a.click_count),0) FROM mayfair_activity a WHERE a.visitor_id=v.id) AS total_clicks,
@@ -75,7 +81,16 @@ async function store() {
         (SELECT COUNT(*) FROM mayfair_activity a WHERE a.visitor_id=v.id) AS page_views,
         (SELECT COUNT(*) FROM mayfair_favourites f WHERE f.visitor_id=v.id) AS favourite_count
       FROM mayfair_visitors v`;
-    await connection(process.env.DATABASE_URL ? summaryView.replace('CREATE VIEW IF NOT EXISTS', 'CREATE OR REPLACE VIEW') : summaryView);
+    const statements=[...schema.slice(1), schema[0],
+      ...['activity','visits','unit_clicks','favourite_events'].map(name=>
+        `CREATE INDEX IF NOT EXISTS mayfair_${name}_visitor ON mayfair_${name}(visitor_id)`),
+      'CREATE INDEX IF NOT EXISTS mayfair_activity_date ON mayfair_activity(started_at)'];
+    if(process.env.DATABASE_URL){
+      // Batch cold-start DDL and avoid locking the summary view on every new instance.
+      await connection([`SELECT pg_advisory_xact_lock(26042026)`,...statements,
+        `DO $$ BEGIN IF to_regclass('mayfair_visitor_summary') IS NULL THEN
+         ${summaryView.replace('CREATE VIEW IF NOT EXISTS','CREATE VIEW')}; END IF; END $$`].join(';\n'));
+    }else for(const sql of [...statements,summaryView])await connection(sql);
     return connection;
   })().catch(error => { ready = null; throw error; });
   return ready;

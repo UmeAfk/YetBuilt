@@ -217,7 +217,10 @@ window.MayfairCuration = (() => {
     panel.append(remove);
   }
 
-  const ready = request().then(result => { profile = result.profile; })
+  const ready = request().then(result => {
+    profile = result.profile;
+    if([1,2,3].includes(result.dimensionMode)) window.MayfairDimensions?.setDesktopMode(result.dimensionMode);
+  })
     .catch(error => { loadError = error.message; })
     .finally(() => emitChange());
 
@@ -327,7 +330,12 @@ window.MayfairCuration = (() => {
   let sessionId;
   try { sessionId = sessionStorage.getItem('mayfair-session') || MayfairContact.randomId(); sessionStorage.setItem('mayfair-session',sessionId); }
   catch { sessionId = MayfairContact.randomId(); }
-  function resetActivity() { activityId = MayfairContact.randomId(); clicks = 0; activeSeconds = 0; lastTick = performance.now(); activityContext = {...context(),unit:currentUnit}; }
+  let started=performance.now();
+  function resetActivity() { activityId = MayfairContact.randomId(); clicks = 0; activeSeconds = 0; started=lastTick = performance.now(); activityContext = {...context(),unit:currentUnit}; }
+  function unitClick(unit){
+    if(profile)fetch('/api/curation',{method:'PATCH',keepalive:true,headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({action:'unitClick',unit})}).catch(()=>{});
+  }
   function tickActivity() {
     const now = performance.now();
     if (profile && document.visibilityState === 'visible' && document.hasFocus() && now-lastInteraction<60000)
@@ -340,12 +348,12 @@ window.MayfairCuration = (() => {
     const info = activityContext;
     fetch('/api/curation',{method:'PATCH',credentials:'same-origin',keepalive:true,headers:{'Content-Type':'application/json'},
       body:JSON.stringify({action:'activity',context:info,activity:{id:activityId,sessionId,page,
-        clicks,seconds:Math.floor(activeSeconds),screenWidth:screen.width,screenHeight:screen.height}})}).catch(()=>{});
+        clicks,elapsedMs:performance.now()-started,seconds:Math.floor(activeSeconds),screenWidth:screen.width,screenHeight:screen.height}})}).catch(()=>{});
   }
   document.addEventListener('click',()=>{ if (profile) clicks++; lastInteraction=performance.now(); },{capture:true});
   for (const event of ['pointerdown','keydown','scroll']) document.addEventListener(event,()=>{lastInteraction=performance.now();},{passive:true});
   document.addEventListener('visibilitychange',flushActivity);
   window.addEventListener('pagehide',flushActivity);
   setInterval(()=>{tickActivity();flushActivity();},10000);
-  return { requireProfile, createSaveButton, recordVisit, setCurrentUnit };
+  return { requireProfile, createSaveButton, recordVisit, setCurrentUnit, unitClick };
 })();

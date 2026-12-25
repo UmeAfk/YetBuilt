@@ -33,13 +33,15 @@ function environment(ua=''){
 async function data(search='',limit=50,offset=0){
   const term='%'+search.toLowerCase()+'%';
   const where='WHERE LOWER(s.name) LIKE $1 OR s.phone LIKE $2';
-  const visitors=await query(`SELECT s.*,v.context,v.consent_version FROM mayfair_visitor_summary s JOIN mayfair_visitors v ON v.id=s.id ${where} ORDER BY s.created_at DESC,s.id LIMIT $3 OFFSET $4`,[term,term,limit,offset]);
-  const [totals]=await query(`SELECT COUNT(*) AS visitors,COALESCE(SUM(total_clicks),0) AS clicks,COALESCE(SUM(total_active_seconds),0) AS seconds,COALESCE(SUM(favourite_count),0) AS favourites FROM mayfair_visitor_summary s ${where}`,[term,term]);
+  const [visitors,[totals]]=await Promise.all([
+    query(`SELECT s.*,v.context,v.consent_version FROM mayfair_visitor_summary s JOIN mayfair_visitors v ON v.id=s.id ${where} ORDER BY s.created_at DESC,s.id LIMIT $3 OFFSET $4`,[term,term,limit,offset]),
+    query(`SELECT COUNT(*) AS visitors,COALESCE(SUM(total_clicks),0) AS clicks,COALESCE(SUM(total_active_seconds),0) AS seconds,COALESCE(SUM(favourite_count),0) AS favourites FROM mayfair_visitor_summary s ${where}`,[term,term])]);
   if(!visitors.length)return {visitors:[],totals};
   const ids=visitors.map(v=>v.id), placeholders=ids.map((_,i)=>'$'+(i+1)).join(',');
-  const favourites=await query(`SELECT visitor_id,unit,created_at FROM mayfair_favourites WHERE visitor_id IN (${placeholders}) ORDER BY unit`,ids);
-  const activity=await query(`SELECT * FROM mayfair_activity WHERE visitor_id IN (${placeholders}) ORDER BY last_seen_at DESC`,ids);
-  const visits=await query(`SELECT * FROM mayfair_visits WHERE visitor_id IN (${placeholders}) ORDER BY created_at DESC`,ids);
+  const [favourites,activity,visits]=await Promise.all([
+    query(`SELECT visitor_id,unit FROM mayfair_favourites WHERE visitor_id IN (${placeholders}) ORDER BY unit`,ids),
+    query(`SELECT visitor_id,floor,browser,device_type,city,country,last_seen_at FROM mayfair_activity WHERE visitor_id IN (${placeholders}) ORDER BY last_seen_at DESC`,ids),
+    query(`SELECT visitor_id,created_at,context FROM mayfair_visits WHERE visitor_id IN (${placeholders}) ORDER BY created_at DESC`,ids)]);
   return {totals,visitors:visitors.map(row=>{
     const records=activity.filter(a=>a.visitor_id===row.id), old=visits.filter(a=>a.visitor_id===row.id);
     const initial=parse(row.context), latest=records[0], inferred=environment(initial.browser);
@@ -49,6 +51,21 @@ async function data(search='',limit=50,offset=0){
       city:latest?.city||initial.city||'',country:latest?.country||initial.country||'',
       last_seen:latest?.last_seen_at||old[0]?.created_at||row.created_at};
   })};
+}
+async function overview(){
+  const since=new Date(Date.now()-364*86400000).toISOString().slice(0,10);
+  const [daily,units,[totals]]=await Promise.all([
+    query(`SELECT substr(started_at,1,10) AS day, COUNT(DISTINCT visitor_id) AS visitors,
+      SUM(click_count) AS clicks,SUM(active_seconds) AS seconds,COUNT(*) AS views
+      FROM mayfair_activity WHERE started_at >= $1 GROUP BY substr(started_at,1,10) ORDER BY day`,[since]),
+    query(`SELECT unit,floor,COUNT(*) AS views,SUM(active_seconds) AS seconds FROM mayfair_activity
+      WHERE started_at >= $1 AND floor IS NOT NULL GROUP BY floor,unit`,[since]),
+    query(`SELECT (SELECT dimension_mode FROM mayfair_settings WHERE id=1) AS mode,
+      (SELECT COUNT(*) FROM mayfair_visitors) AS visitors,
+      (SELECT COUNT(*) FROM mayfair_favourites) AS favourites,
+      COALESCE(SUM(click_count),0) AS clicks,COALESCE(SUM(active_seconds),0) AS seconds FROM mayfair_activity`)
+  ]);
+  return {daily,units,totals,dimensionMode:totals.mode};
 }
 module.exports=async(req,res)=>{
   res.setHeader('Cache-Control','no-store, private');res.setHeader('Vary','Cookie');res.setHeader('X-Robots-Tag','noindex, nofollow');
@@ -60,6 +77,14 @@ module.exports=async(req,res)=>{
       const host=process.env.VERCEL?req.headers['x-forwarded-host']||req.headers.host:req.headers.host;
       if(!req.headers.origin||new URL(req.headers.origin).host!==host)return reply(res,403,{error:'Please use this website to sign in.'});
     }
+    const action=new URL(req.url,'http://localhost').searchParams.get('action')||'list';
+    if(req.method==='POST'&&action==='settings'){
+      if(!await authorised(req,hash))return reply(res,401,{error:'Sign in to continue.'});
+      const {mode}=await body(req);
+      if(![1,2,3].includes(mode))return reply(res,400,{error:'Invalid dimension mode.'});
+      await query('INSERT INTO mayfair_settings (id,dimension_mode) VALUES (1,$1) ON CONFLICT (id) DO UPDATE SET dimension_mode=excluded.dimension_mode',[mode]);
+      return reply(res,200,{dimensionMode:mode});
+    }
     if(req.method==='POST'){
       const input=await body(req);
       const bucket=Math.floor(Date.now()/900000);
@@ -69,25 +94,47 @@ module.exports=async(req,res)=>{
         if(Number(limit.attempts)>maximum){res.setHeader('Retry-After',String(900-Math.floor(Date.now()/1000)%900));return reply(res,429,{error:'Too many sign-in attempts. Please try again in 15 minutes.'});}
       }
       if(typeof input?.password!=='string'||input.password.length>128||!await checkPassword(input.password,hash))return reply(res,401,{error:'Incorrect password.'});
-      await query('DELETE FROM mayfair_admin_sessions WHERE expires_at<$1',[new Date().toISOString()]);
-      await query('DELETE FROM mayfair_admin_limits WHERE bucket<$1',[bucket-1]);
       const token=randomBytes(32).toString('hex');
-      await query('INSERT INTO mayfair_admin_sessions (token_hash,password_version,expires_at) VALUES ($1,$2,$3)',[digest(token),digest(hash),new Date(Date.now()+28800000).toISOString()]);
+      await Promise.all([
+        query('DELETE FROM mayfair_admin_sessions WHERE expires_at<$1',[new Date().toISOString()]),
+        query('DELETE FROM mayfair_admin_limits WHERE bucket<$1',[bucket-1]),
+        query('INSERT INTO mayfair_admin_sessions (token_hash,password_version,expires_at) VALUES ($1,$2,$3)',[digest(token),digest(hash),new Date(Date.now()+28800000).toISOString()])]);
       cookie(req,res,token);return reply(res,200,{authenticated:true});
     }
     const session=await authorised(req,hash);
     if(!session)return reply(res,401,{error:'Sign in to continue.'});
     if(req.method==='DELETE'){await query('DELETE FROM mayfair_admin_sessions WHERE token_hash=$1',[session]);cookie(req,res,'',0);return reply(res,200,{authenticated:false});}
-    const url=new URL(req.url,'http://localhost');const action=url.searchParams.get('action')||'list';
+    const url=new URL(req.url,'http://localhost');
+    if(action==='overview')return reply(res,200,await overview());
+    if(action==='settings'){
+      const [settings]=await query('SELECT dimension_mode FROM mayfair_settings WHERE id=1');
+      return reply(res,200,{dimensionMode:settings?.dimension_mode??null});
+    }
+    if(action==='directory'){
+      const page=Math.max(1,Math.floor(Number(url.searchParams.get('page'))||1));
+      const term='%'+(url.searchParams.get('search')||'').slice(0,100).toLowerCase()+'%';
+      const rows=await query(`SELECT v.*,f.unit FROM (
+        SELECT id,name,phone,created_at,COUNT(*) OVER() AS total FROM mayfair_visitors
+        WHERE LOWER(name) LIKE $1 OR phone LIKE $2 ORDER BY created_at DESC,id LIMIT 50 OFFSET $3
+      ) v LEFT JOIN mayfair_favourites f ON f.visitor_id=v.id ORDER BY v.created_at DESC,v.id,f.unit`,[term,term,(page-1)*50]);
+      const people=new Map();
+      for(const {id,name,phone,unit} of rows){
+        if(!people.has(id))people.set(id,{id,name,phone,favourites:[]});
+        if(unit)people.get(id).favourites.push(unit);
+      }
+      return reply(res,200,{visitors:[...people.values()],total:Number(rows[0]?.total||0)});
+    }
     if(action==='detail'){
       const id=url.searchParams.get('id');if(!/^[a-f0-9-]{36}$/.test(id||''))return reply(res,400,{error:'Invalid visitor.'});
       const [visitor]=await query('SELECT s.*,v.context,v.consent_version FROM mayfair_visitor_summary s JOIN mayfair_visitors v ON v.id=s.id WHERE s.id=$1',[id]);
       if(!visitor)return reply(res,404,{error:'Visitor no longer exists.'});
-      const activity=await query('SELECT * FROM mayfair_activity WHERE visitor_id=$1 ORDER BY started_at DESC',[id]);
-      const favourites=await query('SELECT unit,created_at FROM mayfair_favourites WHERE visitor_id=$1 ORDER BY unit',[id]);
-      const history=await query('SELECT unit,floor,action,occurred_at FROM mayfair_favourite_events WHERE visitor_id=$1 ORDER BY occurred_at DESC',[id]);
-      const visits=await query('SELECT created_at,context FROM mayfair_visits WHERE visitor_id=$1 ORDER BY created_at DESC',[id]);
-      return reply(res,200,{visitor:cleanVisitor(visitor),activity,favourites,history,visits:visits.map(v=>({...v,context:parse(v.context)}))});
+      const [activity,favourites,history,visits,selections]=await Promise.all([
+        query('SELECT * FROM mayfair_activity WHERE visitor_id=$1 ORDER BY started_at DESC',[id]),
+        query('SELECT unit,created_at FROM mayfair_favourites WHERE visitor_id=$1 ORDER BY unit',[id]),
+        query('SELECT unit,floor,action,occurred_at FROM mayfair_favourite_events WHERE visitor_id=$1 ORDER BY occurred_at DESC',[id]),
+        query('SELECT created_at,context FROM mayfair_visits WHERE visitor_id=$1 ORDER BY created_at DESC',[id]),
+        query('SELECT unit,floor,occurred_at FROM mayfair_unit_clicks WHERE visitor_id=$1 ORDER BY occurred_at DESC',[id])]);
+      return reply(res,200,{visitor:cleanVisitor(visitor),activity,favourites,history,selections,visits:visits.map(v=>({...v,context:parse(v.context)}))});
     }
     const search=(url.searchParams.get('search')||'').slice(0,100);
     if(action==='export'){
@@ -97,7 +144,7 @@ module.exports=async(req,res)=>{
       function sheet(name,rows,columns){const s=book.addWorksheet(name,{views:[{state:'frozen',ySplit:1}],pageSetup:{paperSize:9,orientation:'landscape',fitToPage:true,fitToWidth:1,fitToHeight:0}});s.columns=columns.map(([key,header,width])=>({key,header,width:width||22}));s.addRows(rows);s.getRow(1).font={bold:true,color:{argb:'FFFFFFFF'}};s.getRow(1).fill={type:'pattern',pattern:'solid',fgColor:{argb:'FF203E45'}};s.autoFilter={from:{row:1,column:1},to:{row:Math.max(1,s.rowCount),column:columns.length}};}
       sheet('Visitors',result.visitors.map(v=>({...v,favourites:v.favourites.join(', '),floors:v.floors.join(', '),initial_context:JSON.stringify(v.initial_context)})),[['id','Visitor ID',38],['name','Name'],['phone','Mobile'],['created_at','Registered (UTC)',28],['favourites','Favourite units',30],['floors','Floors checked',28],['total_clicks','Clicks'],['total_active_seconds','Active seconds'],['page_views','Tracked views'],['browser','Browser',30],['device','Device'],['city','City'],['country','Country'],['last_seen','Last seen (UTC)',28],['callback_requested','Callback requested'],['consent_version','Consent version',28],['initial_context','Initial visit context',70]]);
       const ids=new Set(result.visitors.map(v=>v.id));
-      for(const [table,title] of [['mayfair_activity','Activity'],['mayfair_favourite_events','Favourite history'],['mayfair_visits','Legacy visits']]){
+      for(const [table,title] of [['mayfair_activity','Activity'],['mayfair_favourite_events','Favourite history'],['mayfair_visits','Legacy visits'],['mayfair_unit_clicks','Unit selections']]){
         const all=await query(`SELECT * FROM ${table}`);const rows=all.filter(r=>ids.has(r.visitor_id));
         const contacts=new Map(result.visitors.map(v=>[v.id,v]));
         const detailed=rows.map(row=>({name:contacts.get(row.visitor_id).name,phone:contacts.get(row.visitor_id).phone,...row}));

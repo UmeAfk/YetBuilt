@@ -2,25 +2,59 @@
 <html lang="en">
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#18343c">
+  <meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#0b2228">
   <title>Mayfair · Admin</title>
-  <link rel="icon" href="assets/brand/yetbuilt.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="src/css/admin.css"><script src="src/js/admin.js" defer></script>
+  <link rel="icon" href="/assets/brand/yetbuilt.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/src/css/admin.css">
+  <script src="/src/js/admin.js" defer></script>
+  <script src="/src/js/dimension-data.js" defer></script>
 </head>
 <body>
+<section id="login">
+  <div class="login card">
+    <div class="monogram">M</div>
+    <h1>Admin login</h1>
+    <form id="login-form">
+      <input id="password" aria-label="Admin password" placeholder="Password" type="password" autocomplete="current-password" required maxlength="128">
+      <button class="primary" type="submit">Sign in</button>
+      <p id="login-error" role="status"></p>
+    </form>
+    <details><summary>Forgot password? <u>Contact us</u></summary>
+      <a href="mailto:rushikeshingale2001@gmail.com">rushikeshingale2001@gmail.com</a>
+      <a href="tel:+917559160271">7559160271</a>
+    </details>
+  </div>
+</section>
+<div id="dashboard" hidden>
+  <nav aria-label="Administration">
+    <a href="/" title="View website" aria-label="View website" class="monogram">M</a>
+    <button data-tab="home" title="Home"><svg viewBox="0 0 24 24"><path d="M3 10 12 3l9 7v11h-6v-7H9v7H3Z"/></svg>Home</button>
+    <button data-tab="visitors" title="Visitors"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="4"/><path d="M2 21v-2a7 5 0 0 1 14 0v2M16 4q7 4 0 8m2 3q4 1 4 6"/></svg>Visitors</button>
+    <button data-tab="analytics" title="Analytics"><svg viewBox="0 0 24 24"><path d="M4 20V9m8 11V3m8 17v-7M2 21h20"/></svg>Analytics</button>
+    <button data-tab="settings" title="Settings"><svg viewBox="0 0 24 24"><path d="M3 7h4m6 0h8M3 17h9m6 0h3"/><circle cx="10" cy="7" r="3"/><circle cx="15" cy="17" r="3"/></svg>Settings</button>
+    <button id="logout"><svg viewBox="0 0 24 24"><path d="M11 4H4v16h7m-1-8h12m-5-5 5 5-5 5"/></svg>Sign out</button>
+  </nav>
   <main>
-    <header><div><p class="eyebrow">METROPOLITAN MAYFAIR</p><h1>Visitor insights</h1></div><a href="/">View website ↗</a></header>
-    <section id="login" class="card login" hidden>
-      <p class="eyebrow">PRIVATE ADMINISTRATION</p><h2>Welcome back.</h2><p>Sign in to view visitor details and favourites.</p>
-      <form id="login-form"><label for="password">Admin password</label><input id="password" type="password" autocomplete="current-password" required maxlength="128"><button type="submit">Sign in</button><p id="login-error" role="status"></p></form>
+    <header><div><small>METROPOLITAN MAYFAIR</small><h1 id="title">Overview</h1></div>
+      <div class="actions"><button id="refresh">Refresh</button><button class="primary" id="export">Export Excel</button></div>
+    </header>
+    <p id="status" role="status"></p>
+    <section id="home"></section>
+    <section id="directory" class="card" hidden>
+      <form id="search-form"><input type="search" id="search" placeholder="Search name or mobile" aria-label="Search name or mobile" maxlength="100"><button>Search</button></form>
+      <div id="list"></div>
+      <footer><span id="count"></span><button id="previous">Previous</button><button id="next">Next</button></footer>
     </section>
-    <p id="status" role="status">Checking your session…</p>
-    <section id="dashboard" hidden>
-      <div class="toolbar"><form id="search-form"><label class="sr-only" for="search">Search name or mobile</label><input id="search" placeholder="Search by name or mobile…" type="search" maxlength="100"><button>Search</button></form><div class="actions"><button id="refresh" class="secondary">Refresh</button><button id="export">Export Excel</button><button id="logout" class="secondary">Sign out</button></div></div>
-      <div id="metrics" class="metrics"></div>
-      <section class="card"><div class="section-heading"><h2>Visitors</h2><span id="result-count"></span></div><div class="table-scroll"><table><thead><tr><th>Name & mobile</th><th>Favourites</th><th>Floors checked</th><th>Clicks</th><th>Active time</th><th>Browser & device</th><th>Location</th><th>Last seen</th><th>Details</th></tr></thead><tbody id="visitors"></tbody></table></div><div class="pagination"><button id="previous" class="secondary">← Previous</button><span id="page"></span><button id="next" class="secondary">Next →</button></div></section>
-      <p class="footnote">Times use your browser’s local timezone. Active time is an estimate of foreground, non-idle use. Tracking added recently is unavailable for older visits. Exported timestamps use UTC. Filters apply to the overview and Excel export.</p>
+    <section id="person" hidden></section>
+    <section id="settings" class="card" hidden>
+      <h2>Desktop dimensions</h2><p>Choose how measurements appear on desktop. Mobile always shows the labelled image.</p>
+      <form id="mode-form">
+        <label><input type="radio" name="mode" value="1" required>1 · Labelled image</label>
+        <label><input type="radio" name="mode" value="2">2 · Interactive dots</label>
+        <label><input type="radio" name="mode" value="3">3 · All measurement tags</label>
+        <button class="primary">Save changes</button>
+      </form>
     </section>
-    <dialog id="details"><div class="detail-top"><h2 id="detail-title">Visitor details</h2><button id="close-details" class="secondary" aria-label="Close details">Close ×</button></div><div id="detail-content"></div></dialog>
   </main>
+</div>
 </body></html>
