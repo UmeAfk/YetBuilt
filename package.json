@@ -5,6 +5,7 @@
     "node": "24.x"
   },
   "scripts": {
+    "test": "node --test tests/*.test.cjs",
     "build": "node tools/build.mjs",
     "preview": "node tools/serve.cjs",
     "dev": "npm run build && node tools/serve.cjs"

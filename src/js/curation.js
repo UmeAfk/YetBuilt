@@ -322,12 +322,12 @@ window.MayfairCuration = (() => {
   }
   document.addEventListener('curation:changed',syncHeaderHeart);
 
-  let activityId = crypto.randomUUID(), clicks = 0, activeSeconds = 0, lastTick = performance.now(), lastInteraction = performance.now();
+  let activityId = MayfairContact.randomId(), clicks = 0, activeSeconds = 0, lastTick = performance.now(), lastInteraction = performance.now();
   let activityContext = context();
   let sessionId;
-  try { sessionId = sessionStorage.getItem('mayfair-session') || crypto.randomUUID(); sessionStorage.setItem('mayfair-session',sessionId); }
-  catch { sessionId = crypto.randomUUID(); }
-  function resetActivity() { activityId = crypto.randomUUID(); clicks = 0; activeSeconds = 0; lastTick = performance.now(); activityContext = {...context(),unit:currentUnit}; }
+  try { sessionId = sessionStorage.getItem('mayfair-session') || MayfairContact.randomId(); sessionStorage.setItem('mayfair-session',sessionId); }
+  catch { sessionId = MayfairContact.randomId(); }
+  function resetActivity() { activityId = MayfairContact.randomId(); clicks = 0; activeSeconds = 0; lastTick = performance.now(); activityContext = {...context(),unit:currentUnit}; }
   function tickActivity() {
     const now = performance.now();
     if (profile && document.visibilityState === 'visible' && document.hasFocus() && now-lastInteraction<60000)
