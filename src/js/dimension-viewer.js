@@ -22,7 +22,6 @@ window.MayfairDimensions = (() => {
     }
     update(source){
       this.source=source;this.data=mode===1?null:metadata(source);this.pinned=null;this.layer.replaceChildren();this.layer.hidden=true;
-      this.container.classList.remove('dimension-tags-above');
       this.image.classList.toggle('dimension-external-image',Boolean(this.data&&mode===3));
       if(!this.data)return;
       this.layer.dataset.mode=String(mode);
@@ -66,21 +65,24 @@ window.MayfairDimensions = (() => {
       const scale=Math.min((rect.width-pl-pr)/this.image.naturalWidth,(rect.height-pt-pb)/this.image.naturalHeight);
       if(scale<=0)return;
       const iw=this.image.naturalWidth*scale,ih=this.image.naturalHeight*scale,ix=pl+(rect.width-pl-pr-iw)/2,iy=pt+(rect.height-pt-pb-ih)/2;
-      Object.assign(this.layer.style,{left:rect.left-outer.left+'px',top:rect.top-outer.top+'px',width:rect.width+'px',height:rect.height+'px'});this.layer.hidden=false;
+      Object.assign(this.layer.style,{left:rect.left-outer.left+'px',top:rect.top-outer.top+'px',width:rect.width+'px',height:rect.height+'px'});
       if(mode===2){
         this.targets.forEach(({room,button})=>Object.assign(button.style,{left:ix+room.x*iw+'px',top:iy+room.y*ih+'px'}));
       }else if(mode===3){
         this.lines.replaceChildren();this.lines.setAttribute('viewBox',`0 0 ${rect.width} ${rect.height}`);
         const placed=[];
-        const points=this.targets.map(target=>({target,x:ix+target.room.x*iw,y:iy+target.room.y*ih}));
+        const compass=this.container.parentElement.querySelector('.unit-north:not([hidden])')?.getBoundingClientRect();
+        const points=this.targets.map(({room,marker,tag})=>({room,marker,tag,x:ix+room.x*iw,y:iy+room.y*ih}));
         for(const point of points){
           const {room,marker,tag}=point;
           const width=Math.max(100,Math.min(156,room.dimensions.length*6.4+28)),height=32;
           tag.style.width=width+'px';
           const candidates=[];
           for(let lane=0;lane<3;lane++)for(const offset of [0,-.55,.55,-1,1]){
-            const left=Math.max(6,Math.min(rect.width-width-6,point.x+offset*width-width/2));
             const top=Math.max(6,point.y-height-30-lane*22);
+            // The compass is in the gallery or beside the image in the fullscreen dialog.
+            const minLeft=compass && rect.top+top<compass.bottom+8 ? compass.right-rect.left+8 : 6;
+            const left=Math.max(minLeft,Math.min(rect.width-width-6,point.x+offset*width-width/2));
             let score=Math.abs(left+width/2-point.x)+lane*24+Math.abs(offset)*10;
             for(const prior of placed){
               const overlapW=Math.max(0,Math.min(left+width,prior.left+prior.width)-Math.max(left,prior.left));
@@ -98,6 +100,7 @@ window.MayfairDimensions = (() => {
           this.lines.append(node('path',{class:'dimension-static-leader',d:`M${startX} ${position.top+height} L${point.x} ${point.y-14}`}));
         }
       }
+      this.layer.hidden=false;
       if(this.pinned){const entry=this.targets.find(x=>x.button===this.pinned);if(entry)this.show(entry.room,entry.button);}
     }
     destroy(){this.resize.disconnect();window.removeEventListener('resize',this.onResize);this.image.removeEventListener('load',this.onLoad);this.image.removeEventListener('error',this.onError);this.layer.remove();}
