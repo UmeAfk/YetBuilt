@@ -1,6 +1,6 @@
 'use strict';
 
-// 1 = original labelled image; 2 = interactive text on dots; 3 = external text labels.
+// 1 = original labelled image; 2 = pulsing dimension dots; 3 = numbered dots with a linked dimension tag.
 const dimensionDisplayMode = 3;
 
 // Room measurements transcribed from the supplied dimension sheets.
