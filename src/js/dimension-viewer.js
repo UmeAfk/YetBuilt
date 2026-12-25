@@ -22,7 +22,7 @@ window.MayfairDimensions = (() => {
     }
     update(source){
       this.source=source;this.data=mode===1?null:metadata(source);this.pinned=null;this.layer.replaceChildren();this.layer.hidden=true;
-      this.container.classList.remove('dimension-compact');
+      this.container.classList.remove('dimension-compact','dimension-tags-above');
       this.image.classList.toggle('dimension-external-image',Boolean(this.data&&mode===3));
       if(!this.data)return;
       this.layer.dataset.mode=String(mode);
@@ -61,7 +61,9 @@ window.MayfairDimensions = (() => {
       if(!this.data||!this.image.complete||!this.image.naturalWidth||this.image.hidden)return;
       const compact=mode===3&&(matchMedia(mobileLayoutQuery).matches||(window.innerHeight<700&&this.data.rooms.length>12));
       this.container.classList.toggle('dimension-compact',compact);
-      const rows=Math.ceil(this.data.rooms.length/2),listHeight=rows*60+8;
+      this.container.classList.toggle('dimension-tags-above',mode===3&&!compact);
+      const columns=compact?2:Math.max(1,Math.min(8,Math.floor((this.container.clientWidth-16)/160)));
+      const rows=Math.ceil(this.data.rooms.length/columns),listHeight=rows*(compact?60:58)+8;
       this.container.style.setProperty('--dimension-list-height',listHeight+'px');
       const outer=this.container.getBoundingClientRect(),rect=this.image.getBoundingClientRect(),css=getComputedStyle(this.image);
       const pl=parseFloat(css.paddingLeft)||0,pr=parseFloat(css.paddingRight)||0,pt=parseFloat(css.paddingTop)||0,pb=parseFloat(css.paddingBottom)||0;
@@ -80,14 +82,14 @@ window.MayfairDimensions = (() => {
           const label=node('text',{x,y:y+3.5,'text-anchor':'middle'});label.textContent=String(index+1);this.lines.append(label);
         });
       }else{
-        const sorted=this.targets.slice().sort((a,b)=>a.room.x-b.room.x),half=Math.ceil(sorted.length/2);
-        for(const [side,group]of [[0,sorted.slice(0,half)],[1,sorted.slice(half)]]){
-          group.sort((a,b)=>a.room.y-b.room.y);const width=Math.min(150,Math.max(76,rect.width*.18)),step=(rect.height-190)/Math.max(group.length,1),height=Math.min(60,step-5);
-          group.forEach(({room,button},index)=>{const x=side?rect.width-width-6:6,y=70+step*(index+.5),ax=ix+room.x*iw,ay=iy+room.y*ih;
-            Object.assign(button.style,{left:x+'px',top:y-height/2+'px',width:width+'px',height:height+'px'});
-            const end=side?x:x+width;this.lines.append(node('path',{d:`M${ax} ${ay} L${end+(side?-8:8)} ${y} L${end} ${y}`}));this.lines.append(node('circle',{cx:ax,cy:ay,r:3}));
-          });
-        }
+        const gap=6,width=(rect.width-12-gap*(columns-1))/columns;
+        this.targets.forEach(({room,button},index)=>{
+          const column=index%columns,row=Math.floor(index/columns),x=6+column*(width+gap),y=8+row*58;
+          Object.assign(button.style,{left:x+'px',top:y+'px',width:width+'px',height:'52px'});
+          const ax=ix+room.x*iw,ay=iy+room.y*ih;
+          this.lines.append(node('circle',{cx:ax,cy:ay,r:9}));
+          const label=node('text',{x:ax,y:ay+3.5,'text-anchor':'middle'});label.textContent=String(index+1);this.lines.append(label);
+        });
       }
       if(this.pinned){const entry=this.targets.find(x=>x.button===this.pinned);if(entry)this.show(entry.room,entry.button);}
     }

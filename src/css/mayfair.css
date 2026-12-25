@@ -962,6 +962,24 @@
 .dimension-leaders circle { fill: #f8d38d; stroke: #fff1c4; stroke-width: 1; }
 .dimension-hint { position: absolute; left: 8px; right: 8px; bottom: 8px; margin: 0; color: #dfebe3; text-align: center; font-size: 12px; text-shadow: 0 1px 4px #001a22; }
 .gallery-page .photo.dimension-external-image, .dimension-fullscreen-image.dimension-external-image { padding: 45px clamp(88px, 10vw, 160px) !important; }
+/* Mode 3 keeps its measurement cards in a tidy band above the plan. */
+.gallery-page .dimension-tags-above .photo.dimension-external-image,
+.dimension-fullscreen-host.dimension-tags-above .dimension-fullscreen-image.dimension-external-image {
+  padding: calc(var(--dimension-list-height) + 62px) 8px 74px !important;
+}
+.dimension-tags-above .dimension-callout {
+  display: flex; align-items: center; justify-content: center; gap: 7px;
+  padding: 5px 8px; font-size: clamp(10px, .9vw, 13px); text-align: center;
+}
+.dimension-tags-above .dimension-room-index {
+  display: grid; place-items: center; flex: 0 0 20px; height: 20px;
+  border-radius: 50%; background: #80612c; color: white; font-size: 11px;
+}
+.dimension-tags-above .dimension-annotation { min-width: 0; }
+.dimension-tags-above .dimension-room-name { overflow-wrap: anywhere; }
+.dimension-tags-above .dimension-room-size { font-size: 10px; }
+.dimension-tags-above .dimension-leaders circle { fill: #d4a846; stroke: #fff4d2; stroke-width: 1.5; }
+.dimension-tags-above .dimension-leaders text { fill: #fff; font-size: 9px; }
 /* On narrow screens, numbered markers link to a readable list below the plan. */
 .gallery-page .gallery-visual.dimension-compact { min-height: calc(320px + var(--dimension-list-height)); }
 :root:not(.site-focus-mode) .gallery-page .gallery-visual.dimension-compact {
