@@ -13,6 +13,83 @@ window.MayfairDimensions = (() => {
     const size=document.createElement('span');size.className='dimension-room-size';size.textContent=room.dimensions;
     text.append(size);return text;
   }
+  // Summed alpha lets us find empty space, including courtyards and recesses,
+  // without reading the full-resolution image on each resize.
+  function planMask(image){
+    const canvas=document.createElement('canvas');
+    const w=canvas.width=240,h=canvas.height=Math.round(w*image.naturalHeight/image.naturalWidth);
+    const context=canvas.getContext('2d');
+    context.drawImage(image,0,0,w,h);
+    const pixels=context.getImageData(0,0,w,h).data;
+    const stride=w+1,sum=new Uint32Array(stride*(h+1));
+    for(let y=1;y<=h;y++){
+      let row=0;
+      for(let x=1;x<=w;x++){
+        row+=pixels[((y-1)*w+x-1)*4+3];
+        sum[y*stride+x]=sum[(y-1)*stride+x]+row;
+      }
+    }
+    const col=x=>Math.max(0,Math.min(w,Math.round(x*w)));
+    const line=y=>Math.max(0,Math.min(h,Math.round(y*h)))*stride;
+    return (x,y,width,height)=>{
+      const l=col(x),r=col(x+width),t=line(y),b=line(y+height);
+      return (sum[b+r]-sum[b+l]-sum[t+r]+sum[t+l])/(255*w*h*width*height);
+    };
+  }
+
+  const sides=[['up',0,-1],['down',0,1],['left',-1,0],['right',1,0]];
+  const clamp=(value,min,max)=>Math.max(min,Math.min(max,value));
+  function placeTag(point,points,placed,rect,compass,mask,ix,iy,iw,ih){
+    const {x,y,width,height,radius}=point;
+    let best;
+    const step=rect.width<500?8:14;
+    for(const [side,dx,dy] of sides){
+      const span=dx?height:width;
+      for(const shift of [0,-.2,.2,-.4,.4,-.75,.75,-1.15,1.15]){
+        for(let gap=radius+10;gap<Math.max(180,iw*.44);gap+=step){
+          const cx=x+dx*(gap+width/2)+Math.abs(dy)*shift*span;
+          const cy=y+dy*(gap+height/2)+Math.abs(dx)*shift*span;
+          const left=clamp(cx-width/2,6,rect.width-width-6);
+          const top=clamp(cy-height/2,6,rect.height-height-rect.footer);
+          const right=left+width,bottom=top+height;
+          if((dx<0&&right>x-radius-6)||(dx>0&&left<x+radius+6)||
+             (dy<0&&bottom>y-radius-6)||(dy>0&&top<y+radius+6))break;
+          if(compass&&left+rect.left<compass.right+8&&top+rect.top<compass.bottom+8)continue;
+          const endX=dx?(dx>0?left:right):clamp(x,left+6,right-6);
+          const endY=dy?(dy>0?top:bottom):clamp(y,top+5,bottom-5);
+          const length=Math.hypot(endX-x,endY-y);
+          const preferredShift=point.side===side ? point.roomOffset : 0;
+          let score=length+Math.abs(shift-preferredShift)*span*.55;
+          if(point.side&&point.side!==side)score+=180;
+          if(best&&score>=best.score)continue;
+          score+=mask((left-6-ix)/iw,(top-6-iy)/ih,(width+12)/iw,(height+12)/ih)*650;
+          for(const p of points){
+            if(p.x>left-radius-3&&p.x<right+radius+3&&p.y>top-radius-3&&p.y<bottom+radius+3)score+=5000;
+            if(p===point)continue;
+            const t=clamp(((p.x-x)*(endX-x)+(p.y-y)*(endY-y))/(length*length),0,1);
+            if(Math.hypot(x+t*(endX-x)-p.x,y+t*(endY-y)-p.y)<radius+3)score+=350;
+          }
+          for(const prior of placed){
+            const overlapX=Math.min(right,prior.right)-Math.max(left,prior.left);
+            const overlapY=Math.min(bottom,prior.bottom)-Math.max(top,prior.top);
+            if(overlapX>0&&overlapY>0)score+=10000+overlapX*overlapY;
+            else if(overlapX>-6&&overlapY>-6)score+=150;
+            if(hitsBox(x,y,endX,endY,prior)||hitsBox(prior.x,prior.y,prior.endX,prior.endY,{left,right,top,bottom}))score+=800;
+          }
+          if(!best||score<best.score)best={left,top,right,bottom,score,x,y,endX,endY};
+        }
+      }
+    }
+    return best;
+  }
+
+  function hitsBox(x,y,endX,endY,box){
+    // Clip the leader against the horizontal and vertical extents of the tag.
+    const dx=endX-x||1e-6,dy=endY-y||1e-6;
+    const a=(box.left-x)/dx,b=(box.right-x)/dx,c=(box.top-y)/dy,d=(box.bottom-y)/dy;
+    return Math.max(0,Math.min(a,b),Math.min(c,d))<=Math.min(1,Math.max(a,b),Math.max(c,d));
+  }
+
   class Board {
     constructor(container,image){
       this.container=container;this.image=image;this.layer=document.createElement('div');this.layer.className='dimension-layer';this.layer.hidden=true;container.append(this.layer);
@@ -21,6 +98,7 @@ window.MayfairDimensions = (() => {
       this.onResize=()=>this.layout();window.addEventListener('resize',this.onResize);
     }
     update(source){
+      this.mask=null;
       this.source=source;this.data=mode===1?null:metadata(source);this.pinned=null;this.layer.replaceChildren();this.layer.hidden=true;
       this.image.classList.toggle('dimension-external-image',Boolean(this.data&&mode===3));
       if(!this.data)return;
@@ -70,35 +148,29 @@ window.MayfairDimensions = (() => {
         this.targets.forEach(({room,button})=>Object.assign(button.style,{left:ix+room.x*iw+'px',top:iy+room.y*ih+'px'}));
       }else if(mode===3){
         this.lines.replaceChildren();this.lines.setAttribute('viewBox',`0 0 ${rect.width} ${rect.height}`);
-        const placed=[];
+        // Measure all labels together before writing positions.
+        this.layer.style.visibility='hidden';
+        this.layer.hidden=false;
         const compass=this.container.parentElement.querySelector('.unit-north:not([hidden])')?.getBoundingClientRect();
-        const points=this.targets.map(({room,marker,tag})=>({room,marker,tag,x:ix+room.x*iw,y:iy+room.y*ih}));
+        const title=this.container.parentElement.querySelector('.project-title')?.getBoundingClientRect();
+        const bounds={left:rect.left,top:rect.top,width:rect.width,height:rect.height,
+          footer:title?.height?clamp(rect.bottom-title.top+8,6,rect.height*.25):6};
+        const points=this.targets.map(({room,marker,tag},index)=>({
+          marker,tag,x:ix+room.x*iw,y:iy+room.y*ih,side:this.data.tagSides?.[index],
+          roomOffset:room.tagOffset??0,
+          width:tag.offsetWidth,height:tag.offsetHeight,radius:marker.offsetWidth/2
+        }));
+        this.mask??=planMask(this.image);
+        const placed=[];
         for(const point of points){
-          const {room,marker,tag}=point;
-          const width=Math.max(100,Math.min(156,room.dimensions.length*6.4+28)),height=32;
-          tag.style.width=width+'px';
-          const candidates=[];
-          for(let lane=0;lane<3;lane++)for(const offset of [0,-.55,.55,-1,1]){
-            const top=Math.max(6,point.y-height-30-lane*22);
-            // The compass is in the gallery or beside the image in the fullscreen dialog.
-            const minLeft=compass && rect.top+top<compass.bottom+8 ? compass.right-rect.left+8 : 6;
-            const left=Math.max(minLeft,Math.min(rect.width-width-6,point.x+offset*width-width/2));
-            let score=Math.abs(left+width/2-point.x)+lane*24+Math.abs(offset)*10;
-            for(const prior of placed){
-              const overlapW=Math.max(0,Math.min(left+width,prior.left+prior.width)-Math.max(left,prior.left));
-              const overlapH=Math.max(0,Math.min(top+height,prior.top+prior.height)-Math.max(top,prior.top));
-              score+=overlapW*overlapH*20;
-            }
-            for(const other of points)if(other!==point&&other.x>left-12&&other.x<left+width+12&&other.y>top-12&&other.y<top+height+12)score+=100000;
-            candidates.push({left,top,width,height,score});
-          }
-          candidates.sort((a,b)=>a.score-b.score);const position=candidates[0];
-          Object.assign(tag.style,{left:position.left+'px',top:position.top+'px'});
-          Object.assign(marker.style,{left:point.x+'px',top:point.y+'px'});
+          const position=placeTag(point,points,placed,bounds,compass,this.mask,ix,iy,iw,ih);
+          const {left,top,endX,endY}=position;
+          Object.assign(point.tag.style,{left:left+'px',top:top+'px'});
+          Object.assign(point.marker.style,{left:point.x+'px',top:point.y+'px'});
           placed.push(position);
-          const startX=Math.max(position.left+10,Math.min(position.left+position.width-10,point.x));
-          this.lines.append(node('path',{class:'dimension-static-leader',d:`M${startX} ${position.top+height} L${point.x} ${point.y-14}`}));
+          this.lines.append(node('path',{class:'dimension-static-leader',d:`M${point.x} ${point.y} L${endX} ${endY}`}));
         }
+        this.layer.style.visibility='';
       }
       this.layer.hidden=false;
       if(this.pinned){const entry=this.targets.find(x=>x.button===this.pinned);if(entry)this.show(entry.room,entry.button);}

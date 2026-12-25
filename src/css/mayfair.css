@@ -966,7 +966,20 @@
 .dimension-leaders circle { fill: #f8d38d; stroke: #fff1c4; stroke-width: 1; }
 .dimension-leaders .dimension-static-leader { stroke: #ffdc78; stroke-width: 2; stroke-opacity: 1; stroke-linecap: round; filter: drop-shadow(0 0 2px #f6cc68); }
 .dimension-hint { position: absolute; left: 8px; right: 8px; bottom: 8px; margin: 0; color: #dfebe3; text-align: center; font-size: 12px; text-shadow: 0 1px 4px #001a22; }
-.gallery-page .photo.dimension-external-image, .dimension-fullscreen-image.dimension-external-image { padding: 45px clamp(88px, 10vw, 160px) !important; }
+.gallery-page .photo.dimension-external-image, .dimension-fullscreen-image.dimension-external-image { padding: 68px clamp(10px, 9vw, 145px) 92px !important; }
+@media (max-width: 760px) {
+  .gallery-page .photo.dimension-external-image, .dimension-fullscreen-image.dimension-external-image { padding: 64px 8px 76px !important; }
+}
+.dimension-layer[data-mode="3"] { container-type: inline-size; }
+.dimension-static-tag { width: max-content; min-height: 0; }
+@container (max-width: 850px) {
+  .dimension-static-tag { font-size: 12px; padding: 4px 5px; }
+  .dimension-dot-numbered { width: 18px; height: 18px; font-size: 9px; }
+}
+@container (max-width: 500px) {
+  .dimension-static-tag { font-size: 10px; padding: 2px 3px; border-radius: 5px; }
+  .dimension-dot-numbered { width: 14px; height: 14px; font-size: 8px; }
+}
 .dimension-fullscreen { position: fixed; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; background: #173038; color: #fff; }
 .dimension-fullscreen::backdrop { background: #102b33; }
 .dimension-fullscreen-host { position: absolute; inset: 40px 0 20px; }

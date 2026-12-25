@@ -279,13 +279,14 @@ const dimensionRoomData = {
   },
   "East Duplex Upper.webp": {
     width: 3840, height: 2160, top: "East Duplex Upper.webp",
+    tagSides: ['up','up','left','up','right','right','down','down','down','down','up'],
     rooms: [
       {"label":"Toilet","dimensions":"6′ 0″ × 11′ 0″","x":0.74258,"y":0.33264},
       {"label":"Study","dimensions":"6′ 5″ × 15′ 0″","x":0.24635,"y":0.35301},
       {"label":"Bedroom","dimensions":"10′ 0″ × 11′ 0″","x":0.65938,"y":0.38727},
       {"label":"Bedroom","dimensions":"14′ 3″ × 21′ 5″","x":0.14896,"y":0.43843},
       {"label":"Main bedroom","dimensions":"14′ 3″ × 21′ 5″","x":0.83099,"y":0.45046},
-      {"label":"Family Room","dimensions":"10′ 0″ × 15′ 0″","x":0.34818,"y":0.47106},
+      {"label":"Family Room","dimensions":"10′ 0″ × 15′ 0″","x":0.34818,"y":0.47106,"tagOffset":-0.75},
       {"label":"Toilet","dimensions":"9′ 10″ × 6′ 0″","x":0.23893,"y":0.53542},
       {"label":"Toilet","dimensions":"6′ 0″ × 6′ 0″","x":0.32253,"y":0.54583},
       {"label":"Linen Store","dimensions":"6′ 0″ × 6′ 0″","x":0.69102,"y":0.56019},

@@ -119,7 +119,7 @@ const dimensionDisplayMode = 2;
 
 - `1`: original dimension sheet with its baked-in room labels (base).
 - `2`: clean top view with pulsing dots; hover, keyboard-focus or tap a dot to reveal its room name and dimensions.
-- `3`: clean top view with numbered room markers and all dimension tags visible. Each tag sits close above its room and connects to the marker with a short, bright leader line. This is the current default.
+- `3` shows all dimensions around the plan. Gold lines link each tag to its numbered room. Tags favour open space above, below and to either side of the rooms. This is the current default.
 
 All 16 supplied dimension sheets, including room-layout variations, have corresponding clean top views and room positions. Text labels use measurements transcribed from the supplied sheets in `src/js/dimension-data.js`. The shared viewer is `src/js/dimension-viewer.js`. Navigation continues to pair each cutsection and dimensions view. The floor-level/unit layout selector and these three display modes are independent settings.
 
