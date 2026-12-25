@@ -93,6 +93,7 @@ const dimensionRoomData = {
   },
   "3.5 BHK North.webp": {
     width: 3840, height: 2160, top: "3.5 BHK North.webp",
+    tagSides: ['up','up','up','up','right','left','up','down','down','right','down','down','down','down','down','down'],
     rooms: [
       {"label":"Deck","dimensions":"19′ 0″ × 6′ 3″","x":0.4237,"y":0.1838},
       {"label":"Balcony","dimensions":"9′ 5″ × 5′ 5″","x":0.12721,"y":0.18796},
@@ -105,7 +106,7 @@ const dimensionRoomData = {
       {"label":"Toilet","dimensions":"6′ 2″ × 5′ 0″","x":0.66771,"y":0.62083},
       {"label":"Toilet","dimensions":"8′ 0″ × 5′ 0″","x":0.77279,"y":0.61157},
       {"label":"Toilet","dimensions":"7′ 3″ × 6′ 0″","x":0.21589,"y":0.6088},
-      {"label":"Kitchen","dimensions":"10′ 0″ × 13′ 2″","x":0.56042,"y":0.70324},
+      {"label":"Kitchen","dimensions":"10′ 0″ × 13′ 2″","x":0.56042,"y":0.70324,"tagOffset":1.65},
       {"label":"Lobby","dimensions":"8′ 5″ × 4′ 6″","x":0.27969,"y":0.76944},
       {"label":"Toilet","dimensions":"6′ 0″ × 4′ 0″","x":0.46081,"y":0.84167},
       {"label":"Servant's Room","dimensions":"11′ 2″ × 4′ 0″","x":0.38021,"y":0.84722},

@@ -45,7 +45,10 @@ window.MayfairDimensions = (() => {
     const step=rect.width<500?8:14;
     for(const [side,dx,dy] of sides){
       const span=dx?height:width;
-      for(const shift of [0,-.2,.2,-.4,.4,-.75,.75,-1.15,1.15]){
+      const preferredShift=point.side===side ? point.roomOffset : 0;
+      const shifts=[0,-.2,.2,-.4,.4,-.75,.75,-1.15,1.15];
+      if(preferredShift)shifts.unshift(preferredShift);
+      for(const shift of shifts){
         for(let gap=radius+10;gap<Math.max(180,iw*.44);gap+=step){
           const cx=x+dx*(gap+width/2)+Math.abs(dy)*shift*span;
           const cy=y+dy*(gap+height/2)+Math.abs(dx)*shift*span;
@@ -58,8 +61,7 @@ window.MayfairDimensions = (() => {
           const endX=dx?(dx>0?left:right):clamp(x,left+6,right-6);
           const endY=dy?(dy>0?top:bottom):clamp(y,top+5,bottom-5);
           const length=Math.hypot(endX-x,endY-y);
-          const preferredShift=point.side===side ? point.roomOffset : 0;
-          let score=length+Math.abs(shift-preferredShift)*span*.55;
+          let score=length+Math.abs(shift-preferredShift)*span*(preferredShift?1.5:.55);
           if(point.side&&point.side!==side)score+=180;
           if(best&&score>=best.score)continue;
           score+=mask((left-6-ix)/iw,(top-6-iy)/ih,(width+12)/iw,(height+12)/ih)*650;
@@ -95,12 +97,15 @@ window.MayfairDimensions = (() => {
       this.container=container;this.image=image;this.layer=document.createElement('div');this.layer.className='dimension-layer';this.layer.hidden=true;container.append(this.layer);
       this.onLoad=()=>this.layout();image.addEventListener('load',this.onLoad);this.onError=()=>{this.layer.hidden=true;};image.addEventListener('error',this.onError);
       this.resize=new ResizeObserver(()=>this.layout());this.resize.observe(image);this.resize.observe(container);
+      this.title=container.parentElement.querySelector('.project-title');
+      if(this.title)this.resize.observe(this.title);
       this.onResize=()=>this.layout();window.addEventListener('resize',this.onResize);
     }
     update(source){
       this.mask=null;
       this.source=source;this.data=mode===1?null:metadata(source);this.pinned=null;this.layer.replaceChildren();this.layer.hidden=true;
       this.image.classList.toggle('dimension-external-image',Boolean(this.data&&mode===3));
+      this.image.style.removeProperty('--dimension-footer');
       if(!this.data)return;
       this.layer.dataset.mode=String(mode);
       if(mode===3){this.lines=node('svg',{class:'dimension-leaders','aria-hidden':'true'});this.layer.append(this.lines);}
@@ -137,8 +142,16 @@ window.MayfairDimensions = (() => {
       const height=this.tooltip.getBoundingClientRect().height;this.tooltip.style.top=Math.max(8,y-height-20>8?y-height-20:y+22)+'px';
     }
     layout(){
-      if(!this.data||!this.image.complete||!this.image.naturalWidth||this.image.hidden)return;
+      if(!metadata(this.source??'')||!this.image.complete||!this.image.naturalWidth||this.image.hidden)return;
       const outer=this.container.getBoundingClientRect(),rect=this.image.getBoundingClientRect(),css=getComputedStyle(this.image);
+      if(!rect.width||!rect.height)return;
+      // Reserve the actual title block, including wrapped unit and variant names.
+      const title=this.title?.getBoundingClientRect();
+      const clearance=clamp(rect.height*.05,18,48);
+      const footer=title?.height?clamp(rect.bottom-title.top+clearance,6,rect.height-120):6;
+      if(title?.height)this.image.style.setProperty('--dimension-footer',footer+'px');
+      else this.image.style.removeProperty('--dimension-footer');
+      if(!this.data)return;
       const pl=parseFloat(css.paddingLeft)||0,pr=parseFloat(css.paddingRight)||0,pt=parseFloat(css.paddingTop)||0,pb=parseFloat(css.paddingBottom)||0;
       const scale=Math.min((rect.width-pl-pr)/this.image.naturalWidth,(rect.height-pt-pb)/this.image.naturalHeight);
       if(scale<=0)return;
@@ -152,9 +165,7 @@ window.MayfairDimensions = (() => {
         this.layer.style.visibility='hidden';
         this.layer.hidden=false;
         const compass=this.container.parentElement.querySelector('.unit-north:not([hidden])')?.getBoundingClientRect();
-        const title=this.container.parentElement.querySelector('.project-title')?.getBoundingClientRect();
-        const bounds={left:rect.left,top:rect.top,width:rect.width,height:rect.height,
-          footer:title?.height?clamp(rect.bottom-title.top+8,6,rect.height*.25):6};
+        const bounds={left:rect.left,top:rect.top,width:rect.width,height:rect.height,footer};
         const points=this.targets.map(({room,marker,tag},index)=>({
           marker,tag,x:ix+room.x*iw,y:iy+room.y*ih,side:this.data.tagSides?.[index],
           roomOffset:room.tagOffset??0,
