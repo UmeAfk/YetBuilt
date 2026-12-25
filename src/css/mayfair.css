@@ -950,7 +950,7 @@
 .dimension-dot::after { content: ''; position: absolute; inset: 7px; border: 1px solid #fff5d1; border-radius: 50%; animation: room-pulse 2.5s ease-out infinite; animation-delay: inherit; }
 .dimension-dot:hover::before, .dimension-dot[aria-expanded="true"]::before { background: #fff0b8; box-shadow: 0 0 0 6px #e5b24c80, 0 2px 8px #0009; }
 .dimension-dot:focus-visible { outline: 2px solid #fff4d2; outline-offset: 4px; }
-.dimension-dot-numbered { width: 26px; height: 26px; border: 1px solid #fff4d2; border-radius: 50%; background: #d4a846; color: white; font-size: 10px; font-weight: 700; box-shadow: 0 1px 6px #001b2266; }
+.dimension-dot-numbered { position: absolute; z-index: 3; transform: translate(-50%,-50%); display: grid; place-items: center; width: 26px; height: 26px; border: 1px solid #fff4d2; border-radius: 50%; background: #d4a846; color: white; font-size: 10px; font-weight: 700; box-shadow: 0 1px 6px #001b2266; }
 .dimension-dot-numbered::before, .dimension-dot-numbered::after { display: none; }
 .dimension-dot-numbered:hover, .dimension-dot-numbered[aria-expanded="true"] { background: #f0c768; box-shadow: 0 0 0 5px #e5b24c55, 0 1px 6px #001b2266; }
 .dimension-room-index { display: grid; place-items: center; width: 100%; height: 100%; }
@@ -958,21 +958,15 @@
 .dimension-annotation { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; text-align: center; line-height: 1.25; }
 .dimension-room-name { font-weight: 650; }
 .dimension-room-size { font-size: .9em; font-variant-numeric: tabular-nums; white-space: nowrap; }
-.dimension-callout { position: absolute; z-index: 2; display: grid; place-items: center; border: 1px solid #e7c47a99; border-radius: 8px; padding: 3px; background: #203c42; color: #f5f6ec; overflow: hidden; box-shadow: 0 2px 8px #001a2255; font-size: clamp(9px, 1vw, 14px); }
+.dimension-callout { position: absolute; z-index: 2; display: grid; place-items: center; box-sizing: border-box; border: 1px solid #e7c47a99; border-radius: 8px; padding: 3px; background: #203c42; color: #f5f6ec; overflow: hidden; box-shadow: 0 2px 8px #001a2255; font-size: clamp(9px, 1vw, 14px); }
+.dimension-static-tag { min-height: 32px; padding: 5px 8px; border-color: #f2cc78; font-size: clamp(11px, 1.05vw, 15px); font-weight: 650; white-space: nowrap; }
 .dimension-leaders text { fill: #fff4d2; font-size: 10px; font-weight: 700; }
 .dimension-leaders { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
 .dimension-leaders path { fill: none; stroke: #f0c97d; stroke-width: 1; stroke-opacity: .85; }
 .dimension-leaders circle { fill: #f8d38d; stroke: #fff1c4; stroke-width: 1; }
+.dimension-leaders .dimension-static-leader { stroke: #ffdc78; stroke-width: 2; stroke-opacity: 1; stroke-linecap: round; filter: drop-shadow(0 0 2px #f6cc68); }
 .dimension-hint { position: absolute; left: 8px; right: 8px; bottom: 8px; margin: 0; color: #dfebe3; text-align: center; font-size: 12px; text-shadow: 0 1px 4px #001a22; }
 .gallery-page .photo.dimension-external-image, .dimension-fullscreen-image.dimension-external-image { padding: 45px clamp(88px, 10vw, 160px) !important; }
-/* Mode 3 reserves a clear strip above the plan for the selected measurement. */
-.gallery-page .dimension-tags-above .photo.dimension-external-image,
-.dimension-fullscreen-host.dimension-tags-above .dimension-fullscreen-image.dimension-external-image {
-  padding: 128px 8px 74px !important;
-}
-.dimension-measurement-tag { min-width: 116px; padding: 8px 14px; text-align: center; }
-.dimension-measurement-tag .dimension-annotation { font-size: clamp(14px, 1.35vw, 20px); font-weight: 650; }
-.dimension-selected-leader { fill: none; stroke: #f0c45e; stroke-width: 1.5; stroke-linecap: round; stroke-opacity: .95; }
 .dimension-fullscreen { position: fixed; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; background: #173038; color: #fff; }
 .dimension-fullscreen::backdrop { background: #102b33; }
 .dimension-fullscreen-host { position: absolute; inset: 40px 0 20px; }

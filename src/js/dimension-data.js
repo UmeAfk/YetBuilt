@@ -1,6 +1,6 @@
 'use strict';
 
-// 1 = original labelled image; 2 = pulsing dimension dots; 3 = numbered dots with a linked dimension tag.
+// 1 = original labelled image; 2 = pulsing hover dots; 3 = numbered rooms with all measurements shown.
 const dimensionDisplayMode = 3;
 
 // Room measurements transcribed from the supplied dimension sheets.
