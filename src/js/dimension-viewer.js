@@ -1,12 +1,14 @@
 'use strict';
 
 window.MayfairDimensions = (() => {
-  const mode = [1,2,3].includes(dimensionDisplayMode) ? dimensionDisplayMode : 1;
+  const desktopMode = [1,2,3].includes(dimensionDisplayMode) ? dimensionDisplayMode : 1;
+  const mobile = matchMedia(mobileLayoutQuery);
+  const currentMode = () => mobile.matches ? 1 : desktopMode;
   const ns='http://www.w3.org/2000/svg';
   const node=(tag,attributes={})=>{const el=document.createElementNS(ns,tag);for(const [key,value]of Object.entries(attributes))el.setAttribute(key,value);return el;};
   const filename=source=>source.startsWith('assets/dimensions/') ? source.slice('assets/dimensions/'.length) : null;
   const metadata=source=>dimensionRoomData[filename(source)];
-  function sourceFor(source){const data=metadata(source);return mode!==1&&data ? 'assets/top/'+data.top : source;}
+  function sourceFor(source){const data=metadata(source);return currentMode()!==1&&data ? 'assets/top/'+data.top : source;}
   function annotation(room,includeLabel=true){
     const text=document.createElement('span');text.className='dimension-annotation';
     if(includeLabel){const label=document.createElement('span');label.className='dimension-room-name';label.textContent=room.label;text.append(label);}
@@ -102,6 +104,8 @@ window.MayfairDimensions = (() => {
       this.onResize=()=>this.layout();window.addEventListener('resize',this.onResize);
     }
     update(source){
+      const mode=currentMode();
+      this.mode=mode;
       this.mask=null;
       this.source=source;this.data=mode===1?null:metadata(source);this.pinned=null;this.layer.replaceChildren();this.layer.hidden=true;
       this.image.classList.toggle('dimension-external-image',Boolean(this.data&&mode===3));
@@ -142,6 +146,7 @@ window.MayfairDimensions = (() => {
       const height=this.tooltip.getBoundingClientRect().height;this.tooltip.style.top=Math.max(8,y-height-20>8?y-height-20:y+22)+'px';
     }
     layout(){
+      const mode=this.mode;
       if(!metadata(this.source??'')||!this.image.complete||!this.image.naturalWidth||this.image.hidden)return;
       const outer=this.container.getBoundingClientRect(),rect=this.image.getBoundingClientRect(),css=getComputedStyle(this.image);
       if(!rect.width||!rect.height)return;
@@ -191,12 +196,12 @@ window.MayfairDimensions = (() => {
   let board;
   function update(source){board??=new Board(document.querySelector('.gallery-visual'),document.querySelector('#gallery-hero'));board.update(source);}
   function openFullscreen(north){
-    if(!board?.data)return false;
+    if(mobile.matches||!board?.data)return false;
     const dialog=document.createElement('dialog');dialog.className='dimension-fullscreen';dialog.setAttribute('aria-label','Interactive room dimensions');
     const host=document.createElement('div');host.className='dimension-fullscreen-host';const image=new Image();image.className='dimension-fullscreen-image';image.alt=board.image.alt;host.append(image);
     const close=document.createElement('button');close.type='button';close.className='mobile-image-close';close.textContent='×';close.setAttribute('aria-label','Close dimensions');close.addEventListener('click',()=>dialog.close());dialog.append(host,close);
     if(north&&!north.hidden){const compass=north.cloneNode(true);compass.removeAttribute('id');compass.classList.add('dimension-fullscreen-north');dialog.append(compass);}
     document.body.append(dialog);const enlarged=new Board(host,image);image.src=board.image.src;enlarged.update(board.source);dialog.addEventListener('close',()=>{enlarged.destroy();dialog.remove();},{once:true});dialog.showModal();close.focus();return true;
   }
-  return {mode,sourceFor,update,openFullscreen};
+  return {get mode(){return currentMode();},sourceFor,update,openFullscreen};
 })();

@@ -111,7 +111,7 @@ Every admin API request and Excel export requires server-side authentication. Th
 
 ## Dimension display modes
 
-Set `dimensionDisplayMode` near the top of `src/js/dimension-data.js` and refresh the local site. Rebuild and deploy for production.
+Set `dimensionDisplayMode` near the top of `src/js/dimension-data.js` for desktop and refresh the local site. The mobile layout always uses mode 1, including when enlarged. Switching layouts keeps the current unit and variation. Rebuild and deploy for production.
 
 ```js
 const dimensionDisplayMode = 2;
@@ -123,4 +123,4 @@ const dimensionDisplayMode = 2;
 
 All 16 supplied dimension sheets, including room-layout variations, have corresponding clean top views and room positions. Text labels use measurements transcribed from the supplied sheets in `src/js/dimension-data.js`. The shared viewer is `src/js/dimension-viewer.js`. Navigation continues to pair each cutsection and dimensions view. The floor-level/unit layout selector and these three display modes are independent settings.
 
-On phones, tapping the drawing away from a dot opens an enlarged interactive view. Dot tooltips support touch and keyboard, and pulse animations stop under reduced-motion settings. North remains visible for dimension sheets and hidden for cutsections. Top views use pixel-verified lossless WebP; local source PNGs are preserved but ignored by Git and excluded from the public build.
+On phones, tapping the drawing opens the enlarged labelled image. Desktop dot tooltips support touch and keyboard, and pulse animations stop under reduced-motion settings. North remains visible for dimension sheets and hidden for cutsections. Top views use pixel-verified lossless WebP; local source PNGs are preserved but ignored by Git and excluded from the public build.
